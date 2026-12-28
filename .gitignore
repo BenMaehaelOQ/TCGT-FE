@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+dist-ssr/
+out/
+cache/
+broadcast/
+coverage/
+
+# Local env files (keep committed examples)
+.env
+.env.local
+.env.*.local
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Launch script PID files
+.run/
