@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #82",
+  "description": "This pipe-puffing steampunk bull rocks brass goggles and a gear-studded vest while casually ripping through the space-time continuum.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/82.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Time vortex"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Steampunk goggles"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Steampunk leather armor"
+    }
+  ]
+}

@@ -1,0 +1,2330 @@
+[
+  {
+    "name": "Mumu Frens v2 #1",
+    "description": "This pipe-puffing ranch bull has seen some things in the desert and isn't moo-ved by any of your nonsense.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/1.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Desert sunset"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Plaid shirt and vest"
+      }
+    ],
+    "file": "1.png"
+  },
+  {
+    "name": "Mumu Frens v2 #2",
+    "description": "This unbothered orange space bull puffs his pipe among the stars, rocking a NASA suit like cosmic cattle royalty. 🚀🐂",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/2.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Outer space"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "NASA spacesuit"
+      }
+    ],
+    "file": "2.png"
+  },
+  {
+    "name": "Mumu Frens v2 #3",
+    "description": "This swashbuckling orange bull puffs his pipe and grips his cutlass, ready to plunder the seven seas looking utterly unbothered.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/3.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Pirate ship deck"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Pirate tricorn hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Cutlass and pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Pirate captain coat"
+      }
+    ],
+    "file": "3.png"
+  },
+  {
+    "name": "Mumu Frens v2 #4",
+    "description": "A sleepy-eyed wizard bull puffs his pipe among glowing crystals and potions, unbothered by the cosmos stitched into his robe.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/4.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Castle wizard tower"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Runic hood"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Blue wizard robe"
+      }
+    ],
+    "file": "4.png"
+  },
+  {
+    "name": "Mumu Frens v2 #5",
+    "description": "A grumpy orange bull rocking full samurai armor and puffing a pipe beneath cherry blossoms like a feudal boss.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/5.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Cherry blossom garden"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Samurai kabuto helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Orange samurai armor"
+      }
+    ],
+    "file": "5.png"
+  },
+  {
+    "name": "Mumu Frens v2 #6",
+    "description": "A smug pipe-smoking yak draped in fur vibes hard atop snowy peaks, judging every mountain climber who dares pass by.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/6.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Snowy mountains"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Fur coat"
+      }
+    ],
+    "file": "6.png"
+  },
+  {
+    "name": "Mumu Frens v2 #7",
+    "description": "This dapper bull in a gold blazer puffs his pipe like he just bought the mansion—and the blockchain it sits on.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/7.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Elegant manor room"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Gold suit and bowtie"
+      }
+    ],
+    "file": "7.png"
+  },
+  {
+    "name": "Mumu Frens v2 #8",
+    "description": "A pipe-smoking bull-Pepe hybrid runs the chillest bistro in town, serving rare steaks with zero irony and maximum sass.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/8.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Restaurant kitchen"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Chef hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Chef coat"
+      }
+    ],
+    "file": "8.png"
+  },
+  {
+    "name": "Mumu Frens v2 #9",
+    "description": "This sleepy-eyed bull-frog DJ drops neon beats in a cyberpunk hoodie, looking unbothered while the whole club goes absolutely wild.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/9.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Neon DJ club"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Headphones"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Microphone"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Neon geometric hoodie"
+      }
+    ],
+    "file": "9.png"
+  },
+  {
+    "name": "Mumu Frens v2 #10",
+    "description": "A sweaty, pipe-smoking bull in a red Pepe's Gym robe steps into the ring, unbothered and ready to throw hooves.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/10.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Boxing ring arena"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Red boxing robe"
+      }
+    ],
+    "file": "10.png"
+  },
+  {
+    "name": "Mumu Frens v2 #11",
+    "description": "This pipe-smoking orange bull in a wetsuit is giving major \"I surf at sunset and judge your portfolio\" energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/11.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Sunset beach"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black wetsuit"
+      }
+    ],
+    "file": "11.png"
+  },
+  {
+    "name": "Mumu Frens v2 #12",
+    "description": "This pipe-smoking hoodie bull is too cool for the skatepark, serving unbothered vibes among the graffiti like a bovine Tony Hawk.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/12.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Graffiti skatepark"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Gray hoodie"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Gray hoodie"
+      }
+    ],
+    "file": "12.png"
+  },
+  {
+    "name": "Mumu Frens v2 #13",
+    "description": "This pipe-smoking sumo bull with a topknot is absolutely done with your nonsense and ready to throw down in the dohyō.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/13.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Sumo wrestling arena"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Samurai topknot"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Yokozuna rope"
+      }
+    ],
+    "file": "13.png"
+  },
+  {
+    "name": "Mumu Frens v2 #14",
+    "description": "A sleepy-eyed ninja bull with a katana lurks in a Japanese dojo, ready to slice through the blockchain like butter.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/14.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Japanese dojo"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Black ninja hood"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Orange headband"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Katana sword"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black ninja garb"
+      }
+    ],
+    "file": "14.png"
+  },
+  {
+    "name": "Mumu Frens v2 #15",
+    "description": "A pipe-smoking cyber-bull in neon armor who's absolutely over everyone's nonsense in this flying-car-filled dystopia.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/15.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Cyberpunk city"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Futuristic mech armor"
+      }
+    ],
+    "file": "15.png"
+  },
+  {
+    "name": "Mumu Frens v2 #16",
+    "description": "Count Moocula puffs his pipe beneath the full moon, proving vampires don't just suck blood—they suck at looking inconspicuous.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/16.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Haunted castle night"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Vampire cape"
+      }
+    ],
+    "file": "16.png"
+  },
+  {
+    "name": "Mumu Frens v2 #17",
+    "description": "Pipe-smoking super bull rocks his own merch while brooding over the Chicago skyline like a caped bovine vigilante.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/17.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "City skyline"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Superhero cape outfit"
+      }
+    ],
+    "file": "17.png"
+  },
+  {
+    "name": "Mumu Frens v2 #18",
+    "description": "A pipe-smoking bull in a pinstripe suit prowls rain-slicked noir streets, looking like he owns every neon-lit block.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/18.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Rainy noir city"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Pinstripe suit"
+      }
+    ],
+    "file": "18.png"
+  },
+  {
+    "name": "Mumu Frens v2 #19",
+    "description": "This pipe-smoking pharaoh bull rules the pyramids with unbothered big-boss energy and a cobra crown that says \"don't moo with me.\"",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/19.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Egyptian pyramid"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Pharaoh headdress"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Egyptian collar necklace"
+      }
+    ],
+    "file": "19.png"
+  },
+  {
+    "name": "Mumu Frens v2 #20",
+    "description": "This pipe-smoking gladiator bull owns the Colosseum with half-lidded eyes that say \"are you not entertained?\" vibes.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/20.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Roman Colosseum"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Horned gladiator helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Gladiator armor cape"
+      }
+    ],
+    "file": "20.png"
+  },
+  {
+    "name": "Mumu Frens v2 #21",
+    "description": "A dapper horned bull rocking a plague doctor mask and top hat, scheming mysterious cures in a medieval village.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/21.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Medieval village"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Black top hat"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Round goggles"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Walking stick"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Dark leather coat"
+      }
+    ],
+    "file": "21.png"
+  },
+  {
+    "name": "Mumu Frens v2 #22",
+    "description": "This spiked-leather-jacket-wearing punk rock bull is absolutely shredding the stage, proving moo-sic hits harder with horns and attitude! 🤘🐂",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/22.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Concert stage"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Microphone"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Spiked leather jacket"
+      }
+    ],
+    "file": "22.png"
+  },
+  {
+    "name": "Mumu Frens v2 #23",
+    "description": "This pipe-puffing orange bull in a lab coat is cooking up something way more explosive than milk in his secret laboratory.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/23.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Science laboratory"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "White lab coat"
+      }
+    ],
+    "file": "23.png"
+  },
+  {
+    "name": "Mumu Frens v2 #24",
+    "description": "A pipe-smoking orange bull in a racing suit looking unbothered while his pit crew panics behind him — pure big boss energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/24.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Racing pit lane"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Orange racing suit"
+      }
+    ],
+    "file": "24.png"
+  },
+  {
+    "name": "Mumu Frens v2 #25",
+    "description": "A pipe-smoking firefighter bull stays impossibly chill while the whole world burns behind him—because legends don't sweat.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/25.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Building on fire"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Firefighter helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Firefighter jacket"
+      }
+    ],
+    "file": "25.png"
+  },
+  {
+    "name": "Mumu Frens v2 #26",
+    "description": "A grumpy bioluminescent anglerfish puffing a gentleman's pipe in the abyss, judging your portfolio with those sleepy eyes.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/26.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Deep ocean"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Angler lure"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      }
+    ],
+    "file": "26.png"
+  },
+  {
+    "name": "Mumu Frens v2 #27",
+    "description": "This smug orange bull puffing a pipe in a sherpa-lined bomber jacket looks like he just shorted your favorite memecoin.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/27.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Blue sky clouds"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Shearling leather jacket"
+      }
+    ],
+    "file": "27.png"
+  },
+  {
+    "name": "Mumu Frens v2 #28",
+    "description": "This pipe-smoking construction bull isn't just building skyscrapers—he's building a whole new bull market, one brick at a time.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/28.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Construction site"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "White hard hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Hi-vis vest"
+      }
+    ],
+    "file": "28.png"
+  },
+  {
+    "name": "Mumu Frens v2 #29",
+    "description": "Pipe-smoking Cow Pepe #23 hits the court with big horns, bigger attitude, and absolutely zero intention of passing the ball.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/29.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Basketball court"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Basketball jersey"
+      }
+    ],
+    "file": "29.png"
+  },
+  {
+    "name": "Mumu Frens v2 #30",
+    "description": "A smug orange bull puffing a pipe on the golf course, giving major \"I own this country club\" energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/30.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Golf course"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Green polo shirt"
+      }
+    ],
+    "file": "30.png"
+  },
+  {
+    "name": "Mumu Frens v2 #31",
+    "description": "This unbothered alpine bull puffs his pipe on the slopes, rocking a fresh ski jacket like he owns the whole mountain.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/31.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Snowy mountains"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Colorful ski jacket"
+      }
+    ],
+    "file": "31.png"
+  },
+  {
+    "name": "Mumu Frens v2 #32",
+    "description": "This pipe-puffing orange bull earned his black belt in judo and his PhD in not giving a damn.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/32.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Japanese dojo"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "White karate gi"
+      }
+    ],
+    "file": "32.png"
+  },
+  {
+    "name": "Mumu Frens v2 #33",
+    "description": "A pipe-puffing bull detective prowls foggy London streets, solving mysteries one suspicious moo at a time.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/33.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Foggy Victorian street"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Fedora hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Beige trench coat"
+      }
+    ],
+    "file": "33.png"
+  },
+  {
+    "name": "Mumu Frens v2 #34",
+    "description": "This smug pipe-smoking bull in a safari vest looks like he owns the entire savanna and knows it.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/34.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "African savanna"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Safari vest"
+      }
+    ],
+    "file": "34.png"
+  },
+  {
+    "name": "Mumu Frens v2 #35",
+    "description": "A pipe-puffing scholar bull gazes through his horn-mounted telescope, mapping constellations from a cozy, book-stuffed observatory with unbothered brilliance.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/35.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Observatory study"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Patched tweed jacket"
+      }
+    ],
+    "file": "35.png"
+  },
+  {
+    "name": "Mumu Frens v2 #36",
+    "description": "This paint-splattered bull puffs his pipe with unbothered genius energy, judging your art from his sun-drenched studio.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/36.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Art studio"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Paint-splattered smock"
+      }
+    ],
+    "file": "36.png"
+  },
+  {
+    "name": "Mumu Frens v2 #37",
+    "description": "A pipe-smoking bull magician in a tuxedo pulls bunnies from hats and deals cards with utterly unbothered big-stage energy. 🎩🐂✨",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/37.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Theater stage curtains"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Wand and cards"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black tuxedo and bowtie"
+      }
+    ],
+    "file": "37.png"
+  },
+  {
+    "name": "Mumu Frens v2 #38",
+    "description": "This pipe-smoking lifeguard bull rocks a red headband and zero urgency, daring the ocean to try something funny.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/38.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Beach lifeguard tower"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Red headband"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Red lifeguard shirt"
+      }
+    ],
+    "file": "38.png"
+  },
+  {
+    "name": "Mumu Frens v2 #39",
+    "description": "Sir Moos-a-Lot puffs his pipe mid-siege, unbothered by catapults, because real bulls don't flinch—they charge castles in chainmail.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/39.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Castle siege battle"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Horned knight helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Knight armor chainmail"
+      }
+    ],
+    "file": "39.png"
+  },
+  {
+    "name": "Mumu Frens v2 #40",
+    "description": "A pipe-smoking cyberpunk bull with zero chill and a neon-lit Tokyo attitude, ready to charge through the blockchain rain.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/40.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Cyberpunk neon city"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Cyberpunk tech jacket"
+      }
+    ],
+    "file": "40.png"
+  },
+  {
+    "name": "Mumu Frens v2 #41",
+    "description": "This grumpy flannel-wearing bull puffs his pipe by the fireplace, judging your life choices from his cozy woodland cabin.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/41.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Cozy log cabin"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Red plaid flannel"
+      }
+    ],
+    "file": "41.png"
+  },
+  {
+    "name": "Mumu Frens v2 #42",
+    "description": "This unbothered orange bull puffs his pipe in a sparkly ski jacket, judging everyone at the frozen alpine lodge.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/42.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Snowy cabin village"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Blue fur-trimmed jacket"
+      }
+    ],
+    "file": "42.png"
+  },
+  {
+    "name": "Mumu Frens v2 #43",
+    "description": "This pipe-smoking bull-Pepe hybrid just strutted into the wrestling ring looking unbothered, undefeated, and absolutely legendary.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/43.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Wrestling arena"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Wrestling singlet"
+      }
+    ],
+    "file": "43.png"
+  },
+  {
+    "name": "Mumu Frens v2 #44",
+    "description": "This pipe-puffing outlaw bull in a beaten leather jacket cruises the desert highway, judging your portfolio with half-lidded eyes.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/44.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Desert road"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black leather jacket"
+      }
+    ],
+    "file": "44.png"
+  },
+  {
+    "name": "Mumu Frens v2 #45",
+    "description": "A smug pipe-smoking bull in a pinstripe suit stays impossibly chill while Wall Street traders lose their minds behind him.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/45.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Stock trading floor"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Pinstripe suit and tie"
+      }
+    ],
+    "file": "45.png"
+  },
+  {
+    "name": "Mumu Frens v2 #46",
+    "description": "A pipe-smoking holographic bull in a gamer hoodie who's absolutely done with your noob teammates in his RGB battle station.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/46.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Neon gaming room"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Black hood"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black gamer hoodie"
+      }
+    ],
+    "file": "46.png"
+  },
+  {
+    "name": "Mumu Frens v2 #47",
+    "description": "This unbothered pipe-smoking bull rocks a fishing vest at sunset, proving lake life hits different when you're bullish on bass.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/47.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Sunset lake"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Fishing rod"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Fishing vest"
+      }
+    ],
+    "file": "47.png"
+  },
+  {
+    "name": "Mumu Frens v2 #48",
+    "description": "A grumpy orange bull in muddy overalls puffs his pipe among prize roses, secretly judging your gardening skills.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/48.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Flower garden"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Dirty overalls"
+      }
+    ],
+    "file": "48.png"
+  },
+  {
+    "name": "Mumu Frens v2 #49",
+    "description": "This pipe-smoking Santa bull looks utterly unimpressed by Christmas, judging every present choice from his cozy fireside throne.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/49.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Christmas living room"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Santa hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Santa suit"
+      }
+    ],
+    "file": "49.png"
+  },
+  {
+    "name": "Mumu Frens v2 #50",
+    "description": "This heavenly bull angel puffs his pipe among the clouds, judging mortals with gloriously unbothered energy and a golden halo.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/50.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Heavenly clouds"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Golden halo"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Angel wings"
+      }
+    ],
+    "file": "50.png"
+  },
+  {
+    "name": "Mumu Frens v2 #51",
+    "description": "A blushing anime bull in a sailor school uniform puffs a pipe under cherry blossoms, radiating main-character energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/51.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Japanese cherry blossoms"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Sailor school uniform"
+      }
+    ],
+    "file": "51.png"
+  },
+  {
+    "name": "Mumu Frens v2 #52",
+    "description": "This unbothered DJ cow is dropping synthwave bangers in a neon cyberpunk paradise, cigarette dangling, zero moos given.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/52.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Synthwave neon cityscape"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "DJ headphones"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      }
+    ],
+    "file": "52.png"
+  },
+  {
+    "name": "Mumu Frens v2 #53",
+    "description": "This pipe-smoking Aztec bull warrior didn't discover the ancient temple—he built it, and he's judging your portfolio.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/53.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Aztec jungle ruins"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Feathered headdress"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Ornate spear"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Aztec tribal garments"
+      }
+    ],
+    "file": "53.png"
+  },
+  {
+    "name": "Mumu Frens v2 #54",
+    "description": "A sleepy-eyed bard bull strums his lute by the tavern fire, serenading wenches with ballads of legendary pastures.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/54.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Medieval tavern"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Feathered cap"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Lute"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Green bard tunic"
+      }
+    ],
+    "file": "54.png"
+  },
+  {
+    "name": "Mumu Frens v2 #55",
+    "description": "A pipe-smoking space bull in a slick orange astro-suit, looking unimpressed while casually colonizing Saturn's moons.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/55.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Alien planet landscape"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Orange space suit"
+      }
+    ],
+    "file": "55.png"
+  },
+  {
+    "name": "Mumu Frens v2 #56",
+    "description": "This groovy disco bull puffs his pipe in a sequined jacket, owning the dance floor with unbothered big-boss energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/56.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Disco dance floor"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Sparkly disco suit"
+      }
+    ],
+    "file": "56.png"
+  },
+  {
+    "name": "Mumu Frens v2 #57",
+    "description": "A wild-haired mad scientist bull brewing bubbly potions in his Tesla-coil-powered lab, grinning like he just discovered liquid lightning!",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/57.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Mad scientist laboratory"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Goggles on forehead"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Green beaker"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "White lab coat"
+      }
+    ],
+    "file": "57.png"
+  },
+  {
+    "name": "Mumu Frens v2 #58",
+    "description": "A dragon-tattooed bull-Pepe hybrid puffing a pipe in a neon-soaked Tokyo alley, radiating pure cyberpunk yakuza energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/58.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Rainy neon alley"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Neon suit and tie"
+      }
+    ],
+    "file": "58.png"
+  },
+  {
+    "name": "Mumu Frens v2 #59",
+    "description": "This pipe-puffing lumberjack bull rocks a cozy beanie and flannel, judging your pumpkin spice obsession from his autumn hideaway.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/59.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Autumn forest"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Brown beanie"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Plaid flannel shirt"
+      }
+    ],
+    "file": "59.png"
+  },
+  {
+    "name": "Mumu Frens v2 #60",
+    "description": "This pipe-puffing bull with a gold chain is dropping his debut album in the studio, and it's absolutely fire. 🔥",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/60.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Recording studio"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black tee and gold chain"
+      }
+    ],
+    "file": "60.png"
+  },
+  {
+    "name": "Mumu Frens v2 #61",
+    "description": "A pipe-smoking crystal shaman bull chills in his amethyst cave, looking unimpressed because he already predicted the next bull run.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/61.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Crystal cave"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Crystal headdress"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Geode staff and pipe"
+      }
+    ],
+    "file": "61.png"
+  },
+  {
+    "name": "Mumu Frens v2 #62",
+    "description": "Poseidon's chillest cow rules the reef with a coral crown, golden trident, and a pipe full of underwater attitude.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/62.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Underwater ruins"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Coral shell crown"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Golden trident"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Scaled armor"
+      }
+    ],
+    "file": "62.png"
+  },
+  {
+    "name": "Mumu Frens v2 #63",
+    "description": "A pipe-smoking steampunk bull made of brass gears and rivets, judging you from his clocktower throne like a Victorian boss.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/63.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Clocktower interior"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Gear-shaped eyes"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Steampunk metal armor"
+      }
+    ],
+    "file": "63.png"
+  },
+  {
+    "name": "Mumu Frens v2 #64",
+    "description": "This frosty bull mage wields an ice staff with big sleepy-eye energy, ruling his frozen crystal castle like a chill overlord.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/64.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Ice castle"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Ice staff"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Frost mage robes"
+      }
+    ],
+    "file": "64.png"
+  },
+  {
+    "name": "Mumu Frens v2 #65",
+    "description": "A smug fire-eyed cow-frog hybrid rocking rune-etched armor and puffing a cigar in his personal volcano lair like a boss.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/65.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Volcanic lava cave"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Bandage wraps"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Flaming staff"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Runic spiked armor"
+      }
+    ],
+    "file": "65.png"
+  },
+  {
+    "name": "Mumu Frens v2 #66",
+    "description": "A ghostly pirate bull-frog puffs his spectral pipe on a haunted ship deck, unbothered by the skeleton crew lurking behind him.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/66.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Ghost pirate ship"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Pirate hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Tattered ghost garb"
+      }
+    ],
+    "file": "66.png"
+  },
+  {
+    "name": "Mumu Frens v2 #67",
+    "description": "Sheriff Bull puffs his pipe with sleepy-eyed swagger, keeping the saloon peaceful one lazy glare at a time.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/67.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Western saloon"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Cowboy hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Sheriff vest"
+      }
+    ],
+    "file": "67.png"
+  },
+  {
+    "name": "Mumu Frens v2 #68",
+    "description": "This smooth fedora-wearing bull blows smoky sax riffs in a dimly lit jazz club, turning every bear market into pure soul.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/68.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Jazz club"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Fedora"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Saxophone"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Black turtleneck"
+      }
+    ],
+    "file": "68.png"
+  },
+  {
+    "name": "Mumu Frens v2 #69",
+    "description": "This sweaty punk-rock Pepe with a fiery mohawk, spiked horns, and a studded jacket is absolutely moshing through the blockchain.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/69.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Punk concert"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Orange mohawk"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Spiked denim jacket"
+      }
+    ],
+    "file": "69.png"
+  },
+  {
+    "name": "Mumu Frens v2 #70",
+    "description": "This pipe-smoking mummy bull has been lurking in his hieroglyph-covered tomb for millennia, judging every explorer with those sleepy eyes.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/70.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Egyptian tomb"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Mummy wraps"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Mummy bandages"
+      }
+    ],
+    "file": "70.png"
+  },
+  {
+    "name": "Mumu Frens v2 #71",
+    "description": "Pepe Senator puffs his marble pipe, ruling the Roman Forum with horned swagger and a purple sash of absolute degen authority.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/71.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Roman ruins"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Laurel wreath"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Purple-striped toga"
+      }
+    ],
+    "file": "71.png"
+  },
+  {
+    "name": "Mumu Frens v2 #72",
+    "description": "A pipe-smoking bull crashing Venice's carnival in a jeweled masquerade mask and Renaissance drip, looking absolutely unbullievably fabulous.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/72.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Venice carnival"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Feathered tricorn hat"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Ornate masquerade mask"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Renaissance noble attire"
+      }
+    ],
+    "file": "72.png"
+  },
+  {
+    "name": "Mumu Frens v2 #73",
+    "description": "This smug bull-Pepe hybrid just stole pole position in his Red Bull racing suit and he's not even sorry about it.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/73.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Racing circuit"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Racing helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Steering wheel"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "F1 racing suit"
+      }
+    ],
+    "file": "73.png"
+  },
+  {
+    "name": "Mumu Frens v2 #74",
+    "description": "A grumpy pipe-smoking Pepe rocks a barnacle-crusted horned diving helmet, judging shipwrecks and fish like a salty deep-sea Viking.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/74.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Underwater shipwreck"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Brass diving helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Old diving suit"
+      }
+    ],
+    "file": "74.png"
+  },
+  {
+    "name": "Mumu Frens v2 #75",
+    "description": "This pipe-puffing alpine bull conquered Everest in a puffy jacket and ski goggles, looking utterly unbothered by the altitude.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/75.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Snowy mountains"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Ski goggles"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Red yellow jacket"
+      }
+    ],
+    "file": "75.png"
+  },
+  {
+    "name": "Mumu Frens v2 #76",
+    "description": "A pipe-smoking gladiator duck with horned bronze armor and a crimson mohawk, leading his army with unbothered swagger.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/76.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Battlefield"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Horned Spartan helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Bronze armor"
+      }
+    ],
+    "file": "76.png"
+  },
+  {
+    "name": "Mumu Frens v2 #77",
+    "description": "A pipe-smoking tribal bull with war paint and a fang necklace, guarding ancient jungle ruins like a chill bovine shaman.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/77.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Jungle ruins"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Tribal warrior outfit"
+      }
+    ],
+    "file": "77.png"
+  },
+  {
+    "name": "Mumu Frens v2 #78",
+    "description": "This flower-crowned bull is serving major tropical vibes in a Hawaiian shirt, sipping flaming tiki cocktails like it's forever sunset.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/78.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Tiki bar"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Tropical flowers"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Tiki cocktail"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Hawaiian shirt"
+      }
+    ],
+    "file": "78.png"
+  },
+  {
+    "name": "Mumu Frens v2 #79",
+    "description": "A grumpy pipe-smoking bull in a fur-lined arctic parka and ski goggles, vibing under the northern lights like a frosty legend.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/79.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Aurora borealis mountains"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Fur-lined hood"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Ski goggles"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Arctic parka"
+      }
+    ],
+    "file": "79.png"
+  },
+  {
+    "name": "Mumu Frens v2 #80",
+    "description": "This pipe-puffing bull ringmaster in a top hat and red coat runs the most chaotic circus on the blockchain.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/80.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Circus tent"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Black top hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Red ringmaster suit"
+      }
+    ],
+    "file": "80.png"
+  },
+  {
+    "name": "Mumu Frens v2 #81",
+    "description": "A smug horned bull-Pepe rocking a Ghostbusters uniform, busting spooks in a haunted castle like it's just another Tuesday.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/81.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Haunted castle"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Ghost trap"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Ghostbusters uniform"
+      }
+    ],
+    "file": "81.png"
+  },
+  {
+    "name": "Mumu Frens v2 #82",
+    "description": "This pipe-puffing steampunk bull rocks brass goggles and a gear-studded vest while casually ripping through the space-time continuum.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/82.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Time vortex"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Steampunk goggles"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Steampunk leather armor"
+      }
+    ],
+    "file": "82.png"
+  },
+  {
+    "name": "Mumu Frens v2 #83",
+    "description": "A pipe-puffing royal bull rules his medieval castle with a bored smirk, ermine robes, and absolutely zero mooos to give.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/83.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Castle throne room"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Gold crown"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Royal ermine robe"
+      }
+    ],
+    "file": "83.png"
+  },
+  {
+    "name": "Mumu Frens v2 #84",
+    "description": "A pipe-smoking space captain bull commands his alien crew through the cosmos with unbothered big-boss energy and zero moos given.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/84.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Spaceship bridge"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Space suit"
+      }
+    ],
+    "file": "84.png"
+  },
+  {
+    "name": "Mumu Frens v2 #85",
+    "description": "A pipe-smoking bull in a leather trench coat hunts vampires by moonlight, looking utterly unbothered among the gravestones and bats.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/85.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Spooky graveyard night"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Fedora hat"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Wooden stake"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Leather trench coat"
+      }
+    ],
+    "file": "85.png"
+  },
+  {
+    "name": "Mumu Frens v2 #86",
+    "description": "This pipe-puffing orange bull runs the railway with a stern glare and a conductor's cap that barely fits his horns.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/86.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Steam train station"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Navy conductor cap"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Navy suit and tie"
+      }
+    ],
+    "file": "86.png"
+  },
+  {
+    "name": "Mumu Frens v2 #87",
+    "description": "A pipe-smoking baroque bull in a powdered wig conducts symphonies with unbothered big-snout energy at the grandest opera house.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/87.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Ornate opera house"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Powdered wig"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Baroque aristocratic coat"
+      }
+    ],
+    "file": "87.png"
+  },
+  {
+    "name": "Mumu Frens v2 #88",
+    "description": "A zen master bull in monk robes finds inner peace among bonsai trees, proving enlightenment is truly bull-ievable.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/88.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Buddhist temple garden"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Monk robes"
+      }
+    ],
+    "file": "88.png"
+  },
+  {
+    "name": "Mumu Frens v2 #89",
+    "description": "This pipe-smoking graffiti bull rocks a bandana and paint-splattered fit, turning alleyways into masterpieces with unbothered big-boss energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/89.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Graffiti wall"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Paint-splattered hoodie"
+      }
+    ],
+    "file": "89.png"
+  },
+  {
+    "name": "Mumu Frens v2 #90",
+    "description": "A pipe-smoking bull rocking a beekeeper suit, too unbothered by the buzzing chaos to even crack a smile. 🐝🐂",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/90.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Flower meadow"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Beekeeper hat"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Mesh veil"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "White beekeeper suit"
+      }
+    ],
+    "file": "90.png"
+  },
+  {
+    "name": "Mumu Frens v2 #91",
+    "description": "A grumpy pipe-smoking bull blacksmith hammers molten steel by firelight, forging legendary weapons between sarcastic moo-tterances.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/91.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Blacksmith forge"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Hammer and pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Leather apron"
+      }
+    ],
+    "file": "91.png"
+  },
+  {
+    "name": "Mumu Frens v2 #92",
+    "description": "A pipe-puffing swamp shaman bull rocking war paint and a feathered headdress, vibing among glowing mushrooms and skull totems.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/92.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Glowing swamp forest"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Feather headdress"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Skull staff"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Tribal fur garb"
+      }
+    ],
+    "file": "92.png"
+  },
+  {
+    "name": "Mumu Frens v2 #93",
+    "description": "A pipe-smoking aristocratic bull plots his next chess checkmate in a trophy-lined study, because brains beat brawn every time.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/93.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Trophy library"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Ornate burgundy jacket"
+      }
+    ],
+    "file": "93.png"
+  },
+  {
+    "name": "Mumu Frens v2 #94",
+    "description": "A smug pipe-smoking bull in aviator gear cruising the skies in a hot air balloon, judging everyone below.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/94.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Hot air balloon sky"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Aviator helmet"
+      },
+      {
+        "trait_type": "Eyewear",
+        "value": "Pilot goggles"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Leather flight jacket"
+      }
+    ],
+    "file": "94.png"
+  },
+  {
+    "name": "Mumu Frens v2 #95",
+    "description": "This pipe-puffing bull explorer reads his treasure map deep in a glittering cave, pickaxe ready and headlamp blazing!",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/95.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Treasure cave"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Headlamp strap"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Pipe and map"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Leather explorer outfit"
+      }
+    ],
+    "file": "95.png"
+  },
+  {
+    "name": "Mumu Frens v2 #96",
+    "description": "Sanctus Pepe Bovis — the pipe-smoking holy bull of memedom, eternally enshrined in stained glass, blessing your portfolio with divine bullish energy.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/96.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Cathedral interior"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Stained glass robes"
+      }
+    ],
+    "file": "96.png"
+  },
+  {
+    "name": "Mumu Frens v2 #97",
+    "description": "A pipe-smoking gladiator bull with a laurel crown who looks utterly unimpressed despite the entire Colosseum losing their minds.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/97.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Roman Colosseum"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Laurel wreath"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Gladiator armor"
+      }
+    ],
+    "file": "97.png"
+  },
+  {
+    "name": "Mumu Frens v2 #98",
+    "description": "This grumpy pixel bull rocks headphones and sips drinks at the retro arcade, ready to rage-quit Pac-Man and Space Invaders.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/98.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Retro arcade"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Headphones"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Smoking pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "White t-shirt"
+      }
+    ],
+    "file": "98.png"
+  },
+  {
+    "name": "Mumu Frens v2 #99",
+    "description": "A pipe-puffing space cowboy bull in battle-worn armor, dodging asteroids and looking unimpressed while casually gripping a blaster rifle.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/99.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Space battle"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Viking pilot helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Sniper rifle"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Space combat armor"
+      }
+    ],
+    "file": "99.png"
+  },
+  {
+    "name": "Mumu Frens v2 #100",
+    "description": "This unbothered pipe-smoking bull mines glowing gems deep underground, looking like he's seen every crypto crash and simply doesn't care.",
+    "external_url": "https://howlonghasitben.github.io/cog-works/",
+    "image": "ipfs://PLACEHOLDER/100.png",
+    "attributes": [
+      {
+        "trait_type": "Background",
+        "value": "Crystal cave"
+      },
+      {
+        "trait_type": "Headwear",
+        "value": "Mining helmet"
+      },
+      {
+        "trait_type": "Held Item",
+        "value": "Pickaxe and pipe"
+      },
+      {
+        "trait_type": "Clothes",
+        "value": "Dirty work shirt"
+      }
+    ],
+    "file": "100.png"
+  }
+]

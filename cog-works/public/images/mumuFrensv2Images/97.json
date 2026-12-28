@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #97",
+  "description": "A pipe-smoking gladiator bull with a laurel crown who looks utterly unimpressed despite the entire Colosseum losing their minds.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/97.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Roman Colosseum"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Laurel wreath"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Gladiator armor"
+    }
+  ]
+}

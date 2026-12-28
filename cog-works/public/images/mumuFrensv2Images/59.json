@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #59",
+  "description": "This pipe-puffing lumberjack bull rocks a cozy beanie and flannel, judging your pumpkin spice obsession from his autumn hideaway.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/59.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Autumn forest"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Brown beanie"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Plaid flannel shirt"
+    }
+  ]
+}

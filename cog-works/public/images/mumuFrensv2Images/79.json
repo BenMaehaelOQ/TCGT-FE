@@ -1,0 +1,28 @@
+{
+  "name": "Mumu Frens v2 #79",
+  "description": "A grumpy pipe-smoking bull in a fur-lined arctic parka and ski goggles, vibing under the northern lights like a frosty legend.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/79.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Aurora borealis mountains"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Fur-lined hood"
+    },
+    {
+      "trait_type": "Eyewear",
+      "value": "Ski goggles"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Arctic parka"
+    }
+  ]
+}

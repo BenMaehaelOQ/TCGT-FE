@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #96",
+  "description": "Sanctus Pepe Bovis — the pipe-smoking holy bull of memedom, eternally enshrined in stained glass, blessing your portfolio with divine bullish energy.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/96.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Cathedral interior"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Stained glass robes"
+    }
+  ]
+}

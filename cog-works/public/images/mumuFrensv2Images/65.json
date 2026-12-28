@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #65",
+  "description": "A smug fire-eyed cow-frog hybrid rocking rune-etched armor and puffing a cigar in his personal volcano lair like a boss.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/65.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Volcanic lava cave"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Bandage wraps"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Flaming staff"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Runic spiked armor"
+    }
+  ]
+}

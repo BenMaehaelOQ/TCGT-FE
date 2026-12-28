@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #80",
+  "description": "This pipe-puffing bull ringmaster in a top hat and red coat runs the most chaotic circus on the blockchain.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/80.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Circus tent"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Black top hat"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Red ringmaster suit"
+    }
+  ]
+}

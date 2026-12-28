@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #81",
+  "description": "A smug horned bull-Pepe rocking a Ghostbusters uniform, busting spooks in a haunted castle like it's just another Tuesday.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/81.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Haunted castle"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Ghost trap"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Ghostbusters uniform"
+    }
+  ]
+}

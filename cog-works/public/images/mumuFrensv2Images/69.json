@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #69",
+  "description": "This sweaty punk-rock Pepe with a fiery mohawk, spiked horns, and a studded jacket is absolutely moshing through the blockchain.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/69.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Punk concert"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Orange mohawk"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Spiked denim jacket"
+    }
+  ]
+}

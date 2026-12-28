@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #87",
+  "description": "A pipe-smoking baroque bull in a powdered wig conducts symphonies with unbothered big-snout energy at the grandest opera house.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/87.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Ornate opera house"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Powdered wig"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Baroque aristocratic coat"
+    }
+  ]
+}

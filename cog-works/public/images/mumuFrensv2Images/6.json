@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #6",
+  "description": "A smug pipe-smoking yak draped in fur vibes hard atop snowy peaks, judging every mountain climber who dares pass by.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/6.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Snowy mountains"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Fur coat"
+    }
+  ]
+}
