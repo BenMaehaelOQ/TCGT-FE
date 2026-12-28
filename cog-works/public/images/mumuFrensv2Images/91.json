@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #91",
+  "description": "A grumpy pipe-smoking bull blacksmith hammers molten steel by firelight, forging legendary weapons between sarcastic moo-tterances.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/91.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Blacksmith forge"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Hammer and pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Leather apron"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #10",
+  "description": "A sweaty, pipe-smoking bull in a red Pepe's Gym robe steps into the ring, unbothered and ready to throw hooves.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/10.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Boxing ring arena"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Red boxing robe"
+    }
+  ]
+}

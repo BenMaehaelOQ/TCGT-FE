@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #100",
+  "description": "This unbothered pipe-smoking bull mines glowing gems deep underground, looking like he's seen every crypto crash and simply doesn't care.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/100.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Crystal cave"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Mining helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Pickaxe and pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Dirty work shirt"
+    }
+  ]
+}

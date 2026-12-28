@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #92",
+  "description": "A pipe-puffing swamp shaman bull rocking war paint and a feathered headdress, vibing among glowing mushrooms and skull totems.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/92.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Glowing swamp forest"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Feather headdress"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Skull staff"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Tribal fur garb"
+    }
+  ]
+}

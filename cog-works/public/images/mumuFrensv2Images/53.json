@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #53",
+  "description": "This pipe-smoking Aztec bull warrior didn't discover the ancient temple—he built it, and he's judging your portfolio.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/53.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Aztec jungle ruins"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Feathered headdress"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Ornate spear"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Aztec tribal garments"
+    }
+  ]
+}

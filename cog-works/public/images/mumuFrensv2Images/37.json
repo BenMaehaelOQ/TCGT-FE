@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #37",
+  "description": "A pipe-smoking bull magician in a tuxedo pulls bunnies from hats and deals cards with utterly unbothered big-stage energy. 🎩🐂✨",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/37.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Theater stage curtains"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Wand and cards"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Black tuxedo and bowtie"
+    }
+  ]
+}

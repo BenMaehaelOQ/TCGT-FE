@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #50",
+  "description": "This heavenly bull angel puffs his pipe among the clouds, judging mortals with gloriously unbothered energy and a golden halo.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/50.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Heavenly clouds"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Golden halo"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Angel wings"
+    }
+  ]
+}

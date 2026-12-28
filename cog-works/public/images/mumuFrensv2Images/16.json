@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #16",
+  "description": "Count Moocula puffs his pipe beneath the full moon, proving vampires don't just suck blood—they suck at looking inconspicuous.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/16.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Haunted castle night"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Vampire cape"
+    }
+  ]
+}

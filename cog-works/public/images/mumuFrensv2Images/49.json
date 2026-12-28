@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #49",
+  "description": "This pipe-smoking Santa bull looks utterly unimpressed by Christmas, judging every present choice from his cozy fireside throne.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/49.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Christmas living room"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Santa hat"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Santa suit"
+    }
+  ]
+}

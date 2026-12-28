@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #93",
+  "description": "A pipe-smoking aristocratic bull plots his next chess checkmate in a trophy-lined study, because brains beat brawn every time.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/93.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Trophy library"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Ornate burgundy jacket"
+    }
+  ]
+}

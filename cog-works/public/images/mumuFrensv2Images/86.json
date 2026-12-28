@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #86",
+  "description": "This pipe-puffing orange bull runs the railway with a stern glare and a conductor's cap that barely fits his horns.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/86.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Steam train station"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Navy conductor cap"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Navy suit and tie"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #39",
+  "description": "Sir Moos-a-Lot puffs his pipe mid-siege, unbothered by catapults, because real bulls don't flinch—they charge castles in chainmail.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/39.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Castle siege battle"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Horned knight helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Knight armor chainmail"
+    }
+  ]
+}

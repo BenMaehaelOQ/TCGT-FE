@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #13",
+  "description": "This pipe-smoking sumo bull with a topknot is absolutely done with your nonsense and ready to throw down in the dohyō.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/13.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Sumo wrestling arena"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Samurai topknot"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Yokozuna rope"
+    }
+  ]
+}

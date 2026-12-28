@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #9",
+  "description": "This sleepy-eyed bull-frog DJ drops neon beats in a cyberpunk hoodie, looking unbothered while the whole club goes absolutely wild.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/9.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Neon DJ club"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Headphones"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Microphone"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Neon geometric hoodie"
+    }
+  ]
+}

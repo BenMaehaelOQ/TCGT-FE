@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #46",
+  "description": "A pipe-smoking holographic bull in a gamer hoodie who's absolutely done with your noob teammates in his RGB battle station.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/46.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Neon gaming room"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Black hood"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Black gamer hoodie"
+    }
+  ]
+}

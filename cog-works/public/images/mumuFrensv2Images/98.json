@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #98",
+  "description": "This grumpy pixel bull rocks headphones and sips drinks at the retro arcade, ready to rage-quit Pac-Man and Space Invaders.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/98.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Retro arcade"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Headphones"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "White t-shirt"
+    }
+  ]
+}

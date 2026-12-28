@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #71",
+  "description": "Pepe Senator puffs his marble pipe, ruling the Roman Forum with horned swagger and a purple sash of absolute degen authority.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/71.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Roman ruins"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Laurel wreath"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Purple-striped toga"
+    }
+  ]
+}

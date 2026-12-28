@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #38",
+  "description": "This pipe-smoking lifeguard bull rocks a red headband and zero urgency, daring the ocean to try something funny.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/38.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Beach lifeguard tower"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Red headband"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Red lifeguard shirt"
+    }
+  ]
+}

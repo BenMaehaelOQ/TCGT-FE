@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #68",
+  "description": "This smooth fedora-wearing bull blows smoky sax riffs in a dimly lit jazz club, turning every bear market into pure soul.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/68.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Jazz club"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Fedora"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Saxophone"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Black turtleneck"
+    }
+  ]
+}

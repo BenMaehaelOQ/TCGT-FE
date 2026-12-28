@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #78",
+  "description": "This flower-crowned bull is serving major tropical vibes in a Hawaiian shirt, sipping flaming tiki cocktails like it's forever sunset.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/78.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Tiki bar"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Tropical flowers"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Tiki cocktail"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Hawaiian shirt"
+    }
+  ]
+}

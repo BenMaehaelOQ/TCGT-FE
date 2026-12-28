@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #12",
+  "description": "This pipe-smoking hoodie bull is too cool for the skatepark, serving unbothered vibes among the graffiti like a bovine Tony Hawk.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/12.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Graffiti skatepark"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Gray hoodie"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Gray hoodie"
+    }
+  ]
+}

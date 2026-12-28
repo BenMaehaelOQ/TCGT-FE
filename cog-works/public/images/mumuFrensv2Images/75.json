@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #75",
+  "description": "This pipe-puffing alpine bull conquered Everest in a puffy jacket and ski goggles, looking utterly unbothered by the altitude.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/75.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Snowy mountains"
+    },
+    {
+      "trait_type": "Eyewear",
+      "value": "Ski goggles"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Red yellow jacket"
+    }
+  ]
+}

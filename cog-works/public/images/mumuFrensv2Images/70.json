@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #70",
+  "description": "This pipe-smoking mummy bull has been lurking in his hieroglyph-covered tomb for millennia, judging every explorer with those sleepy eyes.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/70.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Egyptian tomb"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Mummy wraps"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Mummy bandages"
+    }
+  ]
+}

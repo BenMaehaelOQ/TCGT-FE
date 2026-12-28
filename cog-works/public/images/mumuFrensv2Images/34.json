@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #34",
+  "description": "This smug pipe-smoking bull in a safari vest looks like he owns the entire savanna and knows it.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/34.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "African savanna"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Safari vest"
+    }
+  ]
+}

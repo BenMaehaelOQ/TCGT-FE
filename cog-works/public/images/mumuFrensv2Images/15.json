@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #15",
+  "description": "A pipe-smoking cyber-bull in neon armor who's absolutely over everyone's nonsense in this flying-car-filled dystopia.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/15.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Cyberpunk city"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Futuristic mech armor"
+    }
+  ]
+}

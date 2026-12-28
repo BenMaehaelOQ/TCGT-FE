@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #35",
+  "description": "A pipe-puffing scholar bull gazes through his horn-mounted telescope, mapping constellations from a cozy, book-stuffed observatory with unbothered brilliance.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/35.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Observatory study"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Patched tweed jacket"
+    }
+  ]
+}

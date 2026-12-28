@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #99",
+  "description": "A pipe-puffing space cowboy bull in battle-worn armor, dodging asteroids and looking unimpressed while casually gripping a blaster rifle.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/99.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Space battle"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Viking pilot helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Sniper rifle"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Space combat armor"
+    }
+  ]
+}

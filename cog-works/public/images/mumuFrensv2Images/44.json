@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #44",
+  "description": "This pipe-puffing outlaw bull in a beaten leather jacket cruises the desert highway, judging your portfolio with half-lidded eyes.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/44.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Desert road"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Black leather jacket"
+    }
+  ]
+}

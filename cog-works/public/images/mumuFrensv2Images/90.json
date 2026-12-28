@@ -1,0 +1,28 @@
+{
+  "name": "Mumu Frens v2 #90",
+  "description": "A pipe-smoking bull rocking a beekeeper suit, too unbothered by the buzzing chaos to even crack a smile. 🐝🐂",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/90.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Flower meadow"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Beekeeper hat"
+    },
+    {
+      "trait_type": "Eyewear",
+      "value": "Mesh veil"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "White beekeeper suit"
+    }
+  ]
+}

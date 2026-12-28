@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #63",
+  "description": "A pipe-smoking steampunk bull made of brass gears and rivets, judging you from his clocktower throne like a Victorian boss.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/63.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Clocktower interior"
+    },
+    {
+      "trait_type": "Eyewear",
+      "value": "Gear-shaped eyes"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Steampunk metal armor"
+    }
+  ]
+}

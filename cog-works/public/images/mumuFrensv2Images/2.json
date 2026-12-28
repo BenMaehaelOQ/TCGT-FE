@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #2",
+  "description": "This unbothered orange space bull puffs his pipe among the stars, rocking a NASA suit like cosmic cattle royalty. 🚀🐂",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/2.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Outer space"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "NASA spacesuit"
+    }
+  ]
+}

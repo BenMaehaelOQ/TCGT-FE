@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #62",
+  "description": "Poseidon's chillest cow rules the reef with a coral crown, golden trident, and a pipe full of underwater attitude.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/62.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Underwater ruins"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Coral shell crown"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Golden trident"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Scaled armor"
+    }
+  ]
+}

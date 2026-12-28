@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #66",
+  "description": "A ghostly pirate bull-frog puffs his spectral pipe on a haunted ship deck, unbothered by the skeleton crew lurking behind him.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/66.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Ghost pirate ship"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Pirate hat"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Tattered ghost garb"
+    }
+  ]
+}

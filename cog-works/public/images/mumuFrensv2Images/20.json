@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #20",
+  "description": "This pipe-smoking gladiator bull owns the Colosseum with half-lidded eyes that say \"are you not entertained?\" vibes.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/20.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Roman Colosseum"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Horned gladiator helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Gladiator armor cape"
+    }
+  ]
+}

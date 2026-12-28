@@ -1,0 +1,28 @@
+{
+  "name": "Mumu Frens v2 #72",
+  "description": "A pipe-smoking bull crashing Venice's carnival in a jeweled masquerade mask and Renaissance drip, looking absolutely unbullievably fabulous.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/72.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Venice carnival"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Feathered tricorn hat"
+    },
+    {
+      "trait_type": "Eyewear",
+      "value": "Ornate masquerade mask"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Renaissance noble attire"
+    }
+  ]
+}

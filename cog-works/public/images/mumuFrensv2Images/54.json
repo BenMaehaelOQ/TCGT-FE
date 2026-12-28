@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #54",
+  "description": "A sleepy-eyed bard bull strums his lute by the tavern fire, serenading wenches with ballads of legendary pastures.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/54.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Medieval tavern"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Feathered cap"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Lute"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Green bard tunic"
+    }
+  ]
+}

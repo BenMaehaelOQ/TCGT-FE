@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #95",
+  "description": "This pipe-puffing bull explorer reads his treasure map deep in a glittering cave, pickaxe ready and headlamp blazing!",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/95.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Treasure cave"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Headlamp strap"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Pipe and map"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Leather explorer outfit"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #85",
+  "description": "A pipe-smoking bull in a leather trench coat hunts vampires by moonlight, looking utterly unbothered among the gravestones and bats.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/85.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Spooky graveyard night"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Fedora hat"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Wooden stake"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Leather trench coat"
+    }
+  ]
+}

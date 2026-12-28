@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #64",
+  "description": "This frosty bull mage wields an ice staff with big sleepy-eye energy, ruling his frozen crystal castle like a chill overlord.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/64.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Ice castle"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Ice staff"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Frost mage robes"
+    }
+  ]
+}

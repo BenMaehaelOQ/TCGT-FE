@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #74",
+  "description": "A grumpy pipe-smoking Pepe rocks a barnacle-crusted horned diving helmet, judging shipwrecks and fish like a salty deep-sea Viking.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/74.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Underwater shipwreck"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Brass diving helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Old diving suit"
+    }
+  ]
+}

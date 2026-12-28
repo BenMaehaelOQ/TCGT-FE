@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #7",
+  "description": "This dapper bull in a gold blazer puffs his pipe like he just bought the mansion—and the blockchain it sits on.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/7.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Elegant manor room"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Gold suit and bowtie"
+    }
+  ]
+}

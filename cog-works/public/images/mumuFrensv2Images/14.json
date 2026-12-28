@@ -1,0 +1,28 @@
+{
+  "name": "Mumu Frens v2 #14",
+  "description": "A sleepy-eyed ninja bull with a katana lurks in a Japanese dojo, ready to slice through the blockchain like butter.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/14.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Japanese dojo"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Black ninja hood"
+    },
+    {
+      "trait_type": "Eyewear",
+      "value": "Orange headband"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Katana sword"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Black ninja garb"
+    }
+  ]
+}

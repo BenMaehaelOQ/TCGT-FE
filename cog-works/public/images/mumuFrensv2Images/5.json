@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #5",
+  "description": "A grumpy orange bull rocking full samurai armor and puffing a pipe beneath cherry blossoms like a feudal boss.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/5.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Cherry blossom garden"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Samurai kabuto helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Orange samurai armor"
+    }
+  ]
+}

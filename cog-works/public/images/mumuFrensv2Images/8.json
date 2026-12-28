@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #8",
+  "description": "A pipe-smoking bull-Pepe hybrid runs the chillest bistro in town, serving rare steaks with zero irony and maximum sass.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/8.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Restaurant kitchen"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Chef hat"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Chef coat"
+    }
+  ]
+}

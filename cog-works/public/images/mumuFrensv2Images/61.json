@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #61",
+  "description": "A pipe-smoking crystal shaman bull chills in his amethyst cave, looking unimpressed because he already predicted the next bull run.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/61.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Crystal cave"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Crystal headdress"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Geode staff and pipe"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #83",
+  "description": "A pipe-puffing royal bull rules his medieval castle with a bored smirk, ermine robes, and absolutely zero mooos to give.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/83.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Castle throne room"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Gold crown"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Royal ermine robe"
+    }
+  ]
+}

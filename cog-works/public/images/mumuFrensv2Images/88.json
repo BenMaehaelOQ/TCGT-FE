@@ -1,0 +1,16 @@
+{
+  "name": "Mumu Frens v2 #88",
+  "description": "A zen master bull in monk robes finds inner peace among bonsai trees, proving enlightenment is truly bull-ievable.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/88.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Buddhist temple garden"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Monk robes"
+    }
+  ]
+}
