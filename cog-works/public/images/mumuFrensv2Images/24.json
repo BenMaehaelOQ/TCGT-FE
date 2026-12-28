@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #24",
+  "description": "A pipe-smoking orange bull in a racing suit looking unbothered while his pit crew panics behind him — pure big boss energy.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/24.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Racing pit lane"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Orange racing suit"
+    }
+  ]
+}

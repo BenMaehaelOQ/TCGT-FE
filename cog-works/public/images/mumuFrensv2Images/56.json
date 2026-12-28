@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #56",
+  "description": "This groovy disco bull puffs his pipe in a sequined jacket, owning the dance floor with unbothered big-boss energy.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/56.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Disco dance floor"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Sparkly disco suit"
+    }
+  ]
+}

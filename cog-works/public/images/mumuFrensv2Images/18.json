@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #18",
+  "description": "A pipe-smoking bull in a pinstripe suit prowls rain-slicked noir streets, looking like he owns every neon-lit block.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/18.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Rainy noir city"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Pinstripe suit"
+    }
+  ]
+}

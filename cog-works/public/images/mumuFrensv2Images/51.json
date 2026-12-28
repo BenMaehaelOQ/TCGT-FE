@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #51",
+  "description": "A blushing anime bull in a sailor school uniform puffs a pipe under cherry blossoms, radiating main-character energy.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/51.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Japanese cherry blossoms"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Sailor school uniform"
+    }
+  ]
+}

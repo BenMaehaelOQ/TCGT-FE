@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #11",
+  "description": "This pipe-smoking orange bull in a wetsuit is giving major \"I surf at sunset and judge your portfolio\" energy.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/11.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Sunset beach"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Black wetsuit"
+    }
+  ]
+}

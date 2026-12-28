@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #41",
+  "description": "This grumpy flannel-wearing bull puffs his pipe by the fireplace, judging your life choices from his cozy woodland cabin.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/41.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Cozy log cabin"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Red plaid flannel"
+    }
+  ]
+}

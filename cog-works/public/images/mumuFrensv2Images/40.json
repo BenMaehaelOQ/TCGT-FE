@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #40",
+  "description": "A pipe-smoking cyberpunk bull with zero chill and a neon-lit Tokyo attitude, ready to charge through the blockchain rain.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/40.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Cyberpunk neon city"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Cyberpunk tech jacket"
+    }
+  ]
+}

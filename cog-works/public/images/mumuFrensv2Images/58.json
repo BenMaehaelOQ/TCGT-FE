@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #58",
+  "description": "A dragon-tattooed bull-Pepe hybrid puffing a pipe in a neon-soaked Tokyo alley, radiating pure cyberpunk yakuza energy.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/58.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Rainy neon alley"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Neon suit and tie"
+    }
+  ]
+}

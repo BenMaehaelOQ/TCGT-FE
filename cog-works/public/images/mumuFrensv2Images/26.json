@@ -1,0 +1,20 @@
+{
+  "name": "Mumu Frens v2 #26",
+  "description": "A grumpy bioluminescent anglerfish puffing a gentleman's pipe in the abyss, judging your portfolio with those sleepy eyes.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/26.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Deep ocean"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Angler lure"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    }
+  ]
+}

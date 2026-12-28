@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #25",
+  "description": "A pipe-smoking firefighter bull stays impossibly chill while the whole world burns behind him—because legends don't sweat.",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/25.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Building on fire"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Firefighter helmet"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Firefighter jacket"
+    }
+  ]
+}

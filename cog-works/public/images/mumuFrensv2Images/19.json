@@ -1,0 +1,24 @@
+{
+  "name": "Mumu Frens v2 #19",
+  "description": "This pipe-smoking pharaoh bull rules the pyramids with unbothered big-boss energy and a cobra crown that says \"don't moo with me.\"",
+  "external_url": "https://howlonghasitben.github.io/cog-works/",
+  "image": "ipfs://PLACEHOLDER/19.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Egyptian pyramid"
+    },
+    {
+      "trait_type": "Headwear",
+      "value": "Pharaoh headdress"
+    },
+    {
+      "trait_type": "Held Item",
+      "value": "Smoking pipe"
+    },
+    {
+      "trait_type": "Clothes",
+      "value": "Egyptian collar necklace"
+    }
+  ]
+}
