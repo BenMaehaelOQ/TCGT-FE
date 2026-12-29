@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react'
 
-/** Swap these to the circular Gope medallions when the files arrive. */
-const ADAM_SRC = '/images/pscLeft.png'
-const GOD_SRC = '/images/pscRight.png'
+const ADAM_WEBP = '/images/gope_adam_circle.webp'
+const ADAM_PNG = '/images/gope_adam_circle.png'
+const GOD_WEBP = '/images/gope_god_circle.webp'
+const GOD_PNG = '/images/gope_god_circle.png'
+
+/** Fingertip position as a fraction of the square medallion, origin top-left. */
+const ADAM_TIP = { x: 0.83, y: 0.21 }
+const GOD_TIP = { x: 0.04, y: 0.65 }
+
+function tipAngle(tip: { x: number; y: number }) {
+  return Math.atan2(tip.y - 0.5, tip.x - 0.5)
+}
 
 export interface PepeAnchors {
   adam: { x: number; y: number }
@@ -34,11 +43,9 @@ function computeLayout(vw: number, vh: number): Layout {
   const upperCenter = { x: vw - inset - size / 2, y: inset + size / 2 }
   const diag = Math.atan2(upperCenter.y - lowerCenter.y, upperCenter.x - lowerCenter.x)
 
-  // Unrotated finger points: adam at the circle's upper-right edge, god at the lower-left edge.
-  const adamFingerAngle = -Math.PI / 4
-  const godFingerAngle = (3 * Math.PI) / 4
-  const lowerRot = ((diag - adamFingerAngle) * 180) / Math.PI
-  const upperRot = ((diag + Math.PI - godFingerAngle) * 180) / Math.PI
+  // Rotate each medallion so its fingertip aims at the other medallion's center.
+  const lowerRot = ((diag - tipAngle(ADAM_TIP)) * 180) / Math.PI
+  const upperRot = ((diag + Math.PI - tipAngle(GOD_TIP)) * 180) / Math.PI
 
   const radius = size / 2
   const adamFinger = {
@@ -95,7 +102,10 @@ export default function PepePair({ onAnchors }: { onAnchors?: (anchors: PepeAnch
           transform: `rotate(${layout.lowerRot}deg)`,
         }}
       >
-        <img src={ADAM_SRC} alt="" />
+        <picture>
+          <source srcSet={ADAM_WEBP} type="image/webp" />
+          <img src={ADAM_PNG} alt="" />
+        </picture>
       </div>
       <div
         className="pepe-art pepe-art-upper"
@@ -107,7 +117,10 @@ export default function PepePair({ onAnchors }: { onAnchors?: (anchors: PepeAnch
           transform: `rotate(${layout.upperRot}deg)`,
         }}
       >
-        <img src={GOD_SRC} alt="" />
+        <picture>
+          <source srcSet={GOD_WEBP} type="image/webp" />
+          <img src={GOD_PNG} alt="" />
+        </picture>
       </div>
     </>
   )
