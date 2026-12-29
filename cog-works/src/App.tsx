@@ -54,10 +54,10 @@ function ContentPage({ parent, sub }: { parent: string; sub: string }) {
 
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
-  { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', innardScale: 0.69, innardImgScale: 0.86, innardPosition: 'center center', subItems: [
-    { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardScale: 0.70, innardBg: '#36454F', innardImgScale: 0.857, href: 'https://www.scatter.art/collection/mumu-frens' },
-    { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png', innardScale: 0.70 },
-    { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', innardScale: 0.70, href: 'https://discord.gg/WZnMhsFGXn' },
+  { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', subItems: [
+    { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardBg: '#36454F', href: 'https://www.scatter.art/collection/mumu-frens' },
+    { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png' },
+    { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', href: 'https://discord.gg/WZnMhsFGXn' },
   ]},
   { label: 'Whirlpool', icon: '🌀', innardSrc: '/images/whirlpool.png', innardSpin: 15, subItems: [
     { id: 'whirlpool-mint', label: 'mint', icon: '🔗', innardSrc: '/images/nftMint.png' },

@@ -22,9 +22,9 @@ export interface GearSubItem {
   content?: React.ReactNode
   innardSrc?: string
   innardSpin?: number
-  innardScale?: number
   innardBg?: string
-  innardImgScale?: number
+  /** CSS object-position when a centered cover crop would cut off a face. */
+  innardPosition?: string
 }
 
 export interface GearNavItem {
@@ -41,11 +41,7 @@ export interface GearNavItem {
   innardPoster?: string
   /** Slowly spin the innard image (degrees per second) */
   innardSpin?: number
-  /** Override innard size as fraction of cog size (default 0.72) */
-  innardScale?: number
-  /** Extra scale applied to the innard image inside the circular crop. */
-  innardImgScale?: number
-  /** CSS object-position for the innard image. */
+  /** CSS object-position when a centered cover crop would cut off a face. */
   innardPosition?: string
 }
 
@@ -61,20 +57,27 @@ export interface GearHeroProps {
   onNavigate?: (parentItem: GearNavItem, subItem: GearSubItem, parentIndex: number, subIndex: number) => void
 }
 
-/** Picture-ready innard. Pass webpSrc/posterSrc later when an animated asset ships. */
+/**
+ * Inner face opening of nav_cog.svg, measured on a 1000×1000 render.
+ * The hole diameter is 688px, so the opening is 0.688 of the cog box.
+ * The innard circle is 0.712 so its edge sits just under the rim and no gap shows.
+ */
+const COG_FACE_RATIO = 0.688
+/** Slightly larger than the measured opening so the image edge sits under the rim. */
+const COG_INNARD_RATIO = COG_FACE_RATIO + 0.024
+
+/** Picture-ready innard. The image covers the measured face circle. */
 function CogInnard({
   src,
   webpSrc,
   posterSrc,
   spin,
-  imgScale,
   objectPosition,
 }: {
   src: string
   webpSrc?: string
   posterSrc?: string
   spin?: number
-  imgScale?: number
   objectPosition?: string
 }) {
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -88,9 +91,9 @@ function CogInnard({
         className="w-full h-full object-cover"
         style={{
           borderRadius: '50%',
+          objectFit: 'cover',
           objectPosition: objectPosition || 'center',
           ...(spin ? { animation: `innardSpin ${360 / spin}s linear infinite` } : {}),
-          ...(imgScale ? { transform: `scale(${imgScale})` } : {}),
         }}
         draggable={false}
         decoding="async"
@@ -106,9 +109,7 @@ function Cog({
   rotation = 0,
   innardSrc,
   innardSpin,
-  innardScale: innardScaleProp,
   innardBg,
-  innardImgScale,
   innardWebp,
   innardPoster,
   innardPosition,
@@ -118,17 +119,14 @@ function Cog({
   cogSrc: string
   innardSrc?: string
   innardSpin?: number
-  innardScale?: number
   innardBg?: string
-  innardImgScale?: number
   innardWebp?: string
   innardPoster?: string
   innardPosition?: string
   rotation?: number
   children?: React.ReactNode
 }) {
-  const innardScaleVal = innardScaleProp ?? (innardSpin ? 0.82 : 0.72)
-  const innardSize = size * innardScaleVal
+  const innardSize = size * COG_INNARD_RATIO
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <motion.img
@@ -143,9 +141,9 @@ function Cog({
       {innardSrc && (
         <div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden z-0"
-          style={{ width: innardSize, height: innardSize, backgroundColor: innardBg || 'transparent' }}
+          style={{ width: innardSize, height: innardSize, backgroundColor: innardBg || '#0e2433' }}
         >
-          <CogInnard src={innardSrc} webpSrc={innardWebp} posterSrc={innardPoster} spin={innardSpin} imgScale={innardImgScale} objectPosition={innardPosition} />
+          <CogInnard src={innardSrc} webpSrc={innardWebp} posterSrc={innardPoster} spin={innardSpin} objectPosition={innardPosition} />
         </div>
       )}
       {children && (
@@ -362,7 +360,7 @@ export default function GearHero({
                     onClick={() => handleSubClick(sub, si)}
                   >
                     <motion.div whileHover={{ scale: 1.12 }}>
-                      <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardScale={sub.innardScale} innardBg={sub.innardBg} innardImgScale={sub.innardImgScale} rotation={subRotations[si]} />
+                      <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardBg={sub.innardBg} innardPosition={sub.innardPosition} rotation={subRotations[si]} />
                     </motion.div>
                   </div>
                 </motion.div>
@@ -410,7 +408,7 @@ export default function GearHero({
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardScale={item.innardScale} innardImgScale={item.innardImgScale} innardPosition={item.innardPosition} rotation={satRotations[i]} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i]} />
                   </motion.div>
                 </div>
               </motion.div>
