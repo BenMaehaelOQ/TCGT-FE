@@ -313,6 +313,7 @@ export default function GearHero({
         {/* Center gear — highest z-index */}
         <div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer z-30 pointer-events-auto"
+          style={{ touchAction: 'pan-y' }}
           onClick={handleCenterClick}
         >
           <Cog size={300 * scale} cogSrc={cogSrc} innardSrc={innardSrc} rotation={centerRotation} />
@@ -357,6 +358,7 @@ export default function GearHero({
                 >
                   <div
                     className="cursor-pointer pointer-events-auto"
+                    style={{ touchAction: 'pan-y' }}
                     onClick={() => handleSubClick(sub, si)}
                   >
                     <motion.div whileHover={{ scale: 1.12 }}>
@@ -400,6 +402,7 @@ export default function GearHero({
               >
                 <div
                   className="cursor-pointer pointer-events-auto"
+                  style={{ touchAction: 'pan-y' }}
                   onClick={() => handleSatelliteClick(i, item)}
                 >
                   <motion.div

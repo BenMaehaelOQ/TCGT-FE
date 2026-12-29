@@ -96,11 +96,18 @@ export default function App() {
   const { address, isConnected } = useAccount()
   const { disconnect } = useDisconnect()
   const [activePage, setActivePage] = useState<{ parent: GearNavItem; sub: GearSubItem } | null>(null)
+  const [atHero, setAtHero] = useState(true)
   const [pepesEnabled, setPepesEnabled] = useState(true)
+  const activePageRef = useRef(activePage)
+  const atHeroRef = useRef(true)
+  const contentScrollRef = useRef(0)
+  const stableZoneRef = useRef<'hero' | 'content'>('hero')
+  const pageQueryRef = useRef('')
+  activePageRef.current = activePage
 
   // Page title
   useEffect(() => {
-    if (!activePage) { document.title = 'Cog Works'; return }
+    if (!activePage || atHero) { document.title = 'Cog Works'; return }
     const id = activePage.sub.id
     const titles: Record<string, string> = {
       'mumu-v2': 'Cog Works — Mumu Frens v2',
@@ -109,7 +116,7 @@ export default function App() {
       'whirlpool-mint': 'Cog Works — Mint',
     }
     document.title = titles[id || ''] || `Cog Works — ${activePage.sub.label}`
-  }, [activePage])
+  }, [activePage, atHero])
 
   // DOM refs for direct manipulation (no React re-renders during scroll)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -124,6 +131,7 @@ export default function App() {
     const whirlpool = heroItems.find(h => h.label === 'Whirlpool')
     const swapSub = whirlpool?.subItems?.find(s => s.id === 'whirlpool-swap')
     if (whirlpool && swapSub) {
+      contentScrollRef.current = 0
       setActivePage({ parent: whirlpool, sub: swapSub })
     }
   }, [])
@@ -162,6 +170,8 @@ export default function App() {
     if (hash && hash !== 'hero') {
       const page = findPageById(hash)
       if (page) {
+        const q = window.location.hash.indexOf('?')
+        pageQueryRef.current = q >= 0 ? window.location.hash.slice(q) : ''
         isAnimating.current = true
         setActivePage(page)
         scrollToContent()
@@ -171,7 +181,12 @@ export default function App() {
     // #hero or no hash → stay at hero (top), which is default
     const onHash = () => {
       const hash = window.location.hash.slice(1).split('?')[0]
-      if (!hash || hash === 'hero') return
+      if (!hash || hash === 'hero') {
+        isAnimating.current = true
+        scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+        window.setTimeout(() => { isAnimating.current = false }, 700)
+        return
+      }
       const page = findPageById(hash)
       if (!page) return
       isAnimating.current = true
@@ -201,9 +216,10 @@ export default function App() {
           return
         }
       }
-      // No subId or not found or #hero → go home
-      setActivePage(null)
+      // #hero keeps the remembered subpage mounted below the fold.
+      isAnimating.current = true
       scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+      window.setTimeout(() => { isAnimating.current = false }, 700)
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -217,27 +233,35 @@ export default function App() {
     }
     // Set animation lock IMMEDIATELY to prevent snap logic from fighting
     isAnimating.current = true
-    setActivePage({ parent, sub })
+    const samePage = activePageRef.current?.sub.id === sub.id
+    if (!samePage) {
+      contentScrollRef.current = 0
+      pageQueryRef.current = ''
+      stableZoneRef.current = 'content'
+      setActivePage({ parent, sub })
+    }
     // Push URL state
     if (sub.id) {
       window.history.pushState({ subId: sub.id }, '', `#${sub.id}`)
     }
-    // Smooth scroll to content — delay slightly to ensure DOM has rendered content
-    scrollToContent()
+    if (samePage) {
+      const target = Math.max(window.innerHeight, contentScrollRef.current || window.innerHeight)
+      scrollRef.current?.scrollTo({ top: target, behavior: 'smooth' })
+    } else {
+      // Smooth scroll to content — delay slightly to ensure DOM has rendered content
+      scrollToContent()
+    }
     // Release animation lock after scroll settles
     setTimeout(() => { isAnimating.current = false }, 1500)
   }, [scrollToContent])
 
   const handleBackToTop = useCallback(() => {
+    const el = scrollRef.current
+    if (el && el.scrollTop >= window.innerHeight) contentScrollRef.current = el.scrollTop
     isAnimating.current = true
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-    // Push #hero URL
+    el?.scrollTo({ top: 0, behavior: 'smooth' })
     window.history.pushState({ hero: true }, '', '#hero')
-    // Release lock + clear page after scroll settles
-    setTimeout(() => {
-      isAnimating.current = false
-      setActivePage(null)
-    }, 800)
+    setTimeout(() => { isAnimating.current = false }, 800)
   }, [])
 
   // ─── Single scroll handler — always active ──────────────────
@@ -257,6 +281,16 @@ export default function App() {
         const sy = el.scrollTop
         const vh = window.innerHeight
         const progress = Math.min(sy / vh, 1) // 0 = hero centered, 1 = content visible
+        const heroNow = sy < vh * 0.45
+        if (heroNow !== atHeroRef.current) {
+          atHeroRef.current = heroNow
+          setAtHero(heroNow)
+          const pageId = activePageRef.current?.sub.id
+          const hash = window.location.hash
+          if (hash.includes('?')) pageQueryRef.current = hash.slice(hash.indexOf('?'))
+          if (heroNow) window.history.replaceState({ hero: true }, '', '#hero')
+          else if (pageId) window.history.replaceState({ subId: pageId }, '', `#${pageId}${pageQueryRef.current}`)
+        }
 
         // Parallax: background at 1x, cog at ~0.35x
         bgEl.style.transform = `translateY(${-sy}px)`
@@ -278,24 +312,36 @@ export default function App() {
         const vh = window.innerHeight
         const progress = sy / vh
 
-        if (progress > 0.1 && progress < 0.5) {
-          // In upper dead zone → snap back to hero
-          // But NOT if we just navigated to a page (handleNavigate sets activePage before scroll starts)
+        if (!activePageRef.current) return
+        if (sy <= vh * 0.1) {
+          stableZoneRef.current = 'hero'
+          return
+        }
+        if (sy >= vh * 0.9) {
+          stableZoneRef.current = 'content'
+          contentScrollRef.current = sy
+          return
+        }
+        if (progress < 0.5) {
+          // Upper dead zone snaps back to the hero. The subpage stays mounted.
           isAnimating.current = true
           el.scrollTo({ top: 0, behavior: 'smooth' })
           setTimeout(() => {
             isAnimating.current = false
-            // Only clear page if we actually snapped back (scroll is near top)
-            if (el.scrollTop < window.innerHeight * 0.1) {
-              setActivePage(null)
-              window.history.pushState({ hero: true }, '', '#hero')
-            }
+            stableZoneRef.current = 'hero'
           }, 600)
-        } else if (progress >= 0.5 && progress < 0.9) {
-          // In lower dead zone → snap to content
+        } else {
+          // Lower dead zone snaps to the subpage. Coming back from the hero
+          // restores the last settled subpage scroll position.
           isAnimating.current = true
-          el.scrollTo({ top: vh, behavior: 'smooth' })
-          setTimeout(() => { isAnimating.current = false }, 600)
+          const target = stableZoneRef.current === 'hero'
+            ? Math.max(vh, contentScrollRef.current || vh)
+            : vh
+          el.scrollTo({ top: target, behavior: 'smooth' })
+          setTimeout(() => {
+            isAnimating.current = false
+            stableZoneRef.current = 'content'
+          }, 600)
         }
       }, 150) // 150ms debounce — wait for scroll to actually stop
     }
@@ -313,14 +359,6 @@ export default function App() {
     }
   }, []) // No dependencies — refs are stable, never re-creates
 
-  // Reset transforms when activePage clears (returning to hero)
-  useEffect(() => {
-    if (!activePage && bgRef.current && cogRef.current) {
-      bgRef.current.style.transform = 'translateY(0px)'
-      cogRef.current.style.transform = 'translateY(0px)'
-      cogRef.current.style.opacity = '1'
-    }
-  }, [activePage])
 
   return (
     <div
@@ -329,7 +367,7 @@ export default function App() {
       style={{ background: 'linear-gradient(180deg, #D6DAF0 0%, #C9CEE8 50%, #BCC2E0 100%)' }}
     >
       {/* ─── Fixed background (parallax 1x) ─── */}
-      <div className="fixed inset-0 z-0">
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <div
           ref={bgRef}
           className="absolute inset-0"
@@ -356,7 +394,7 @@ export default function App() {
           items={heroItems}
           onNavigate={handleNavigate}
           transparentBg
-          onCenterClick={activePage ? handleBackToTop : undefined}
+          onCenterClick={activePage && !atHero ? handleBackToTop : undefined}
           onMenuToggle={() => {}}
         />
       </div>
