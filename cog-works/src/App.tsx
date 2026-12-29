@@ -339,11 +339,6 @@ export default function App() {
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style={{ width: 520, height: 520 }}>
-              <div className="absolute inset-0 rounded-full opacity-15" style={{ border: '1px solid rgba(100,110,160,0.4)', animation: 'gearPulse 4s ease-in-out infinite' }} />
-              <div className="absolute rounded-full opacity-10" style={{ inset: -35, border: '1px solid rgba(100,110,160,0.3)', animation: 'gearPulse 4s ease-in-out infinite 1s' }} />
-            </div>
-
             {pepesEnabled && <PepePair />}
           </div>
         </div>
@@ -441,12 +436,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <style>{`
-        @keyframes gearPulse {
-          0%, 100% { opacity: 0.15; transform: scale(1); }
-          50% { opacity: 0.3; transform: scale(1.05); }
-        }
-      `}</style>
     </div>
   )
 }

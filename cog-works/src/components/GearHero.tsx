@@ -304,14 +304,6 @@ export default function GearHero({
         </>
       )}
 
-          {/* Glow rings */}
-          <div className="absolute pointer-events-none" style={{ width: 520, height: 520 }}>
-            <div className="absolute inset-0 rounded-full opacity-15"
-              style={{ border: '1px solid #3b82f6', animation: 'gearPulse 4s ease-in-out infinite' }} />
-            <div className="absolute rounded-full opacity-10"
-              style={{ inset: -35, border: '1px solid #60a5fa', animation: 'gearPulse 4s ease-in-out infinite 1s' }} />
-          </div>
-
       {/* Gear assembly */}
       <div
         ref={containerRef}
@@ -425,10 +417,6 @@ export default function GearHero({
       </div>
 
       <style>{`
-        @keyframes gearPulse {
-          0%, 100% { opacity: 0.15; transform: scale(1); }
-          50% { opacity: 0.3; transform: scale(1.05); }
-        }
         @keyframes innardSpin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
