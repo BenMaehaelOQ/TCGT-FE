@@ -166,6 +166,15 @@ code, pre, .font-mono {
 
 .stake-swipe-hint { display: none; }
 
+@media (max-width: 900px), (max-height: 560px) {
+  .mumu-gallery-layout { flex-direction: column-reverse !important; }
+  .mumu-gallery-layout > div { flex: 1 1 auto !important; width: 100%; min-width: 0 !important; }
+  .mumu-gallery-layout > div:last-child { position: static !important; height: auto !important; }
+  .mumu-hero-gif { display: none; }
+  .mumu-gallery-page { margin-top: 28px !important; padding: 8px 12px 24px !important; }
+  .scatter-mint { padding: 10px !important; }
+}
+
 @media (max-height: 520px), (max-width: 760px) {
   .page-shell {
     margin-top: 12px !important;

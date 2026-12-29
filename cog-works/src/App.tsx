@@ -16,6 +16,7 @@ const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
 const MumuGallery = lazy(() => import('./pages/MumuGallery'))
 const SwapPage = lazy(() => import('./pages/SwapPage'))
 const MintPage = lazy(() => import('./pages/MintPage'))
+const MumuV1Mint = lazy(() => import('./pages/MumuV1Mint'))
 // MumuMint merged into MumuGallery sidebar
 
 // ─── Content Page ───────────────────────────────────────────────
@@ -73,7 +74,7 @@ function writeEffects(next: Record<string, boolean>) {
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
   { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', subItems: [
-    { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardBg: '#36454F', href: 'https://www.scatter.art/collection/mumu-frens' },
+    { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardBg: '#36454F' },
     { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png' },
     { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', href: 'https://discord.gg/K8n96s8PK7' },
   ]},
@@ -131,6 +132,7 @@ export default function App() {
     if (!activePage || atHero) { document.title = 'Cog Works'; return }
     const id = activePage.sub.id
     const titles: Record<string, string> = {
+      'mumu-v1': 'Cog Works — Mumu Frens',
       'mumu-v2': 'Cog Works — Mumu Frens v2',
       'whirlpool-stake': 'Cog Works — Staking',
       'whirlpool-swap': 'Cog Works — Swap',
@@ -519,6 +521,8 @@ export default function App() {
               <Suspense fallback={<div style={{ padding: 48, textAlign: 'center', fontFamily: "'DM Mono', monospace", color: '#4a4d5a' }}>Loading…</div>}>
               {(activePage.sub.id === 'mumu-mint' || activePage.sub.id === 'mumu-v2') ? (
                 <MumuGallery />
+              ) : activePage.sub.id === 'mumu-v1' ? (
+                <MumuV1Mint />
               ) : activePage.sub.id === 'whirlpool-stake' ? (
                 <StakingDashboard onNavigateSwap={navigateToSwap} />
               ) : activePage.sub.id === 'whirlpool-swap' ? (

@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_ANVIL_RPC_URL?: string
+  readonly VITE_MAINNET_RPC_URL?: string
   readonly VITE_PINATA_JWT?: string
   // Optional contract address overrides (0x + 40 hex chars). Fall back to local Anvil defaults.
   readonly VITE_WHIRLPOOL_ADDRESS?: string
