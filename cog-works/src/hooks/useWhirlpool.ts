@@ -29,7 +29,7 @@ export interface CardState {
 
 const publicClient = createPublicClient({
   chain: anvilChain as any,
-  transport: http(getAnvilRpcUrl()),
+  transport: http(getAnvilRpcUrl(), { batch: { batchSize: 40, wait: 12 } }),
 })
 
 // ═══════════════════════════════════════════════════════════
@@ -111,7 +111,7 @@ async function loadCardsShared(address: string | undefined) {
   }
   _shared.loading = true
   _pendingReload = false
-  notifyListeners()
+  // Keep showing the current cards while a refresh runs.
   try {
     const totalBig = await publicClient.readContract({
       address: ROUTER_ADDRESS, abi: ROUTER_ABI, functionName: 'totalCards',
@@ -236,6 +236,11 @@ async function loadCardsShared(address: string | undefined) {
     loadCardsShared(_currentAddress)
   }
 }
+
+const EVENT_CACHE_MS = 30_000
+const EVENT_LOOKBACK = 4_000n
+const _eventCache = new Map<number, { at: number; events: { type: 'stake' | 'unstake' | 'ownership'; block: bigint; args: any }[] }>()
+const _eventInflight = new Map<number, Promise<{ type: 'stake' | 'unstake' | 'ownership'; block: bigint; args: any }[]>>()
 
 let logCounter = 0
 
@@ -671,28 +676,41 @@ export function useWhirlpool() {
   }, [address])
 
   const getCardEvents = async (cardId: number, limit = 10) => {
+    const cached = _eventCache.get(cardId)
+    if (cached && Date.now() - cached.at < EVENT_CACHE_MS) return cached.events.slice(0, limit)
+    const pending = _eventInflight.get(cardId)
+    if (pending) return (await pending).slice(0, limit)
+
+    const request = (async () => {
     try {
+      const latest = await publicClient.getBlockNumber()
+      const fromBlock = latest > EVENT_LOOKBACK ? latest - EVENT_LOOKBACK : 0n
       const [stakeLogs, unstakeLogs, ownerLogs] = await Promise.all([
         publicClient.getLogs({
           address: WHIRLPOOL_ADDRESS, event: { type: 'event', name: 'Staked', inputs: [{ name: 'cardId', type: 'uint256', indexed: true }, { name: 'user', type: 'address', indexed: true }, { name: 'amount', type: 'uint256', indexed: false }] },
-          args: { cardId: BigInt(cardId) }, fromBlock: 0n,
+          args: { cardId: BigInt(cardId) }, fromBlock,
         }),
         publicClient.getLogs({
           address: WHIRLPOOL_ADDRESS, event: { type: 'event', name: 'Unstaked', inputs: [{ name: 'cardId', type: 'uint256', indexed: true }, { name: 'user', type: 'address', indexed: true }, { name: 'amount', type: 'uint256', indexed: false }] },
-          args: { cardId: BigInt(cardId) }, fromBlock: 0n,
+          args: { cardId: BigInt(cardId) }, fromBlock,
         }),
         publicClient.getLogs({
           address: WHIRLPOOL_ADDRESS, event: { type: 'event', name: 'OwnerChanged', inputs: [{ name: 'cardId', type: 'uint256', indexed: true }, { name: 'previousOwner', type: 'address', indexed: true }, { name: 'newOwner', type: 'address', indexed: true }] },
-          args: { cardId: BigInt(cardId) }, fromBlock: 0n,
+          args: { cardId: BigInt(cardId) }, fromBlock,
         }),
       ])
       const all = [
         ...stakeLogs.map(l => ({ type: 'stake' as const, block: l.blockNumber, args: l.args as any })),
         ...unstakeLogs.map(l => ({ type: 'unstake' as const, block: l.blockNumber, args: l.args as any })),
         ...ownerLogs.map(l => ({ type: 'ownership' as const, block: l.blockNumber, args: l.args as any })),
-      ].sort((a, b) => Number(b.block - a.block)).slice(0, limit)
+      ].sort((a, b) => Number(b.block - a.block))
+      _eventCache.set(cardId, { at: Date.now(), events: all })
       return all
     } catch { return [] }
+    finally { _eventInflight.delete(cardId) }
+    })()
+    _eventInflight.set(cardId, request)
+    return (await request).slice(0, limit)
   }
 
   return {

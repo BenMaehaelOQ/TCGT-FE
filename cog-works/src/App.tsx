@@ -3,7 +3,7 @@
  * Scroll-driven parallax: background at 1x, cog at ~0.35x.
  * Always scrollable. Snap zones handle hero↔content transitions.
  */
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useAccount, useDisconnect } from 'wagmi'
 import { ensureAnvilChain } from './contracts/connect-anvil'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -46,11 +46,8 @@ function generateFork(
 }
 
 /** Lightning bolts between Adam and God Pepe fingers */
-function LightningBolt({ visible, satCount = 6, touchStep, setTouchStep }: { visible: boolean; satCount?: number; touchStep: number; setTouchStep: React.Dispatch<React.SetStateAction<number>> }) {
-  // Adam's fingertip: bottom-left (~20%, 72%)
-  // God's fingertip: top-right (~68%, 28%) — his outstretched finger
-  const adamX = 20, adamY = 72
-  const godX = 68, godY = 28
+function LightningBolt({ visible, satCount = 6, touchStep, setTouchStep, adamX = 20, adamY = 72, godX = 68, godY = 28 }: { visible: boolean; satCount?: number; touchStep: number; setTouchStep: React.Dispatch<React.SetStateAction<number>>; adamX?: number; adamY?: number; godX?: number; godY?: number }) {
+  // Origins default to the unrotated fingertips, then follow the measured pepe corners.
   const cx = 50, cy = 48
 
   // Satellite positions in viewBox 0-100 coords (mirror GearHero layout)
@@ -97,8 +94,8 @@ function LightningBolt({ visible, satCount = 6, touchStep, setTouchStep }: { vis
     return ordered
   }, [sats])
 
-  const adamPath = useMemo(() => buildCWPath(adamX, adamY), [buildCWPath])
-  const godPath = useMemo(() => buildCWPath(godX, godY), [buildCWPath])
+  const adamPath = useMemo(() => buildCWPath(adamX, adamY), [buildCWPath, adamX, adamY])
+  const godPath = useMemo(() => buildCWPath(godX, godY), [buildCWPath, godX, godY])
 
   // Current origin + target for each bolt — chains from sat to sat
   const adamFrom = touchStep <= 0 ? { x: adamX, y: adamY } :
@@ -228,10 +225,12 @@ function LightningBolt({ visible, satCount = 6, touchStep, setTouchStep }: { vis
 }
 import GearHero from './components/GearHero'
 import type { GearNavItem, GearSubItem } from './components/GearHero'
-import StakingDashboard from './pages/StakingDashboard'
-import MumuGallery from './pages/MumuGallery'
-import SwapPage from './pages/SwapPage'
-import MintPage from './pages/MintPage'
+import PepePair, { type PepeAnchors } from './components/PepePair'
+
+const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
+const MumuGallery = lazy(() => import('./pages/MumuGallery'))
+const SwapPage = lazy(() => import('./pages/SwapPage'))
+const MintPage = lazy(() => import('./pages/MintPage'))
 // MumuMint merged into MumuGallery sidebar
 
 // ─── Content Page ───────────────────────────────────────────────
@@ -270,7 +269,7 @@ function ContentPage({ parent, sub }: { parent: string; sub: string }) {
 
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
-  { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/mumu-hero.gif', innardScale: 0.69, subItems: [
+  { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', innardScale: 0.69, innardImgScale: 0.86, innardPosition: 'center center', subItems: [
     { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardScale: 0.70, innardBg: '#36454F', innardImgScale: 0.857, href: 'https://www.scatter.art/collection/mumu-frens' },
     { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png', innardScale: 0.70 },
     { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', innardScale: 0.70, href: 'https://discord.gg/WZnMhsFGXn' },
@@ -301,9 +300,9 @@ const heroItems: GearNavItem[] = [
     { id: 'g4-sub3', label: 'Sub 3', icon: '○' },
   ]},
   { label: 'xLinks', icon: '✖', innardSrc: '/images/xLogo.png', subItems: [
-    { id: 'x-ben', label: 'howlonghasitben', icon: '👤', innardSrc: '/images/pfp_howlonghasitben.png', href: 'https://x.com/howlonghasitBen' },
-    { id: 'x-surfgod', label: 'surfgod69', icon: '🏄', innardSrc: '/images/pfp_surfgod69.png', href: 'https://x.com/SurfGod69' },
-    { id: 'x-wavestcg', label: 'wavesTCG', icon: '🃏', innardSrc: '/images/pfp_wavestcg.png', href: 'https://x.com/wavesTCG' },
+    { id: 'x-benmaehael', label: 'BenMaehaelOQ', icon: '👤', innardSrc: '/images/pfp_BenMaehaelOQ.webp', href: 'https://x.com/BenMaehaelOQ' },
+    { id: 'x-ben', label: 'howlonghasitBen', icon: '👤', innardSrc: '/images/pfp_howlonghasitBen.webp', href: 'https://x.com/howlonghasitBen' },
+    { id: 'x-evmtcg', label: 'EVMTCG', icon: '🃏', innardSrc: '/images/pfp_EVMTCG.webp', href: 'https://x.com/EVMTCG' },
   ]},
 ]
 
@@ -315,6 +314,8 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [lightningStep, setLightningStep] = useState(-1)
   const [pepesEnabled, setPepesEnabled] = useState(true)
+  const [pepeAnchors, setPepeAnchors] = useState<PepeAnchors>({ adam: { x: 20, y: 72 }, god: { x: 68, y: 28 } })
+  const onPepeAnchors = useCallback((anchors: PepeAnchors) => setPepeAnchors(anchors), [])
 
   // Page title
   useEffect(() => {
@@ -357,6 +358,22 @@ export default function App() {
     return null
   }, [])
 
+  const scrollToContent = useCallback(() => {
+    let tries = 0
+    const tick = () => {
+      const el = scrollRef.current
+      if (!el) return
+      const target = window.innerHeight
+      if (el.scrollHeight >= target * 1.8) {
+        el.scrollTo({ top: target, behavior: 'auto' })
+        if (el.scrollTop >= target - 8 || tries > 30) return
+      }
+      tries += 1
+      if (tries <= 30) window.setTimeout(tick, 60)
+    }
+    window.setTimeout(tick, 40)
+  }, [])
+
   // On mount: restore page from URL hash (e.g. #mumu-v2)
   useEffect(() => {
     const rawHash = window.location.hash.slice(1) // strip #
@@ -364,14 +381,26 @@ export default function App() {
     if (hash && hash !== 'hero') {
       const page = findPageById(hash)
       if (page) {
+        isAnimating.current = true
         setActivePage(page)
-        setTimeout(() => {
-          scrollRef.current?.scrollTo({ top: window.innerHeight, behavior: 'auto' })
-        }, 100)
+        scrollToContent()
+        window.setTimeout(() => { isAnimating.current = false }, 2200)
       }
     }
     // #hero or no hash → stay at hero (top), which is default
-  }, [findPageById])
+    const onHash = () => {
+      const hash = window.location.hash.slice(1).split('?')[0]
+      if (!hash || hash === 'hero') return
+      const page = findPageById(hash)
+      if (!page) return
+      isAnimating.current = true
+      setActivePage(page)
+      scrollToContent()
+      window.setTimeout(() => { isAnimating.current = false }, 2200)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [findPageById, scrollToContent])
 
   // Listen for browser back/forward
   useEffect(() => {
@@ -414,12 +443,10 @@ export default function App() {
       window.history.pushState({ subId: sub.id }, '', `#${sub.id}`)
     }
     // Smooth scroll to content — delay slightly to ensure DOM has rendered content
-    setTimeout(() => {
-      scrollRef.current?.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
-    }, 50)
+    scrollToContent()
     // Release animation lock after scroll settles
     setTimeout(() => { isAnimating.current = false }, 1500)
-  }, [])
+  }, [scrollToContent])
 
   const handleBackToTop = useCallback(() => {
     isAnimating.current = true
@@ -546,19 +573,17 @@ export default function App() {
             {/* PSC figures + lightning — togglable */}
             {pepesEnabled && (
               <>
-                <img
-                  src="/images/pscLeft.png"
-                  alt=""
-                  className="absolute bottom-0 left-0 pointer-events-none"
-                  style={{ height: '55%', objectFit: 'contain', objectPosition: 'bottom left' }}
+                <PepePair onAnchors={onPepeAnchors} />
+                <LightningBolt
+                  visible={menuOpen}
+                  satCount={heroItems.length}
+                  touchStep={lightningStep}
+                  setTouchStep={setLightningStep}
+                  adamX={pepeAnchors.adam.x}
+                  adamY={pepeAnchors.adam.y}
+                  godX={pepeAnchors.god.x}
+                  godY={pepeAnchors.god.y}
                 />
-                <img
-                  src="/images/pscRight.png"
-                  alt=""
-                  className="absolute top-0 right-0 pointer-events-none"
-                  style={{ height: '55%', objectFit: 'contain', objectPosition: 'top right' }}
-                />
-                <LightningBolt visible={menuOpen} satCount={heroItems.length} touchStep={lightningStep} setTouchStep={setLightningStep} />
               </>
             )}
           </div>
@@ -640,6 +665,7 @@ export default function App() {
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
             <div className="relative pb-24">
+              <Suspense fallback={<div style={{ padding: 48, textAlign: 'center', fontFamily: "'DM Mono', monospace", color: '#4a4d5a' }}>Loading…</div>}>
               {(activePage.sub.id === 'mumu-mint' || activePage.sub.id === 'mumu-v2') ? (
                 <MumuGallery />
               ) : activePage.sub.id === 'whirlpool-stake' ? (
@@ -651,6 +677,7 @@ export default function App() {
               ) : (
                 <ContentPage parent={activePage.parent.label} sub={activePage.sub.label} />
               )}
+              </Suspense>
             </div>
           </motion.div>
         )}

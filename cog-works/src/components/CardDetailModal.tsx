@@ -212,7 +212,7 @@ export default function CardDetailModal({ card, sourceRect, onClose, onStake, on
           justifyContent: 'center',
           padding: cardPad,
         }}>
-          <CardFromData name={card.name} width={CARD_W} />
+          <CardFromData name={card.name} width={CARD_W} artQuality="full" />
         </div>
 
         {/* Right: Info panel */}

@@ -17,7 +17,7 @@
  *
  * Wired to useWhirlpool hook for live Anvil data.
  */
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { useToast } from '../components/Toast'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useWhirlpool } from '../hooks/useWhirlpool'
@@ -53,6 +53,8 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const [rewardsOpen, setRewardsOpen] = useState(false)
   const [modalCardId, setModalCardId] = useState<number | null>(null)
   const [modalSourceRect, setModalSourceRect] = useState<DOMRect | null>(null)
+  const [visibleCount, setVisibleCount] = useState(12)
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
   // Derive modal card from live on-chain data so it updates on events
   const modalCard = modalCardId !== null ? whirlpool.cards.find(c => c.id === modalCardId) || null : null
 
@@ -70,8 +72,25 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
     return map
   }, [whirlpool.cards])
 
+  // Show cardData.json names immediately, then replace with on-chain rows as they arrive.
+  const catalogCards = useMemo(() => allCardData.map((cd, index) => ({
+    id: index,
+    name: cd.name,
+    symbol: '',
+    uri: cd.image || '',
+    address: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+    owner: '',
+    price: '0',
+    wavesReserve: '0',
+    cardReserve: '0',
+    myStake: '0',
+    myShares: '0',
+    myBalance: '0',
+  })), [allCardData])
+  const sourceCards = whirlpool.cards.length > 0 ? whirlpool.cards : catalogCards
+
   // Derived data — source of truth is ON-CHAIN data, enrich with cardData.json
-  const cardData = useMemo(() => whirlpool.cards.map((chain) => {
+  const cardData = useMemo(() => sourceCards.map((chain) => {
     const cd = cardDataByName.get(chain.name.toLowerCase())
     const total = parseFloat(chain.cardReserve) || 0
     const myStake = parseFloat(chain.myStake) || 0
@@ -94,7 +113,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       owner,
       onChain: true,
     }
-  }), [whirlpool.cards, cardDataByName, whirlpool.address])
+  }), [sourceCards, cardDataByName, whirlpool.address])
 
   // Auto-open card modal from URL hash param (e.g. #whirlpool-stake?card=aboleth)
   useEffect(() => {
@@ -121,6 +140,20 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
     else result.sort((a, b) => b.total - a.total)
     return result
   }, [search, sort, filter, cardData])
+
+  useEffect(() => { setVisibleCount(12) }, [search, sort, filter])
+
+  useEffect(() => {
+    const node = loadMoreRef.current
+    if (!node) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) setVisibleCount(n => n + 12)
+    }, { rootMargin: '240px' })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [cards.length, visibleCount])
+
+  const visibleCards = cards.slice(0, visibleCount)
 
   // Reward breakdown (estimated from pending)
   const pendingNum = parseFloat(pendingRewards) || 0
@@ -170,7 +203,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   }
 
   return (
-    <div style={{ width: '100%', margin: '60px 0 32px', padding: '0 24px', position: 'relative', minHeight: '100vh' }}>
+    <div className="page-shell" style={{ width: '100%', margin: '60px 0 32px', padding: '0 24px', position: 'relative', minHeight: '100vh' }}>
 
       {/* ── Header: open, no box ── */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -203,7 +236,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       {/* ── Stats: floating chips, not boxes ── */}
       <div style={{ display: 'flex', gap: 32, marginBottom: 28, flexWrap: 'wrap' }}>
         {[
-          { label: 'Cards', value: whirlpool.cards.length.toString(), accent: false },
+          { label: 'Cards', value: (whirlpool.cards.length || allCardData.length).toString(), accent: false },
           { label: 'Total Staked', value: totalStaked.toFixed(2), accent: false },
           { label: 'Your Stakes', value: yourStakes.toFixed(2), accent: true },
           { label: 'Pending Rewards', value: parseFloat(pendingRewards).toFixed(4), accent: true },
@@ -455,9 +488,10 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       </div>
 
       {/* ── Card grid: open layout, cards breathe ── */}
-      <div style={{
+      <p className="stake-swipe-hint">Swipe cards · showing {Math.min(visibleCount, cards.length)} of {cards.length}</p>
+      <div className="stake-card-row" style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(360px, 100%), 1fr))',
         gap: 32,
         justifyItems: 'center',
       }}>
@@ -598,12 +632,12 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
           </div>
         </motion.div>
 
-        {cards.map((card, i) => {
+        {visibleCards.map((card, i) => {
           const risk = getRiskPct(card.stakers[0]?.value || 0, card.total)
           const sorted = [...card.stakers].sort((a, b) => b.value - a.value)
           const ownerLabel = shortAddr(card.owner)
           const hasYou = card.hasYou
-          const CARD_W = 330
+          const CARD_W = typeof window !== 'undefined' && window.innerWidth < 760 ? Math.min(280, window.innerWidth - 48) : 330
           const CARD_H = CARD_W * (4 / 3)
 
           return (
@@ -612,7 +646,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
               data-card-wrapper
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: i * 0.04, ease: 'easeOut' }}
+              transition={{ duration: 0.28, delay: Math.min(i, 6) * 0.03, ease: 'easeOut' }}
               onClick={(e) => {
                 setModalSourceRect(e.currentTarget.getBoundingClientRect())
                 const chainCard = onChainByName.get(card.name.toLowerCase())
@@ -777,6 +811,8 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
         })}
       </div>
 
+      {visibleCount < cards.length && <div ref={loadMoreRef} style={{ height: 24 }} />}
+
       {cards.length === 0 && (
         <p style={{
           fontFamily: "'DM Mono', monospace",
@@ -784,7 +820,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
           textAlign: 'center',
           padding: '80px 0',
         }}>
-          {whirlpool.cards.length === 0 ? 'Loading cards...' : 'No cards match your search.'}
+          {whirlpool.cards.length === 0 && allCardData.length === 0 ? 'Loading cards...' : 'No cards match your search.'}
         </p>
       )}
 

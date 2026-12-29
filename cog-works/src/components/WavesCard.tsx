@@ -5,6 +5,7 @@
  * with HP/Mana/Crit orbs in one row (gold crit), themed sections, and art.
  */
 import { useRef, useState, useEffect, type CSSProperties } from 'react'
+import { cardFullUrl, cardThumbUrl } from '../lib/media'
 
 export interface WavesCardData {
   name: string
@@ -29,6 +30,8 @@ interface Props {
   width?: number
   /** Override art image src */
   artSrc?: string
+  /** Grid cards use the thumbnail. Detail views pass "full". */
+  artQuality?: 'thumb' | 'full'
   className?: string
   style?: CSSProperties
 }
@@ -41,7 +44,7 @@ const flavorFont = "'Crimson Text', serif"
 
 function esc(s?: string) { return (s || '').replace(/\n/g, ' ') }
 
-export default function WavesCard({ card, width: widthProp = 400, artSrc, className, style }: Props) {
+export default function WavesCard({ card, width: widthProp = 400, artSrc, artQuality = 'thumb', className, style }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState(widthProp || 400)
   const fillParent = widthProp === 0
@@ -62,21 +65,9 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, classN
   const crit = card.crit || { value: '0', color: 'radial-gradient(circle, #32cd32, #228b22)', textColor: '#fff' }
   const manaArr = Array.isArray(card.manaCost) ? card.manaCost : card.manaCost ? [card.manaCost] : []
 
-  // Resolve art — always prefer /images/card-images/arts/
-  let imgUrl = artSrc || ''
-  if (!imgUrl && card.image) {
-    // For surf-works cards with relative paths, remap to arts/
-    if (card.image.startsWith('/images/card-images/')) {
-      const fname = card.image.split('/').pop()
-      imgUrl = `/images/card-images/arts/${fname}`
-    } else if (card.image.startsWith('/images/')) {
-      const fname = card.image.split('/').pop()
-      imgUrl = `/images/card-images/arts/${fname}`
-    } else {
-      // IPFS or other external — use as-is (fallback)
-      imgUrl = card.image
-    }
-  }
+  const fullUrl = artSrc || cardFullUrl(card.image)
+  const thumbUrl = cardThumbUrl(card.image)
+  const imgUrl = artQuality === 'full' || !thumbUrl ? fullUrl : thumbUrl
 
   // Scale factor for responsive sizing
   const s = width / 400
@@ -189,10 +180,21 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, classN
         flexShrink: 0,
       }}>
         {imgUrl ? (
-          <img src={imgUrl} alt={card.name} style={{
-            width: '100%', height: '100%', objectFit: 'cover',
-            transform: 'scale(1.1)',
-          }} />
+          <img
+            src={imgUrl}
+            alt={card.name}
+            loading="lazy"
+            decoding="async"
+            onError={(e) => {
+              if (fullUrl && e.currentTarget.src !== new URL(fullUrl, window.location.origin).href) {
+                e.currentTarget.src = fullUrl
+              }
+            }}
+            style={{
+              width: '100%', height: '100%', objectFit: 'cover',
+              transform: 'scale(1.1)',
+            }}
+          />
         ) : (
           <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: 13 * s, textAlign: 'center' }}>
             <span style={{ fontSize: 40 * s, opacity: 0.5, display: 'block' }}>🖼️</span>

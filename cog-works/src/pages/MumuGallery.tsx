@@ -5,6 +5,7 @@ import { injected } from 'wagmi/connectors'
 import { parseEther, zeroAddress, zeroHash } from 'viem'
 import { mainnet } from 'wagmi/chains'
 import { useToast } from '../components/Toast'
+import { mumuFullUrl, mumuThumbUrl } from '../lib/media'
 
 const CONTRACT_ADDRESS = '0x0B202E6232F976D5a78A731cD621b82199F3D1be' as const
 const PRICE_PER_MINT = 0.025
@@ -219,7 +220,9 @@ export default function MumuGallery() {
               >
                 <div style={{ aspectRatio: '1/1', overflow: 'hidden' }}>
                   <img
-                    src={`/images/mumuFrensv2Images/${item.file}`}
+                    src={mumuThumbUrl(item.file)}
+                    decoding="async"
+                    onError={(e) => { e.currentTarget.src = mumuFullUrl(item.file) }}
                     alt={item.name || item.file}
                     loading="lazy"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -462,7 +465,7 @@ export default function MumuGallery() {
           >
             <div style={{ flex: '1 1 60%', minWidth: 0, display: 'flex', alignItems: 'center', background: '#111' }}>
               <img
-                src={`/images/mumuFrensv2Images/${selected.file}`}
+                src={mumuFullUrl(selected.file)}
                 alt={selected.name || selected.file}
                 style={{ width: '100%', height: 'auto', display: 'block' }}
               />
@@ -637,7 +640,7 @@ export default function MumuGallery() {
                   animation: `fadeSlideUp 0.4s ease-out ${i * 0.1}s both`,
                 }}>
                   <img
-                    src={id ? `/images/mumuFrensv2Images/${id}.png` : '/images/mumu-hero.gif'}
+                    src={id ? mumuThumbUrl(`${id}.png`) : '/images/mumu-hero.gif'}
                     alt={id ? `Mumu Fren #${id}` : 'Mumu Fren'}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />

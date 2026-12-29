@@ -35,10 +35,18 @@ export interface GearNavItem {
   subItems?: GearSubItem[]
   /** Override innard image for this satellite (e.g. whirlpool.png) */
   innardSrc?: string
+  /** Animated WebP used ahead of innardSrc when motion is allowed. */
+  innardWebp?: string
+  /** Still frame shown when the user prefers reduced motion. */
+  innardPoster?: string
   /** Slowly spin the innard image (degrees per second) */
   innardSpin?: number
   /** Override innard size as fraction of cog size (default 0.72) */
   innardScale?: number
+  /** Extra scale applied to the innard image inside the circular crop. */
+  innardImgScale?: number
+  /** CSS object-position for the innard image. */
+  innardPosition?: string
 }
 
 export interface GearHeroProps {
@@ -53,6 +61,44 @@ export interface GearHeroProps {
   onNavigate?: (parentItem: GearNavItem, subItem: GearSubItem, parentIndex: number, subIndex: number) => void
 }
 
+/** Picture-ready innard. Pass webpSrc/posterSrc later when an animated asset ships. */
+function CogInnard({
+  src,
+  webpSrc,
+  posterSrc,
+  spin,
+  imgScale,
+  objectPosition,
+}: {
+  src: string
+  webpSrc?: string
+  posterSrc?: string
+  spin?: number
+  imgScale?: number
+  objectPosition?: string
+}) {
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const imgSrc = reduceMotion && posterSrc ? posterSrc : src
+  return (
+    <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+      {!reduceMotion && webpSrc ? <source srcSet={webpSrc} type="image/webp" /> : null}
+      <img
+        src={imgSrc}
+        alt=""
+        className="w-full h-full object-cover"
+        style={{
+          borderRadius: '50%',
+          objectPosition: objectPosition || 'center',
+          ...(spin ? { animation: `innardSpin ${360 / spin}s linear infinite` } : {}),
+          ...(imgScale ? { transform: `scale(${imgScale})` } : {}),
+        }}
+        draggable={false}
+        decoding="async"
+      />
+    </picture>
+  )
+}
+
 /** Cog visual — outer SVG gear + inner circle image + content overlay */
 function Cog({
   size,
@@ -63,6 +109,9 @@ function Cog({
   innardScale: innardScaleProp,
   innardBg,
   innardImgScale,
+  innardWebp,
+  innardPoster,
+  innardPosition,
   children,
 }: {
   size: number
@@ -72,6 +121,9 @@ function Cog({
   innardScale?: number
   innardBg?: string
   innardImgScale?: number
+  innardWebp?: string
+  innardPoster?: string
+  innardPosition?: string
   rotation?: number
   children?: React.ReactNode
 }) {
@@ -93,17 +145,7 @@ function Cog({
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden z-0"
           style={{ width: innardSize, height: innardSize, backgroundColor: innardBg || 'transparent' }}
         >
-          <img
-            src={innardSrc}
-            alt=""
-            className="w-full h-full object-cover"
-            style={{
-              borderRadius: '50%',
-              ...(innardSpin ? { animation: `innardSpin ${360 / innardSpin}s linear infinite` } : {}),
-              ...(innardImgScale ? { transform: `scale(${innardImgScale})` } : {}),
-            }}
-            draggable={false}
-          />
+          <CogInnard src={innardSrc} webpSrc={innardWebp} posterSrc={innardPoster} spin={innardSpin} imgScale={innardImgScale} objectPosition={innardPosition} />
         </div>
       )}
       {children && (
@@ -217,19 +259,30 @@ export default function GearHero({
   }
 
   // Responsive scaling — shrink on mobile
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024)
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1024,
+    h: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }))
   useEffect(() => {
-    const onResize = () => setWindowWidth(window.innerWidth)
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight })
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+    }
   }, [])
   const scale = useMemo(() => {
-    if (windowWidth < 480) return 0.45   // small phone
-    if (windowWidth < 640) return 0.55   // phone
-    if (windowWidth < 768) return 0.65   // large phone / small tablet
-    if (windowWidth < 1024) return 0.8   // tablet
-    return 1                              // desktop
-  }, [windowWidth])
+    const { w, h } = viewport
+    // Open menu visual diameter is about 690 * scale. Fit the shorter side, including phone landscape.
+    const fit = Math.min(w, h) / 820
+    let widthScale = 1
+    if (w < 480) widthScale = 0.45
+    else if (w < 640) widthScale = 0.55
+    else if (w < 768) widthScale = 0.65
+    else if (w < 1024) widthScale = 0.8
+    return Math.max(0.34, Math.min(1, widthScale, fit))
+  }, [viewport])
 
   const radius = 280 * scale
   const subRadius = 120 * scale
@@ -386,7 +439,7 @@ export default function GearHero({
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardSpin={item.innardSpin} innardScale={item.innardScale} rotation={satRotations[i] + (touchedSatIdx === i ? 25 : 0)} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardScale={item.innardScale} innardImgScale={item.innardImgScale} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSatIdx === i ? 25 : 0)} />
                   </motion.div>
                 </div>
               </motion.div>

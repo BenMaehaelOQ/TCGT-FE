@@ -5,6 +5,7 @@ import CogPartSelector from '../components/CogPartSelector'
 import CogPartEditor from '../components/CogPartEditor'
 import CardPreview from '../marketplace/editor/CardPreview'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
+import SnapCarousel from '../components/SnapCarousel'
 import WhirlpoolTerminal from '../components/WhirlpoolTerminal'
 import { useWhirlpool } from '../hooks/useWhirlpool'
 import { invalidateCardData } from '../hooks/useCardData'
@@ -118,15 +119,18 @@ export default function MintPage() {
 
   return (
     <>
-    <div style={{ marginTop: 60, width: '100%', minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center' }}>
-      <div style={{
+    <div className="page-shell" style={{ marginTop: 60, width: '100%', minHeight: 'calc(100dvh - 60px)', display: 'flex', alignItems: 'flex-start' }}>
+      <SnapCarousel
+        labels={['Parts', 'Preview', 'Editor']}
+        desktopStyle={{
           display: 'flex',
           justifyContent: 'space-evenly',
           alignItems: 'flex-start',
           width: '100%',
-        }}>
+        }}
+      >
           {/* Left — Part Selector + Terminal */}
-          <div style={{ width: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ width: '100%', maxWidth: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <CogPartSelector
               parts={CARD_PARTS}
               selectedPart={selectedPart}
@@ -151,7 +155,7 @@ export default function MintPage() {
           </div>
 
           {/* Right — Part Editor + Mint */}
-          <div style={{ width: 280, flexShrink: 0 }}>
+          <div style={{ width: '100%', maxWidth: 280, flexShrink: 0 }}>
             <CogPartEditor
               part={selectedPart}
               partSchema={CARD_PARTS[selectedPart]}
@@ -233,7 +237,7 @@ export default function MintPage() {
 
             <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
           </div>
-        </div>
+      </SnapCarousel>
       </div>
 
       {/* Mint Success Modal */}
@@ -285,6 +289,7 @@ export default function MintPage() {
                 <CardFromData
                   name={whirlpool.lastCreatedCard.name}
                   width={220}
+                  artQuality="full"
                   fallbackData={buildFallbackCard(whirlpool.lastCreatedCard.name, whirlpool.lastCreatedCard.symbol, whirlpool.lastCreatedCard.editorData)}
                 />
               </div>

@@ -24,7 +24,7 @@ export const config = createConfig({
     injected(), // Rabby, MetaMask, etc.
   ],
   transports: {
-    [anvilChain.id]: http(anvilRpcUrl),
+    [anvilChain.id]: http(anvilRpcUrl, { batch: true }),
     [mainnet.id]: http(),
   },
 });

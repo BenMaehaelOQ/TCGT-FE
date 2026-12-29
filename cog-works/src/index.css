@@ -32,3 +32,126 @@ h1, h2, h3, h4, h5, h6 {
 code, pre, .font-mono {
   font-family: 'DM Mono', monospace;
 }
+
+.pepe-art {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+}
+.pepe-art-lower {
+  left: 0;
+  bottom: 0;
+  transform-origin: bottom left;
+}
+.pepe-art-upper {
+  right: 0;
+  top: 0;
+  transform-origin: top right;
+}
+
+.snap-carousel { width: 100%; }
+.snap-carousel-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 8px;
+}
+.snap-pill {
+  border: 1px solid rgba(138, 109, 43, 0.35);
+  background: transparent;
+  color: #6b7280;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.snap-pill.is-active {
+  background: rgba(200, 165, 90, 0.16);
+  color: #8a6d2b;
+  border-color: #c8a55a;
+}
+.snap-swipe-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px 6px;
+  color: #8a6d2b;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.snap-chevron {
+  display: inline-block;
+  animation: snapNudge 1.4s ease-in-out infinite;
+}
+.snap-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.snap-track::-webkit-scrollbar { display: none; }
+.snap-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  min-width: 0;
+  padding: 0 12px 8px;
+  box-sizing: border-box;
+}
+.snap-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0 8px;
+}
+.snap-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 0;
+  background: #b7bdd6;
+  padding: 0;
+  cursor: pointer;
+}
+.snap-dot.is-active { background: #8a6d2b; }
+
+@keyframes snapNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snap-chevron { animation: none; }
+  .snap-track { scroll-behavior: auto; }
+}
+
+.stake-swipe-hint { display: none; }
+
+@media (max-height: 520px), (max-width: 760px) {
+  .page-shell {
+    margin-top: 12px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .stake-swipe-hint {
+    display: block;
+    margin: 0 0 8px;
+    color: #8a6d2b;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+  .stake-card-row {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 16px !important;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stake-card-row > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}

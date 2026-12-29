@@ -247,7 +247,14 @@
 
 @media (max-width: 1024px) {
   .preview-card {
-    width: 90vw;
+    width: min(90vw, 400px);
     max-width: 400px;
+  }
+}
+
+@media (max-height: 520px) {
+  .preview-card {
+    width: min(42vh, 280px);
+    max-width: 280px;
   }
 }
