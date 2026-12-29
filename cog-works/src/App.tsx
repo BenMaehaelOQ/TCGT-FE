@@ -3,7 +3,7 @@
  * Scroll-driven parallax: background at 1x, cog at ~0.35x.
  * Always scrollable. Snap zones handle hero↔content transitions.
  */
-import { lazy, Suspense, useState, useRef, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useAccount, useDisconnect } from 'wagmi'
 import { ensureAnvilChain } from './contracts/connect-anvil'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -52,12 +52,30 @@ function ContentPage({ parent, sub }: { parent: string; sub: string }) {
   )
 }
 
+const EFFECT_KEY = 'cogworks.effects'
+
+function readEffect(key: string, fallback: boolean) {
+  if (typeof window === 'undefined') return fallback
+  try {
+    const raw = window.localStorage.getItem(EFFECT_KEY)
+    if (!raw) return fallback
+    const parsed = JSON.parse(raw) as Record<string, boolean>
+    return typeof parsed[key] === 'boolean' ? parsed[key] : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function writeEffects(next: Record<string, boolean>) {
+  window.localStorage.setItem(EFFECT_KEY, JSON.stringify(next))
+}
+
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
   { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', subItems: [
     { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardBg: '#36454F', href: 'https://www.scatter.art/collection/mumu-frens' },
     { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png' },
-    { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', href: 'https://discord.gg/WZnMhsFGXn' },
+    { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', href: 'https://discord.gg/K8n96s8PK7' },
   ]},
   { label: 'Whirlpool', icon: '🌀', innardSrc: '/images/whirlpool.png', innardSpin: 15, subItems: [
     { id: 'whirlpool-mint', label: 'mint', icon: '🔗', innardSrc: '/images/nftMint.png' },
@@ -97,7 +115,10 @@ export default function App() {
   const { disconnect } = useDisconnect()
   const [activePage, setActivePage] = useState<{ parent: GearNavItem; sub: GearSubItem } | null>(null)
   const [atHero, setAtHero] = useState(true)
-  const [pepesEnabled, setPepesEnabled] = useState(true)
+  const [medallionsOn, setMedallionsOn] = useState(() => readEffect('medallions', true))
+  const [adamVisible, setAdamVisible] = useState(() => readEffect('adam', true))
+  const [godVisible, setGodVisible] = useState(() => readEffect('god', true))
+  const [lightningOn, setLightningOn] = useState(() => readEffect('lightning', false))
   const activePageRef = useRef(activePage)
   const atHeroRef = useRef(true)
   const contentScrollRef = useRef(0)
@@ -142,7 +163,7 @@ export default function App() {
   const findPageById = useCallback((subId: string) => {
     for (const parent of heroItems) {
       const sub = parent.subItems?.find(s => s.id === subId)
-      if (sub && !sub.href) return { parent, sub }
+      if (sub && !sub.href && !sub.keepMenu) return { parent, sub }
     }
     return null
   }, [])
@@ -225,12 +246,51 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [findPageById])
 
+  const navItems = useMemo<GearNavItem[]>(() => [
+    ...heroItems,
+    {
+      label: 'Effects',
+      icon: '✨',
+      subItems: [
+        {
+          id: 'effects-medallions',
+          label: medallionsOn ? 'Medallions on' : 'Medallions off',
+          icon: '◎',
+          keepMenu: true,
+          innardBg: medallionsOn ? '#1d4d3a' : '#3a2430',
+          onClick: () => {
+            const next = !medallionsOn
+            setMedallionsOn(next)
+            if (next) {
+              setAdamVisible(true)
+              setGodVisible(true)
+            }
+            writeEffects({ medallions: next, adam: next ? true : adamVisible, god: next ? true : godVisible, lightning: lightningOn })
+          },
+        },
+        {
+          id: 'effects-lightning',
+          label: lightningOn ? 'Lightning on' : 'Lightning off',
+          icon: '⚡',
+          keepMenu: true,
+          innardBg: lightningOn ? '#1d3a4d' : '#2a2d40',
+          onClick: () => {
+            const next = !lightningOn
+            setLightningOn(next)
+            writeEffects({ medallions: medallionsOn, adam: adamVisible, god: godVisible, lightning: next })
+          },
+        },
+      ],
+    },
+  ], [medallionsOn, adamVisible, godVisible, lightningOn])
+
   const handleNavigate = useCallback((parent: GearNavItem, sub: GearSubItem) => {
     // External links open in new tab, don't scroll to ContentPage
     if (sub.href) {
       window.open(sub.href, '_blank', 'noopener')
       return
     }
+    if (sub.keepMenu) return
     // Set animation lock IMMEDIATELY to prevent snap logic from fighting
     isAnimating.current = true
     const samePage = activePageRef.current?.sub.id === sub.id
@@ -377,7 +437,20 @@ export default function App() {
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
-            {pepesEnabled && <PepePair />}
+            {medallionsOn && (adamVisible || godVisible) && (
+              <PepePair
+                adamVisible={adamVisible}
+                godVisible={godVisible}
+                onPopAdam={() => {
+                  setAdamVisible(false)
+                  writeEffects({ medallions: medallionsOn, adam: false, god: godVisible, lightning: lightningOn })
+                }}
+                onPopGod={() => {
+                  setGodVisible(false)
+                  writeEffects({ medallions: medallionsOn, adam: adamVisible, god: false, lightning: lightningOn })
+                }}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -391,9 +464,10 @@ export default function App() {
         <GearHero
           title="COG WORKS"
           subtitle="Engineering the Future"
-          items={heroItems}
+          items={navItems}
           onNavigate={handleNavigate}
           transparentBg
+          lightningEnabled={lightningOn}
           onCenterClick={activePage && !atHero ? handleBackToTop : undefined}
           onMenuToggle={() => {}}
         />
@@ -401,20 +475,6 @@ export default function App() {
 
       {/* ─── Scroll spacer (hero zone = 1 viewport height) ─── */}
       <div className="relative h-screen z-0 pointer-events-none">
-        {/* Suite/palette toggle — top-left of hero */}
-        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 pointer-events-auto flex border-2 border-[#2a2d40] bg-[#1a1d2e] rounded-sm overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
-          <button
-            onClick={() => setPepesEnabled(false)}
-            className={`px-3 py-2 text-xl sm:px-5 sm:py-3 sm:text-3xl cursor-pointer transition-colors ${!pepesEnabled ? 'bg-[#2a2d40] text-white' : 'text-gray-500 hover:text-white'}`}
-            title="Minimal theme"
-          >🤵</button>
-          <div className="w-px bg-[#2a2d40]" />
-          <button
-            onClick={() => setPepesEnabled(true)}
-            className={`px-3 py-2 text-xl sm:px-5 sm:py-3 sm:text-3xl cursor-pointer transition-colors ${pepesEnabled ? 'bg-[#2a2d40] text-white' : 'text-gray-500 hover:text-white'}`}
-            title="Sistine theme"
-          >🎨</button>
-        </div>
         {/* Wallet Connect — bottom-right of hero */}
         <div className="absolute bottom-6 right-6 z-30 pointer-events-auto">
           <button

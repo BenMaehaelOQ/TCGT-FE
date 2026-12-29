@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { CARD_PARTS, createDefaultCard } from '../marketplace/editor/types'
 import type { CardEditorData } from '../marketplace/editor/types'
 import CogPartSelector from '../components/CogPartSelector'
@@ -54,6 +54,62 @@ export async function uploadMetadataToIPFS(card: CardEditorData): Promise<string
   return `ipfs://${data.IpfsHash}`
 }
 
+function MintFrame({ compact, portrait, children }: { compact: boolean; portrait: boolean; children: React.ReactNode }) {
+  if (compact) {
+    return (
+      <FitScale>
+        <div className={`mint-fit ${portrait ? 'is-portrait' : 'is-landscape'}`}>{children}</div>
+      </FitScale>
+    )
+  }
+  return (
+    <SnapCarousel
+      labels={portrait ? ['Parts', 'Preview'] : ['Parts', 'Preview', 'Editor']}
+      desktopStyle={{
+        display: 'flex',
+        justifyContent: 'space-evenly',
+        alignItems: 'flex-start',
+        width: '100%',
+      }}
+    >
+      {children}
+    </SnapCarousel>
+  )
+}
+
+function FitScale({ children }: { children: React.ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const measure = () => {
+      const box = outer.current
+      const content = inner.current
+      if (!box || !content) return
+      const next = Math.min(1, (box.clientWidth - 12) / Math.max(1, content.offsetWidth), (box.clientHeight - 16) / Math.max(1, content.offsetHeight)) * 0.96
+      setScale(Number.isFinite(next) && next > 0 ? next : 1)
+    }
+    measure()
+    const later = window.setTimeout(measure, 500)
+    const observer = new ResizeObserver(measure)
+    if (outer.current) observer.observe(outer.current)
+    if (inner.current) observer.observe(inner.current)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(later)
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+  return (
+    <div ref={outer} style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <div ref={inner} style={{ transform: `scale(${scale})`, transformOrigin: 'center center' }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export default function MintPage() {
   const [card, setCard] = useState<CardEditorData>(createDefaultCard())
   const [selectedPart, setSelectedPart] = useState<string>('identity')
@@ -63,8 +119,12 @@ export default function MintPage() {
   const symbol = useMemo(() => generateSymbol(card.name), [card.name])
   const canMint = card.name.trim().length > 0 && whirlpool.isConnected && !minting
   const [portrait, setPortrait] = useState(() => typeof window !== 'undefined' && window.innerHeight >= window.innerWidth && window.innerWidth < 760)
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && (window.innerWidth < 900 || window.innerHeight < 620))
   useEffect(() => {
-    const update = () => setPortrait(window.innerHeight >= window.innerWidth && window.innerWidth < 760)
+    const update = () => {
+      setPortrait(window.innerHeight >= window.innerWidth && window.innerWidth < 760)
+      setCompact(window.innerWidth < 900 || window.innerHeight < 620)
+    }
     update()
     window.addEventListener('resize', update)
     window.addEventListener('orientationchange', update)
@@ -130,16 +190,8 @@ export default function MintPage() {
 
   return (
     <>
-    <div className="page-shell" style={{ marginTop: 60, width: '100%', minHeight: 'calc(100dvh - 60px)', display: 'flex', alignItems: 'flex-start' }}>
-      <SnapCarousel
-        labels={portrait ? ['Parts', 'Preview'] : ['Parts', 'Preview', 'Editor']}
-        desktopStyle={{
-          display: 'flex',
-          justifyContent: 'space-evenly',
-          alignItems: 'flex-start',
-          width: '100%',
-        }}
-      >
+    <div className={`page-shell mint-shell${compact ? ' is-compact' : ''}`} style={{ marginTop: compact ? 36 : 60, width: '100%', minHeight: compact ? 'calc(100dvh - 36px)' : 'calc(100dvh - 60px)', height: compact ? 'calc(100dvh - 36px)' : undefined, display: 'flex', alignItems: compact ? 'center' : 'flex-start', justifyContent: 'center', overflow: compact ? 'hidden' : undefined }}>
+      <MintFrame compact={compact} portrait={portrait}>
           {/* Left — Part Selector, plus editor on phone portrait */}
           <div style={{ width: '100%', maxWidth: portrait ? '100%' : 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <CogPartSelector
@@ -147,7 +199,7 @@ export default function MintPage() {
               selectedPart={selectedPart}
               onSelectPart={setSelectedPart}
             />
-            {portrait ? (
+            {compact ? (
               <>
               <CogPartEditor
                 part={selectedPart}
@@ -197,7 +249,7 @@ export default function MintPage() {
           </div>
 
           {/* Right — Part Editor + Mint. Portrait keeps mint actions here only if the editor slide is shown. */}
-          {!portrait && (
+          {!compact && (
           <div style={{ width: '100%', maxWidth: 280, flexShrink: 0 }}>
             <CogPartEditor
               part={selectedPart}
@@ -281,7 +333,7 @@ export default function MintPage() {
             <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
           </div>
           )}
-      </SnapCarousel>
+      </MintFrame>
       </div>
 
       {/* Mint Success Modal */}
