@@ -167,8 +167,7 @@ export default function GearHero({
   onNavigate,
   onCenterClick,
   onMenuToggle,
-  lightningStep = -1,
-}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void; lightningStep?: number }) {
+}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [centerRotation, setCenterRotation] = useState(0)
   const [satRotations, setSatRotations] = useState<number[]>(() => items.map(() => 0))
@@ -290,27 +289,6 @@ export default function GearHero({
   const angleStep = (Math.PI * 2) / items.length
   const startAngle = -Math.PI * 0.75
 
-  // Lightning: which satellite is being zapped? Compute CW order same as LightningBolt
-  const touchedSatIdx = useMemo(() => {
-    if (lightningStep < 0 || lightningStep >= items.length) return -1
-    // Sats sorted by angle, then walk CW from nearest to each finger
-    const sats = items.map((_, i) => {
-      const a = startAngle + angleStep * i
-      return { angle: a, idx: i }
-    }).sort((a, b) => a.angle - b.angle)
-    // Adam's nearest (bottom-left) — approximate
-    const adamAngle = Math.atan2(0.72 - 0.48, 0.20 - 0.50) // ~bottom-left
-    let nearestIdx = 0, nearestDiff = Infinity
-    sats.forEach((s, i) => {
-      const d = Math.abs(s.angle - adamAngle)
-      if (d < nearestDiff) { nearestDiff = d; nearestIdx = i }
-    })
-    const step = lightningStep % sats.length
-    return sats[(nearestIdx + step) % sats.length].idx
-  }, [lightningStep, items.length, startAngle, angleStep])
-
-  const allTouched = lightningStep >= items.length
-
   return (
     <section
       className={`relative w-full h-screen flex items-center justify-center overflow-hidden pointer-events-none ${className}`}
@@ -325,8 +303,6 @@ export default function GearHero({
           <div className="absolute inset-0 bg-black/30" />
         </>
       )}
-
-          {/* Lightning rendering is in LightningBolt (App.tsx) */}
 
           {/* Glow rings */}
           <div className="absolute pointer-events-none" style={{ width: 520, height: 520 }}>
@@ -347,7 +323,7 @@ export default function GearHero({
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer z-30 pointer-events-auto"
           onClick={handleCenterClick}
         >
-          <Cog size={300 * scale} cogSrc={cogSrc} innardSrc={innardSrc} rotation={centerRotation + (menuOpen && allTouched ? -90 : 0)} />
+          <Cog size={300 * scale} cogSrc={cogSrc} innardSrc={innardSrc} rotation={centerRotation} />
         </div>
 
         {/* Satellite gears — only visible when menu is open */}
@@ -439,7 +415,7 @@ export default function GearHero({
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardScale={item.innardScale} innardImgScale={item.innardImgScale} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSatIdx === i ? 25 : 0)} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardScale={item.innardScale} innardImgScale={item.innardImgScale} innardPosition={item.innardPosition} rotation={satRotations[i]} />
                   </motion.div>
                 </div>
               </motion.div>

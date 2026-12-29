@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 
-const ASPECT = 1408 / 768
+/** Swap these to the circular Gope medallions when the files arrive. */
+const ADAM_SRC = '/images/pscLeft.png'
+const GOD_SRC = '/images/pscRight.png'
 
 export interface PepeAnchors {
   adam: { x: number; y: number }
@@ -8,61 +10,55 @@ export interface PepeAnchors {
 }
 
 interface Layout {
-  w: number
-  h: number
+  size: number
+  inset: number
   lowerRot: number
   upperRot: number
+  lowerBottom: number
   anchors: PepeAnchors
 }
 
-function rotatePoint(px: number, py: number, ox: number, oy: number, deg: number) {
-  // Matches CSS rotate(): positive degrees turn clockwise in screen space.
-  const r = (deg * Math.PI) / 180
-  const c = Math.cos(r)
-  const s = Math.sin(r)
-  const dx = px - ox
-  const dy = py - oy
-  return { x: ox + dx * c - dy * s, y: oy + dx * s + dy * c }
-}
-
-function clamp(n: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, n))
-}
-
 function computeLayout(vw: number, vh: number): Layout {
-  const short = vh < 520
   const portrait = vh >= vw
-  const maxH = vh * (portrait ? 0.42 : short ? 0.46 : 0.55)
-  const maxW = vw * (portrait ? 0.62 : short ? 0.34 : 0.42)
-  let h = maxH
-  let w = h * ASPECT
-  if (w > maxW) {
-    w = maxW
-    h = w / ASPECT
+  const short = vh < 520
+  const inset = portrait ? 12 : 14
+  const lowerBottom = portrait ? 78 : 16
+  const size = portrait
+    ? Math.min(vw * 0.42, vh * 0.26, 210)
+    : short
+      ? Math.min(vh * 0.40, vw * 0.20, 168)
+      : Math.min(vh * 0.30, vw * 0.20, 260)
+
+  // Circle centers, inset from the corners so rotation never clips a square edge.
+  const lowerCenter = { x: inset + size / 2, y: vh - lowerBottom - size / 2 }
+  const upperCenter = { x: vw - inset - size / 2, y: inset + size / 2 }
+  const diag = Math.atan2(upperCenter.y - lowerCenter.y, upperCenter.x - lowerCenter.x)
+
+  // Unrotated finger points: adam at the circle's upper-right edge, god at the lower-left edge.
+  const adamFingerAngle = -Math.PI / 4
+  const godFingerAngle = (3 * Math.PI) / 4
+  const lowerRot = ((diag - adamFingerAngle) * 180) / Math.PI
+  const upperRot = ((diag + Math.PI - godFingerAngle) * 180) / Math.PI
+
+  const radius = size / 2
+  const adamFinger = {
+    x: lowerCenter.x + Math.cos(diag) * radius,
+    y: lowerCenter.y + Math.sin(diag) * radius,
+  }
+  const godFinger = {
+    x: upperCenter.x + Math.cos(diag + Math.PI) * radius,
+    y: upperCenter.y + Math.sin(diag + Math.PI) * radius,
   }
 
-  // Unrotated facing corners: top-right of the lower image, bottom-left of the upper image.
-  const lowerCorner = { x: w, y: vh - h }
-  const upperCorner = { x: vw - w, y: h }
-  const diag = Math.atan2(upperCorner.y - lowerCorner.y, upperCorner.x - lowerCorner.x)
-
-  // One stable pass. Iterating this angle oscillates and throws the figures off screen.
-  const lowerCornerAngle = Math.atan2(-h, w)
-  const upperCornerAngle = Math.atan2(h, -w)
-  const lowerRot = clamp(((diag - lowerCornerAngle) * 180) / Math.PI, -16, 16)
-  const upperRot = clamp((((diag + Math.PI) - upperCornerAngle) * 180) / Math.PI, -16, 16)
-
-  const lowerAimed = rotatePoint(lowerCorner.x, lowerCorner.y, 0, vh, lowerRot)
-  const upperAimed = rotatePoint(upperCorner.x, upperCorner.y, vw, 0, upperRot)
-
   return {
-    w,
-    h,
+    size,
+    inset,
+    lowerBottom,
     lowerRot,
     upperRot,
     anchors: {
-      adam: { x: (lowerAimed.x / vw) * 100, y: (lowerAimed.y / vh) * 100 },
-      god: { x: (upperAimed.x / vw) * 100, y: (upperAimed.y / vh) * 100 },
+      adam: { x: (adamFinger.x / vw) * 100, y: (adamFinger.y / vh) * 100 },
+      god: { x: (godFinger.x / vw) * 100, y: (godFinger.y / vh) * 100 },
     },
   }
 }
@@ -89,26 +85,30 @@ export default function PepePair({ onAnchors }: { onAnchors?: (anchors: PepeAnch
 
   return (
     <>
-      <img
-        src="/images/pscLeft.png"
-        alt=""
+      <div
         className="pepe-art pepe-art-lower"
         style={{
-          width: layout.w,
-          height: layout.h,
+          width: layout.size,
+          height: layout.size,
+          left: layout.inset,
+          bottom: layout.lowerBottom,
           transform: `rotate(${layout.lowerRot}deg)`,
         }}
-      />
-      <img
-        src="/images/pscRight.png"
-        alt=""
+      >
+        <img src={ADAM_SRC} alt="" />
+      </div>
+      <div
         className="pepe-art pepe-art-upper"
         style={{
-          width: layout.w,
-          height: layout.h,
+          width: layout.size,
+          height: layout.size,
+          right: layout.inset,
+          top: layout.inset,
           transform: `rotate(${layout.upperRot}deg)`,
         }}
-      />
+      >
+        <img src={GOD_SRC} alt="" />
+      </div>
     </>
   )
 }

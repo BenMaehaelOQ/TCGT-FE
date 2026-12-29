@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { CARD_PARTS, createDefaultCard } from '../marketplace/editor/types'
 import type { CardEditorData } from '../marketplace/editor/types'
 import CogPartSelector from '../components/CogPartSelector'
@@ -62,6 +62,17 @@ export default function MintPage() {
 
   const symbol = useMemo(() => generateSymbol(card.name), [card.name])
   const canMint = card.name.trim().length > 0 && whirlpool.isConnected && !minting
+  const [portrait, setPortrait] = useState(() => typeof window !== 'undefined' && window.innerHeight >= window.innerWidth && window.innerWidth < 760)
+  useEffect(() => {
+    const update = () => setPortrait(window.innerHeight >= window.innerWidth && window.innerWidth < 760)
+    update()
+    window.addEventListener('resize', update)
+    window.addEventListener('orientationchange', update)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('orientationchange', update)
+    }
+  }, [])
 
   const handleMint = async () => {
     if (minting) return
@@ -121,7 +132,7 @@ export default function MintPage() {
     <>
     <div className="page-shell" style={{ marginTop: 60, width: '100%', minHeight: 'calc(100dvh - 60px)', display: 'flex', alignItems: 'flex-start' }}>
       <SnapCarousel
-        labels={['Parts', 'Preview', 'Editor']}
+        labels={portrait ? ['Parts', 'Preview'] : ['Parts', 'Preview', 'Editor']}
         desktopStyle={{
           display: 'flex',
           justifyContent: 'space-evenly',
@@ -129,13 +140,43 @@ export default function MintPage() {
           width: '100%',
         }}
       >
-          {/* Left — Part Selector + Terminal */}
-          <div style={{ width: '100%', maxWidth: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Left — Part Selector, plus editor on phone portrait */}
+          <div style={{ width: '100%', maxWidth: portrait ? '100%' : 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <CogPartSelector
               parts={CARD_PARTS}
               selectedPart={selectedPart}
               onSelectPart={setSelectedPart}
             />
+            {portrait ? (
+              <>
+              <CogPartEditor
+                part={selectedPart}
+                partSchema={CARD_PARTS[selectedPart]}
+                card={card}
+                onUpdateField={updateField}
+                onUpdateFields={updateFields}
+              />
+              <button
+                onClick={handleMint}
+                disabled={!canMint}
+                style={{
+                  width: '100%',
+                  padding: '14px 20px',
+                  background: canMint ? 'linear-gradient(135deg, #c8a55a, #e8c56a)' : 'linear-gradient(135deg, #2a2d3a, #1a1d2e)',
+                  border: `2px solid ${canMint ? '#c8a55a' : '#3a3d4a'}`,
+                  borderRadius: 2,
+                  color: canMint ? '#1a1d2e' : '#4a4d5a',
+                  fontFamily: "'Cinzel', serif",
+                  fontSize: 16,
+                  fontWeight: 900,
+                  letterSpacing: 2,
+                  cursor: canMint ? 'pointer' : 'not-allowed',
+                }}
+              >
+                {!whirlpool.isConnected ? 'CONNECT WALLET' : minting ? 'FORGING...' : 'FORGE CARD'}
+              </button>
+              </>
+            ) : (
             <div style={{
               height: 300,
               borderRadius: 4,
@@ -147,6 +188,7 @@ export default function MintPage() {
             }}>
               <WhirlpoolTerminal logs={whirlpool.logs} onClear={whirlpool.clearLogs} />
             </div>
+            )}
           </div>
 
           {/* Center — Live Preview */}
@@ -154,7 +196,8 @@ export default function MintPage() {
             <CardPreview card={card} />
           </div>
 
-          {/* Right — Part Editor + Mint */}
+          {/* Right — Part Editor + Mint. Portrait keeps mint actions here only if the editor slide is shown. */}
+          {!portrait && (
           <div style={{ width: '100%', maxWidth: 280, flexShrink: 0 }}>
             <CogPartEditor
               part={selectedPart}
@@ -237,6 +280,7 @@ export default function MintPage() {
 
             <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
           </div>
+          )}
       </SnapCarousel>
       </div>
 
