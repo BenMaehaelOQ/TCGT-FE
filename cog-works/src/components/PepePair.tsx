@@ -80,16 +80,23 @@ function Medallion({
   )
 }
 
+export interface PepeAnchors {
+  adam: { x: number; y: number }
+  god: { x: number; y: number }
+}
+
 export default function PepePair({
   adamVisible,
   godVisible,
   onPopAdam,
   onPopGod,
+  onAnchors,
 }: {
   adamVisible: boolean
   godVisible: boolean
   onPopAdam: () => void
   onPopGod: () => void
+  onAnchors?: (anchors: PepeAnchors) => void
 }) {
   const [layout, setLayout] = useState<Layout>(() =>
     computeLayout(typeof window === 'undefined' ? 1280 : window.innerWidth, typeof window === 'undefined' ? 800 : window.innerHeight),
@@ -97,7 +104,16 @@ export default function PepePair({
   const [popping, setPopping] = useState<{ adam: boolean; god: boolean }>({ adam: false, god: false })
 
   useEffect(() => {
-    const update = () => setLayout(computeLayout(window.innerWidth, window.innerHeight))
+    const update = () => {
+      const next = computeLayout(window.innerWidth, window.innerHeight)
+      setLayout(next)
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      onAnchors?.({
+        adam: { x: ((next.inset + next.size / 2) / vw) * 100, y: ((vh - next.inset - next.size / 2) / vh) * 100 },
+        god: { x: ((vw - next.inset - next.size / 2) / vw) * 100, y: ((next.inset + next.size / 2) / vh) * 100 },
+      })
+    }
     update()
     window.addEventListener('resize', update)
     window.addEventListener('orientationchange', update)
@@ -105,7 +121,7 @@ export default function PepePair({
       window.removeEventListener('resize', update)
       window.removeEventListener('orientationchange', update)
     }
-  }, [])
+  }, [onAnchors])
 
   const pop = (which: 'adam' | 'god', done: () => void) => {
     if (popping[which]) return

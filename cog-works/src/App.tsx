@@ -10,7 +10,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 import GearHero from './components/GearHero'
 import type { GearNavItem, GearSubItem } from './components/GearHero'
-import PepePair from './components/PepePair'
+import PepePair, { type PepeAnchors } from './components/PepePair'
+import LightningBolt from './components/LightningBolt'
 
 const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
 const MumuGallery = lazy(() => import('./pages/MumuGallery'))
@@ -55,16 +56,29 @@ function ContentPage({ parent, sub }: { parent: string; sub: string }) {
 
 const EFFECT_KEY = 'cogworks.effects'
 
-function readEffect(key: string, fallback: boolean) {
-  if (typeof window === 'undefined') return fallback
+function motionAllowedByDefault() {
+  if (typeof window === 'undefined') return false
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function readStoredEffects(): Record<string, boolean> | null {
+  if (typeof window === 'undefined') return null
   try {
     const raw = window.localStorage.getItem(EFFECT_KEY)
-    if (!raw) return fallback
-    const parsed = JSON.parse(raw) as Record<string, boolean>
-    return typeof parsed[key] === 'boolean' ? parsed[key] : fallback
+    if (!raw) return null
+    return JSON.parse(raw) as Record<string, boolean>
   } catch {
-    return fallback
+    return null
   }
+}
+
+function readEffect(key: string, fallback: boolean) {
+  const parsed = readStoredEffects()
+  if (!parsed) return fallback
+  // The previous Effects menu stored lightning off by default. Ignore that
+  // value until the restored twitch toggle has been saved once.
+  if ((key === 'lightning' || key === 'twitch') && typeof parsed.twitch !== 'boolean') return fallback
+  return typeof parsed[key] === 'boolean' ? parsed[key] : fallback
 }
 
 function writeEffects(next: Record<string, boolean>) {
@@ -119,7 +133,12 @@ export default function App() {
   const [medallionsOn, setMedallionsOn] = useState(() => readEffect('medallions', true))
   const [adamVisible, setAdamVisible] = useState(() => readEffect('adam', true))
   const [godVisible, setGodVisible] = useState(() => readEffect('god', true))
-  const [lightningOn, setLightningOn] = useState(() => readEffect('lightning', false))
+  const [lightningOn, setLightningOn] = useState(() => readEffect('lightning', motionAllowedByDefault()))
+  const [twitchOn, setTwitchOn] = useState(() => readEffect('twitch', motionAllowedByDefault()))
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [lightningStep, setLightningStep] = useState(-1)
+  const [pepeAnchors, setPepeAnchors] = useState<PepeAnchors>({ adam: { x: 20, y: 72 }, god: { x: 68, y: 28 } })
+  const onPepeAnchors = useCallback((anchors: PepeAnchors) => setPepeAnchors(anchors), [])
   const activePageRef = useRef(activePage)
   const atHeroRef = useRef(true)
   const contentScrollRef = useRef(0)
@@ -248,9 +267,18 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [findPageById])
 
-  const navItems = useMemo<GearNavItem[]>(() => [
-    ...heroItems,
-    {
+  const navItems = useMemo<GearNavItem[]>(() => {
+    const persist = (next: { medallions?: boolean; adam?: boolean; god?: boolean; lightning?: boolean; twitch?: boolean }) => {
+      writeEffects({
+        medallions: next.medallions ?? medallionsOn,
+        adam: next.adam ?? adamVisible,
+        god: next.god ?? godVisible,
+        lightning: next.lightning ?? lightningOn,
+        twitch: next.twitch ?? twitchOn,
+      })
+    }
+    // Eight satellites: index 5 sits at the bottom of the wheel.
+    const effects: GearNavItem = {
       label: 'Effects',
       icon: '✨',
       subItems: [
@@ -259,6 +287,7 @@ export default function App() {
           label: medallionsOn ? 'Medallions on' : 'Medallions off',
           icon: '◎',
           keepMenu: true,
+          innardSrc: '/icons/effects/medallion-1.svg',
           innardBg: medallionsOn ? '#1d4d3a' : '#3a2430',
           onClick: () => {
             const next = !medallionsOn
@@ -267,7 +296,7 @@ export default function App() {
               setAdamVisible(true)
               setGodVisible(true)
             }
-            writeEffects({ medallions: next, adam: next ? true : adamVisible, god: next ? true : godVisible, lightning: lightningOn })
+            persist({ medallions: next, adam: next ? true : adamVisible, god: next ? true : godVisible })
           },
         },
         {
@@ -275,16 +304,31 @@ export default function App() {
           label: lightningOn ? 'Lightning on' : 'Lightning off',
           icon: '⚡',
           keepMenu: true,
+          innardSrc: '/icons/effects/lightning-1.svg',
           innardBg: lightningOn ? '#1d3a4d' : '#2a2d40',
           onClick: () => {
             const next = !lightningOn
             setLightningOn(next)
-            writeEffects({ medallions: medallionsOn, adam: adamVisible, god: godVisible, lightning: next })
+            persist({ lightning: next })
+          },
+        },
+        {
+          id: 'effects-twitch',
+          label: twitchOn ? 'Twitch on' : 'Twitch off',
+          icon: '↻',
+          keepMenu: true,
+          innardSrc: '/icons/effects/twitch-1.svg',
+          innardBg: twitchOn ? '#3d3420' : '#2a2d40',
+          onClick: () => {
+            const next = !twitchOn
+            setTwitchOn(next)
+            persist({ twitch: next })
           },
         },
       ],
-    },
-  ], [medallionsOn, adamVisible, godVisible, lightningOn])
+    }
+    return [...heroItems.slice(0, 5), effects, ...heroItems.slice(5)]
+  }, [medallionsOn, adamVisible, godVisible, lightningOn, twitchOn])
 
   const handleNavigate = useCallback((parent: GearNavItem, sub: GearSubItem) => {
     // External links open in new tab, don't scroll to ContentPage
@@ -439,20 +483,30 @@ export default function App() {
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
-            {medallionsOn && (adamVisible || godVisible) && (
-              <PepePair
-                adamVisible={adamVisible}
-                godVisible={godVisible}
-                onPopAdam={() => {
-                  setAdamVisible(false)
-                  writeEffects({ medallions: medallionsOn, adam: false, god: godVisible, lightning: lightningOn })
-                }}
-                onPopGod={() => {
-                  setGodVisible(false)
-                  writeEffects({ medallions: medallionsOn, adam: adamVisible, god: false, lightning: lightningOn })
-                }}
-              />
-            )}
+            <PepePair
+              adamVisible={medallionsOn && adamVisible}
+              godVisible={medallionsOn && godVisible}
+              onAnchors={onPepeAnchors}
+              onPopAdam={() => {
+                setAdamVisible(false)
+                writeEffects({ medallions: medallionsOn, adam: false, god: godVisible, lightning: lightningOn, twitch: twitchOn })
+              }}
+              onPopGod={() => {
+                setGodVisible(false)
+                writeEffects({ medallions: medallionsOn, adam: adamVisible, god: false, lightning: lightningOn, twitch: twitchOn })
+              }}
+            />
+            <LightningBolt
+              visible={menuOpen && atHero && (lightningOn || twitchOn)}
+              draw={lightningOn}
+              satCount={navItems.length}
+              touchStep={lightningStep}
+              setTouchStep={setLightningStep}
+              adamX={pepeAnchors.adam.x}
+              adamY={pepeAnchors.adam.y}
+              godX={pepeAnchors.god.x}
+              godY={pepeAnchors.god.y}
+            />
           </div>
         </div>
       </div>
@@ -469,9 +523,10 @@ export default function App() {
           items={navItems}
           onNavigate={handleNavigate}
           transparentBg
-          lightningEnabled={lightningOn}
+          lightningStep={lightningStep}
+          twitchEnabled={twitchOn}
           onCenterClick={activePage && !atHero ? handleBackToTop : undefined}
-          onMenuToggle={() => {}}
+          onMenuToggle={(open: boolean) => { setMenuOpen(open); if (!open) setLightningStep(-1) }}
         />
       </div>
 

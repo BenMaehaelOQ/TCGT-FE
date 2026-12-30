@@ -167,10 +167,9 @@ export default function GearHero({
   onNavigate,
   onCenterClick,
   onMenuToggle,
-  lightningEnabled = false,
-}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void; lightningEnabled?: boolean }) {
-  const [twitchIndex, setTwitchIndex] = useState(-1)
-  const [boltKey, setBoltKey] = useState(0)
+  lightningStep = -1,
+  twitchEnabled = false,
+}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void; lightningStep?: number; twitchEnabled?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [centerRotation, setCenterRotation] = useState(0)
   const [satRotations, setSatRotations] = useState<number[]>(() => items.map(() => 0))
@@ -296,24 +295,25 @@ export default function GearHero({
   const angleStep = (Math.PI * 2) / items.length
   const startAngle = -Math.PI * 0.75
 
-  useEffect(() => {
-    if (!lightningEnabled || !menuOpen) {
-      setTwitchIndex(-1)
-      return
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const tick = () => {
-      setTwitchIndex(Math.floor(Math.random() * items.length))
-      setBoltKey(k => k + 1)
-      window.setTimeout(() => setTwitchIndex(-1), 280)
-    }
-    const id = window.setInterval(tick, 2600)
-    const first = window.setTimeout(tick, 700)
-    return () => {
-      window.clearInterval(id)
-      window.clearTimeout(first)
-    }
-  }, [lightningEnabled, menuOpen, items.length])
+  // Original zap twitch: the satellite the lightning is touching kicks +25°,
+  // and the center turns -90° once every satellite has been touched.
+  const touchedSatIdx = useMemo(() => {
+    if (!twitchEnabled || lightningStep < 0 || lightningStep >= items.length) return -1
+    const sats = items.map((_, i) => {
+      const a = startAngle + angleStep * i
+      return { angle: a, idx: i }
+    }).sort((a, b) => a.angle - b.angle)
+    const adamAngle = Math.atan2(0.72 - 0.48, 0.20 - 0.50)
+    let nearestIdx = 0, nearestDiff = Infinity
+    sats.forEach((s, i) => {
+      const d = Math.abs(s.angle - adamAngle)
+      if (d < nearestDiff) { nearestDiff = d; nearestIdx = i }
+    })
+    const step = lightningStep % sats.length
+    return sats[(nearestIdx + step) % sats.length].idx
+  }, [twitchEnabled, lightningStep, items.length, startAngle, angleStep])
+
+  const allTouched = twitchEnabled && lightningStep >= items.length
 
   return (
     <section
@@ -342,7 +342,7 @@ export default function GearHero({
           style={{ touchAction: 'pan-y' }}
           onClick={handleCenterClick}
         >
-          <Cog size={300 * scale} cogSrc={cogSrc} innardSrc={innardSrc} rotation={centerRotation} />
+          <Cog size={300 * scale} cogSrc={cogSrc} innardSrc={innardSrc} rotation={centerRotation + (menuOpen && allTouched ? -90 : 0)} />
         </div>
 
         {/* Satellite gears — only visible when menu is open */}
@@ -390,8 +390,8 @@ export default function GearHero({
                     <motion.div whileHover={{ scale: 1.12 }}>
                       <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardBg={sub.innardBg} innardPosition={sub.innardPosition} rotation={subRotations[si]}>
                         {item.label === 'Effects' && (
-                          <span style={{ fontSize: Math.max(8, 9 * scale), color: '#f4e4b3', fontFamily: "'DM Mono', monospace", textAlign: 'center', padding: '0 4px', textShadow: '0 1px 2px #000' }}>
-                            {sub.id === 'effects-lightning' ? 'Bolt' : 'Art'}
+                          <span style={{ fontSize: Math.max(8, 9 * scale), color: sub.label.endsWith('on') && !sub.label.endsWith('off') ? '#f4e4b3' : '#c4b49a', fontFamily: "'DM Mono', monospace", textAlign: 'center', padding: '0 4px', textShadow: '0 1px 2px #000', marginTop: subSize * 0.28 }}>
+                            {sub.label.endsWith(' off') ? 'OFF' : 'ON'}
                           </span>
                         )}
                       </Cog>
@@ -408,7 +408,6 @@ export default function GearHero({
           {menuOpen && items.map((item, i) => {
             const angle = startAngle + angleStep * i
             const isActive = activeSubmenu === i
-            const twitching = twitchIndex === i
             const r = isActive ? pullInRadius : radius
             const x = Math.cos(angle) * r
             const y = Math.sin(angle) * r
@@ -439,51 +438,20 @@ export default function GearHero({
                   onClick={() => handleSatelliteClick(i, item)}
                 >
                   <motion.div
-                    animate={{ scale: isActive ? 0.9 : 1, rotate: twitching ? [0, -4, 3, 0] : 0 }}
+                    animate={{ scale: isActive ? 0.9 : 1 }}
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i]} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSatIdx === i ? 25 : 0)} />
                   </motion.div>
                 </div>
               </motion.div>
             )
           })}
         </AnimatePresence>
-        {lightningEnabled && menuOpen && twitchIndex >= 0 && (
-          <svg className="cog-bolt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line
-              key={boltKey}
-              x1="50"
-              y1="50"
-              x2={50 + Math.cos(startAngle + angleStep * twitchIndex) * (((activeSubmenu === twitchIndex ? pullInRadius : radius) / (radius * 2 + 280)) * 100)}
-              y2={50 + Math.sin(startAngle + angleStep * twitchIndex) * (((activeSubmenu === twitchIndex ? pullInRadius : radius) / (radius * 2 + 280)) * 100)}
-              stroke="rgba(186, 230, 253, 0.85)"
-              strokeWidth="0.6"
-            />
-          </svg>
-        )}
       </div>
 
       <style>{`
-        .cog-bolt {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          z-index: 25;
-          overflow: visible;
-        }
-        .cog-bolt line { animation: cogBolt 0.28s ease-out forwards; }
-        @keyframes cogBolt {
-          0% { opacity: 0; }
-          30% { opacity: 0.9; }
-          100% { opacity: 0; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .cog-bolt { display: none; }
-        }
         @keyframes innardSpin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
