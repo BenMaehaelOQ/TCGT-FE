@@ -27,7 +27,7 @@ export interface WavesCardData {
 
 interface Props {
   card: WavesCardData
-  /** Width in px — height auto at 3:5 aspect (width:height) */
+  /** Width in px — height auto at 5:7 aspect (width:height) */
   width?: number
   /** Override art image src */
   artSrc?: string
@@ -48,6 +48,7 @@ function esc(s?: string) { return (s || '').replace(/\n/g, ' ') }
 export default function WavesCard({ card, width: widthProp = 400, artSrc, artQuality = 'thumb', className, style }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState(widthProp > 0 ? widthProp : 240)
+  const [artRatio, setArtRatio] = useState('1024 / 559')
   const fillParent = widthProp === 0
 
   useEffect(() => {
@@ -108,7 +109,7 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
       boxShadow: `0 ${10*s}px ${40*s}px rgba(0,0,0,0.15)`,
       boxSizing: 'border-box',
       ...style,
-      aspectRatio: '3 / 5',
+      aspectRatio: '5 / 7',
       height: 'auto',
     }}>
       {/* ── Header ─────────────────────────────── */}
@@ -188,11 +189,12 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
 
       {/* ── Image ──────────────────────────────── */}
       <div style={{
-        flex: '1 1 38%',
-        minHeight: 0,
+        flex: '0 0 auto',
         width: `calc(100% - ${20*s}px)`,
+        maxHeight: '52%',
         margin: `${8*s}px ${10*s}px`, borderRadius: 8 * s,
         overflow: 'hidden',
+        aspectRatio: artRatio,
         background: esc(t.imageArea?.background) || 'rgba(0,0,0,0.2)',
         border: t.imageArea?.border || 'none',
         boxShadow: esc(t.imageArea?.boxShadow || 'none'),
@@ -204,14 +206,22 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
             alt={card.name}
             loading="lazy"
             decoding="async"
+            onLoad={(e) => {
+              const { naturalWidth, naturalHeight } = e.currentTarget
+              if (naturalWidth > 0 && naturalHeight > 0) {
+                setArtRatio(`${naturalWidth} / ${naturalHeight}`)
+              }
+            }}
             onError={(e) => {
               if (fullUrl && e.currentTarget.src !== new URL(fullUrl, window.location.origin).href) {
                 e.currentTarget.src = fullUrl
               }
             }}
             style={{
-              width: '100%', height: '100%', objectFit: 'cover',
-              transform: 'scale(1.1)',
+              width: '100%',
+              height: 'auto',
+              objectFit: 'cover',
+              display: 'block',
             }}
           />
         ) : (

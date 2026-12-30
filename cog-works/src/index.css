@@ -136,7 +136,7 @@ code, pre, .font-mono {
 }
 
 .waves-card {
-  aspect-ratio: 3 / 5;
+  aspect-ratio: 5 / 7;
   height: auto;
   max-width: 100%;
   box-sizing: border-box;
@@ -206,10 +206,10 @@ code, pre, .font-mono {
 
 @media (max-height: 520px) {
   .stake-card-row > * {
-    max-width: min(320px, calc(90dvh * 3 / 5)) !important;
+    max-width: min(320px, calc(90dvh * 5 / 7)) !important;
   }
   .swap-market-grid > * {
-    width: min(100%, calc(90dvh * 3 / 5)) !important;
-    max-width: min(100%, calc(90dvh * 3 / 5)) !important;
+    width: min(100%, calc(90dvh * 5 / 7)) !important;
+    max-width: min(100%, calc(90dvh * 5 / 7)) !important;
   }
 }

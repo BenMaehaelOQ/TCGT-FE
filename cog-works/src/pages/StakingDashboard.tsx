@@ -552,7 +552,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
           style={{ cursor: 'default', width: narrow ? '100%' : 330, maxWidth: narrow ? 420 : 330 }}
         >
           <div style={{
-            width: '100%', minHeight: (narrow ? 280 : 330) * (5/3),
+            width: '100%', minHeight: (narrow ? 280 : 330) * (7/5),
             borderRadius: 8,
             background: 'linear-gradient(145deg, #1a1d2e, #22252f)',
             border: '2px solid #6366f1',
@@ -713,7 +713,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
               {/* Card container */}
               <div style={{
                 width: '100%',
-                aspectRatio: '3 / 5',
+                aspectRatio: '5 / 7',
                 overflow: 'hidden',
                 outline: hasYou ? '2px solid #8a6d2b' : 'none',
                 position: 'relative',

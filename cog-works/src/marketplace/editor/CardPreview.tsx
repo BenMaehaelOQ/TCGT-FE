@@ -1,4 +1,5 @@
 /** Live card preview rendering with theme support and stat badges */
+import { useState } from 'react'
 import type { CardEditorData } from './types'
 import './card-preview.css'
 
@@ -8,6 +9,7 @@ interface CardPreviewProps {
 
 export default function CardPreview({ card }: CardPreviewProps) {
   const theme = card.theme || {}
+  const [artRatio, setArtRatio] = useState('1024 / 559')
 
   return (
     <div className="live-preview-container">
@@ -84,10 +86,21 @@ export default function CardPreview({ card }: CardPreviewProps) {
             background: theme.imageArea?.background,
             border: theme.imageArea?.border,
             boxShadow: theme.imageArea?.boxShadow,
+            aspectRatio: artRatio,
           }}
         >
           {card.imageData ? (
-            <img src={card.imageData} alt={card.name} className="preview-image" />
+            <img
+              src={card.imageData}
+              alt={card.name}
+              className="preview-image"
+              onLoad={(e) => {
+                const { naturalWidth, naturalHeight } = e.currentTarget
+                if (naturalWidth > 0 && naturalHeight > 0) {
+                  setArtRatio(`${naturalWidth} / ${naturalHeight}`)
+                }
+              }}
+            />
           ) : (
             <div className="preview-image-placeholder">
               <span>🖼️</span>

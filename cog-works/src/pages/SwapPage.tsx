@@ -892,8 +892,8 @@ export default function SwapPage() {
 
           {/* Target card */}
           <div style={{
-            width: 'min(240px, calc(72dvh * 3 / 5))',
-            aspectRatio: '3 / 5',
+            width: 'min(240px, calc(72dvh * 5 / 7))',
+            aspectRatio: '5 / 7',
             overflow: 'hidden',
             border: targetPool ? '2px solid rgba(200,165,90,0.5)' : '1px dashed rgba(58,61,74,0.5)',
             borderRadius: 4,

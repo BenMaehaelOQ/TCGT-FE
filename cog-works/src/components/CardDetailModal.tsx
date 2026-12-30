@@ -76,7 +76,7 @@ export default function CardDetailModal({ card, sourceRect, onClose, onStake, on
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1440
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900
 
-  // Modal final size/position (centered). Card is 3:5, so height follows width.
+  // Modal final size/position (centered). Card is 5:7, so height follows width.
   const narrowModal = vw < 820 || vh < 560
   const cardPad = narrowModal ? 12 : 24
   const modalW = Math.min(vw * (narrowModal ? 0.96 : 0.78), 920)
@@ -88,7 +88,7 @@ export default function CardDetailModal({ card, sourceRect, onClose, onStake, on
     120,
     Math.min(
       320,
-      Math.floor(maxCardH * 3 / 5),
+      Math.floor(maxCardH * 5 / 7),
       Math.floor(narrowModal ? modalW * 0.42 : 320),
     ),
   )
