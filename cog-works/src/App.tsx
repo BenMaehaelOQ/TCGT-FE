@@ -277,13 +277,14 @@ export default function App() {
     const effects: GearNavItem = {
       label: 'Effects',
       icon: '✨',
+      innardSrc: '/icons/effects/menu-cog.svg',
       subItems: [
         {
           id: 'effects-medallions',
           label: medallionsOn ? 'Medallions on' : 'Medallions off',
           icon: '◎',
           keepMenu: true,
-          innardSrc: '/icons/effects/medallion-1.svg',
+          innardSrc: '/icons/effects/medallion-2.svg',
           innardBg: medallionsOn ? '#1d4d3a' : '#3a2430',
           innardOpacity: medallionsOn ? 1 : 0.38,
           onClick: () => {
@@ -297,7 +298,7 @@ export default function App() {
           label: lightningOn ? 'Lightning on' : 'Lightning off',
           icon: '⚡',
           keepMenu: true,
-          innardSrc: '/icons/effects/lightning-1.svg',
+          innardSrc: '/icons/effects/lightning-3.svg',
           innardBg: lightningOn ? '#1d3a4d' : '#2a2d40',
           innardOpacity: lightningOn ? 1 : 0.38,
           onClick: () => {
@@ -311,7 +312,7 @@ export default function App() {
           label: twitchOn ? 'Twitch on' : 'Twitch off',
           icon: '↻',
           keepMenu: true,
-          innardSrc: '/icons/effects/twitch-1.svg',
+          innardSrc: '/icons/effects/twitch-5.svg',
           innardBg: twitchOn ? '#3d3420' : '#2a2d40',
           innardOpacity: twitchOn ? 1 : 0.38,
           onClick: () => {
