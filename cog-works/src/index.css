@@ -135,38 +135,19 @@ code, pre, .font-mono {
   .snap-track { scroll-behavior: auto; }
 }
 
+.waves-card {
+  aspect-ratio: 5 / 7;
+  height: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 .stake-swipe-hint { display: none; }
 .stake-count {
   margin: 0 0 12px;
   color: #8a6d2b;
   font-family: 'DM Mono', monospace;
   font-size: 11px;
-}
-.stake-toolbar {
-  position: sticky;
-  top: 8px;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 0 16px;
-  padding: 10px 0 12px;
-  background: #D6DAF0;
-}
-.stake-toolbar-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-.stake-toolbar select {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  color: #1a1d2e;
-  background: rgba(255,255,255,0.7);
-  border: 1px solid #b7bdd6;
-  border-radius: 8px;
-  padding: 5px 8px;
 }
 
 @media (max-width: 900px), (max-height: 560px) {
@@ -187,12 +168,19 @@ code, pre, .font-mono {
   .stake-card-row {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: 20px !important;
-    justify-items: center;
-    padding: 0 8px 8px;
+    gap: 16px !important;
+    justify-items: stretch;
+    padding: 0 0 8px;
   }
   .stake-card-row > * {
     width: 100% !important;
-    max-width: 420px;
+    max-width: none !important;
+  }
+}
+
+@media (max-height: 520px) {
+  .swap-market-grid > * {
+    width: min(100%, calc(90dvh * 5 / 7)) !important;
+    max-width: min(100%, calc(90dvh * 5 / 7)) !important;
   }
 }

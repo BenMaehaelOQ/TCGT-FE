@@ -23,6 +23,7 @@ export function buildFallbackCard(name: string, _symbol?: string, editorData?: a
       level: ed.level != null ? String(ed.level) : '1',
       image: ed.imageData || undefined,
       type: ed.type || 'Creature',
+      category: ed.category,
       flavorText: ed.flavorText || 'A newly forged card enters the Whirlpool.',
       artist: ed.artist || 'WHIRLPOOL',
       rarity: ed.rarity || 'Common',
@@ -42,6 +43,7 @@ export function buildFallbackCard(name: string, _symbol?: string, editorData?: a
     moveName: undefined,
     level: '1',
     type: 'Creature',
+    category: 'Combat',
     rarity: 'Common',
     flavorText: 'A newly forged card enters the Whirlpool.',
     artist: 'WHIRLPOOL',
@@ -68,7 +70,7 @@ function defaultGoldTheme() {
 interface Props {
   /** Card name to look up in cardData.json */
   name: string
-  /** Width in pixels (height auto at 3:4 aspect) */
+  /** Width in pixels (height auto at 5:7 aspect) */
   width?: number
   /** Optional image override URL */
   imageOverride?: string
@@ -103,7 +105,7 @@ export default function CardFromData({ name, width = 0, imageOverride, fallbackD
       <div
         className={className}
         style={{
-          width: width || '100%', aspectRatio: '3/4',
+          width: width || '100%', aspectRatio: '5 / 7',
           background: 'linear-gradient(145deg, #2a2a2a, #1a1a1a)',
           borderRadius: 4,
           display: 'flex', alignItems: 'center', justifyContent: 'center',

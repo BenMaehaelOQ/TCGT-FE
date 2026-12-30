@@ -87,7 +87,11 @@ export default function CardPreview({ card }: CardPreviewProps) {
           }}
         >
           {card.imageData ? (
-            <img src={card.imageData} alt={card.name} className="preview-image" />
+            <img
+              src={card.imageData}
+              alt={card.name}
+              className="preview-image"
+            />
           ) : (
             <div className="preview-image-placeholder">
               <span>🖼️</span>
