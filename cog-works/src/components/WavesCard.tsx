@@ -27,7 +27,7 @@ export interface WavesCardData {
 
 interface Props {
   card: WavesCardData
-  /** Width in px — height auto at 3:4 aspect */
+  /** Width in px — height auto at 3:5 aspect (width:height) */
   width?: number
   /** Override art image src */
   artSrc?: string
@@ -51,16 +51,18 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
   const fillParent = widthProp === 0
 
   useEffect(() => {
-    if (!fillParent || !containerRef.current) return
+    const el = containerRef.current
+    if (!el) return
     const ro = new ResizeObserver(entries => {
-      for (const e of entries) setMeasuredWidth(e.contentRect.width || 400)
+      for (const e of entries) setMeasuredWidth(e.contentRect.width || el.offsetWidth || 240)
     })
-    ro.observe(containerRef.current)
-    setMeasuredWidth(containerRef.current.offsetWidth || 400)
+    ro.observe(el)
+    setMeasuredWidth(el.offsetWidth || (widthProp > 0 ? widthProp : 240))
     return () => ro.disconnect()
-  }, [fillParent])
+  }, [fillParent, widthProp])
 
-  const width = fillParent ? measuredWidth : widthProp
+  // Scale from the rendered width so max-width / parent caps still fit internals.
+  const width = measuredWidth
   const t = card.theme || {}
   const hp = card.hp || { value: '0', color: 'radial-gradient(circle, #dc143c, #8b0000)', textColor: '#fff' }
   const crit = card.crit || { value: '0', color: 'radial-gradient(circle, #32cd32, #228b22)', textColor: '#fff' }
@@ -95,8 +97,8 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
   }
 
   return (
-    <div ref={containerRef} className={className} style={{
-      width: fillParent ? '100%' : width, maxWidth: '100%', aspectRatio: '3/4',
+    <div ref={containerRef} className={['waves-card', className].filter(Boolean).join(' ')} style={{
+      width: fillParent ? '100%' : widthProp, maxWidth: '100%',
       border: `${5*s}px solid #1a1a1a`,
       borderRadius: 14 * s,
       overflow: 'hidden',
@@ -104,7 +106,10 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
       display: 'flex', flexDirection: 'column',
       fontFamily: fonts,
       boxShadow: `0 ${10*s}px ${40*s}px rgba(0,0,0,0.15)`,
+      boxSizing: 'border-box',
       ...style,
+      aspectRatio: '3 / 5',
+      height: 'auto',
     }}>
       {/* ── Header ─────────────────────────────── */}
       <div style={{
@@ -115,10 +120,13 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
         textShadow: t.header?.textShadow || 'none',
         boxShadow: esc(t.header?.boxShadow || 'none'),
         borderBottom: `${3*s}px solid #1a1a2e`,
+        flexShrink: 0,
+        minWidth: 0,
+        overflow: 'hidden',
       }}>
-        <div>
+        <div style={{ minWidth: 0, flex: 1 }}>
           {/* HP / Mana / Crit orbs — one row */}
-          <div style={{ display: 'flex', gap: orbGap, marginBottom: 4 * s }}>
+          <div style={{ display: 'flex', gap: orbGap, marginBottom: 4 * s, flexWrap: 'wrap' }}>
             {/* HP */}
             <div style={orbStyle(hp.color, hp.textColor || '#fff')}>
               <span style={orbLabel}>HP</span>
@@ -144,13 +152,21 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
             fontSize: 14 * s, fontWeight: 700, lineHeight: 1.2,
             letterSpacing: '0.1em', textTransform: 'uppercase' as const,
             display: 'flex', alignItems: 'baseline', gap: 4 * s,
+            minWidth: 0, overflow: 'hidden',
           }}>
-            {card.name || 'Untitled'}
+            <span style={{
+              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+              minWidth: 0,
+            }}>
+              {card.name || 'Untitled'}
+            </span>
             {card.subtitle && (
               <span style={{
                 fontSize: 9 * s, fontWeight: 500, opacity: 0.7,
                 letterSpacing: '0.05em',
                 textTransform: 'none' as const,
+                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                minWidth: 0,
               }}>
                 {card.subtitle}
               </span>
@@ -164,6 +180,7 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
           background: t.stat?.background || 'rgba(255,255,255,0.2)',
           color: t.stat?.color || '#fff',
           border: t.stat?.border || 'none',
+          flexShrink: 0,
         }}>
           LVL {card.level || '★'}
         </div>
@@ -171,14 +188,15 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
 
       {/* ── Image ──────────────────────────────── */}
       <div style={{
-        height: '40%', width: `calc(100% - ${20*s}px)`,
+        flex: '1 1 38%',
+        minHeight: 0,
+        width: `calc(100% - ${20*s}px)`,
         margin: `${8*s}px ${10*s}px`, borderRadius: 8 * s,
         overflow: 'hidden',
         background: esc(t.imageArea?.background) || 'rgba(0,0,0,0.2)',
         border: t.imageArea?.border || 'none',
         boxShadow: esc(t.imageArea?.boxShadow || 'none'),
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        flexShrink: 0,
       }}>
         {imgUrl ? (
           <img
@@ -214,9 +232,17 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
         textShadow: t.typeSection?.textShadow || 'none',
         borderTop: `${2*s}px solid #1a1a2e`,
         borderBottom: `${2*s}px solid #1a1a2e`,
+        flexShrink: 0,
+        minWidth: 0,
+        overflow: 'hidden',
+        gap: 8 * s,
       }}>
-        <div style={{ textTransform: 'uppercase' as const }}>{card.type || 'Creature'}</div>
-        <div style={{ display: 'flex', gap: 8 * s }}>
+        <div style={{
+          textTransform: 'uppercase' as const,
+          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          minWidth: 0,
+        }}>{card.type || 'Creature'}</div>
+        <div style={{ display: 'flex', gap: 8 * s, flexShrink: 0 }}>
           {['ATK', 'DEF'].map(stat => (
             <div key={stat} style={{
               padding: `${4*s}px ${8*s}px`, borderRadius: 4 * s,
@@ -240,7 +266,8 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
         fontSize: 12 * s, fontStyle: 'italic', lineHeight: 1.3,
         fontFamily: flavorFont, textAlign: 'center',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        flexGrow: 1, position: 'relative',
+        flex: '1 1 0', minHeight: 0, position: 'relative',
+        overflow: 'hidden',
         borderBottom: t.flavorText?.border || 'none',
       }}>
         <div style={{
@@ -248,9 +275,10 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
           fontSize: 28 * s, opacity: 0.4,
         }}>"</div>
         <div style={{
-          display: '-webkit-box', WebkitLineClamp: 4,
+          display: '-webkit-box', WebkitLineClamp: 5,
           WebkitBoxOrient: 'vertical' as const, overflow: 'hidden',
           whiteSpace: 'pre-line',
+          maxWidth: '100%',
         }}>
           {card.moveName && (
             <div style={{ fontWeight: 700, fontStyle: 'normal', marginBottom: 4 * s, color: '#fff' }}>
@@ -260,7 +288,7 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
           {card.flavorText || 'No flavor text yet...'}
         </div>
         <div style={{
-          position: 'absolute', bottom: -8 * s, right: 8 * s,
+          position: 'absolute', bottom: 0, right: 8 * s,
           fontSize: 28 * s, opacity: 0.4,
         }}>"</div>
       </div>
@@ -270,10 +298,16 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
         padding: `${10*s}px ${14*s}px`,
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         background: esc(t.bottomSection?.background) || 'rgba(0,0,0,0.3)',
+        flexShrink: 0,
+        minWidth: 0,
+        overflow: 'hidden',
+        gap: 8 * s,
       }}>
         <div style={{
           fontSize: 10 * s, color: t.flavorText?.color || '#888',
           fontFamily: fonts, opacity: 0.8,
+          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          minWidth: 0,
         }}>
           {card.artist || '◆Waves TCG◆'}
         </div>
@@ -285,6 +319,7 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
           border: t.rarity?.border || `${2*s}px solid #1a1a1a`,
           boxShadow: esc(t.rarity?.boxShadow || 'none'),
           fontFamily: fonts, letterSpacing: '0.1em',
+          flexShrink: 0,
         }}>
           {card.rarity || '★1/1★'}
         </div>

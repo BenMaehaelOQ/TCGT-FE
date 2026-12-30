@@ -505,7 +505,7 @@ export default function SwapPage() {
           border: '1px solid rgba(200,165,90,0.2)',
           borderRadius: 4,
           padding: 20,
-          maxHeight: 'min(640px, calc(100dvh - 180px))',
+          maxHeight: 'min(760px, calc(100dvh - 140px))',
           display: 'flex',
           flexDirection: 'column',
         }}>
@@ -635,7 +635,7 @@ export default function SwapPage() {
             flex: 1, 
             overflowY: 'auto', 
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))',
             gap: 12,
             paddingRight: 8,
           }}>
@@ -663,9 +663,10 @@ export default function SwapPage() {
                       borderRadius: 4,
                       boxShadow: selected ? '0 0 15px rgba(200,165,90,0.4)' : 'none',
                       transition: 'all 0.2s',
+                      width: '100%',
                     }}
                   >
-                    <CardFromData name={card.name} width={300} fallbackData={buildFallbackCard(card.name)} />
+                    <CardFromData name={card.name} width={0} fallbackData={buildFallbackCard(card.name)} />
                   </div>
                 )
               })
@@ -891,8 +892,8 @@ export default function SwapPage() {
 
           {/* Target card */}
           <div style={{
-            width: 240,
-            aspectRatio: '3/4',
+            width: 'min(240px, calc(72dvh * 3 / 5))',
+            aspectRatio: '3 / 5',
             overflow: 'hidden',
             border: targetPool ? '2px solid rgba(200,165,90,0.5)' : '1px dashed rgba(58,61,74,0.5)',
             borderRadius: 4,
@@ -901,7 +902,7 @@ export default function SwapPage() {
           }}>
             {targetPool ? (
               <>
-                <CardFromData name={targetPool.name} width={240} fallbackData={buildFallbackCard(targetPool.name)} />
+                <CardFromData name={targetPool.name} width={0} fallbackData={buildFallbackCard(targetPool.name)} />
                 <div style={{
                   position: 'absolute',
                   bottom: 0,
@@ -1166,7 +1167,7 @@ export default function SwapPage() {
           border: '1px solid rgba(200,165,90,0.2)',
           borderRadius: 4,
           padding: 16,
-          maxHeight: 'min(640px, calc(100dvh - 180px))',
+          maxHeight: 'min(760px, calc(100dvh - 140px))',
           display: 'flex',
           flexDirection: 'column',
           minWidth: 0,
@@ -1450,7 +1451,7 @@ export default function SwapPage() {
                       boxSizing: 'border-box',
                     }}
                   >
-                    <CardFromData name={card.name} width={marketCardWidth} fallbackData={buildFallbackCard(card.name)} />
+                    <CardFromData name={card.name} width={0} fallbackData={buildFallbackCard(card.name)} />
 
                     {/* Activity hover overlay */}
                     {isHovered && (

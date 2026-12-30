@@ -68,7 +68,7 @@ function defaultGoldTheme() {
 interface Props {
   /** Card name to look up in cardData.json */
   name: string
-  /** Width in pixels (height auto at 3:4 aspect) */
+  /** Width in pixels (height auto at 3:5 aspect) */
   width?: number
   /** Optional image override URL */
   imageOverride?: string
@@ -103,7 +103,7 @@ export default function CardFromData({ name, width = 0, imageOverride, fallbackD
       <div
         className={className}
         style={{
-          width: width || '100%', aspectRatio: '3/4',
+          width: width || '100%', aspectRatio: '3 / 5',
           background: 'linear-gradient(145deg, #2a2a2a, #1a1a1a)',
           borderRadius: 4,
           display: 'flex', alignItems: 'center', justifyContent: 'center',

@@ -135,6 +135,13 @@ code, pre, .font-mono {
   .snap-track { scroll-behavior: auto; }
 }
 
+.waves-card {
+  aspect-ratio: 3 / 5;
+  height: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 .stake-swipe-hint { display: none; }
 .stake-count {
   margin: 0 0 12px;
@@ -193,6 +200,16 @@ code, pre, .font-mono {
   }
   .stake-card-row > * {
     width: 100% !important;
-    max-width: 420px;
+    max-width: min(420px, 100%);
+  }
+}
+
+@media (max-height: 520px) {
+  .stake-card-row > * {
+    max-width: min(320px, calc(90dvh * 3 / 5)) !important;
+  }
+  .swap-market-grid > * {
+    width: min(100%, calc(90dvh * 3 / 5)) !important;
+    max-width: min(100%, calc(90dvh * 3 / 5)) !important;
   }
 }

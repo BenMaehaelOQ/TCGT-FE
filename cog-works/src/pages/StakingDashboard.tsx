@@ -68,12 +68,16 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const [rarity, setRarity] = useState('all')
   const [kind, setKind] = useState('all')
   const [stake, setStake] = useState<StakeKey>('any')
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 760)
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && (window.innerWidth < 760 || window.innerHeight < 520))
   useEffect(() => {
-    const update = () => setNarrow(window.innerWidth < 760)
+    const update = () => setNarrow(window.innerWidth < 760 || window.innerHeight < 520)
     update()
     window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
+    window.addEventListener('orientationchange', update)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('orientationchange', update)
+    }
   }, [])
   const [rewardsOpen, setRewardsOpen] = useState(false)
   const [modalCardId, setModalCardId] = useState<number | null>(null)
@@ -548,7 +552,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
           style={{ cursor: 'default', width: narrow ? '100%' : 330, maxWidth: narrow ? 420 : 330 }}
         >
           <div style={{
-            width: '100%', minHeight: (narrow ? 280 : 330) * (4/3),
+            width: '100%', minHeight: (narrow ? 280 : 330) * (5/3),
             borderRadius: 8,
             background: 'linear-gradient(145deg, #1a1d2e, #22252f)',
             border: '2px solid #6366f1',
@@ -709,7 +713,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
               {/* Card container */}
               <div style={{
                 width: '100%',
-                aspectRatio: '3 / 4',
+                aspectRatio: '3 / 5',
                 overflow: 'hidden',
                 outline: hasYou ? '2px solid #8a6d2b' : 'none',
                 position: 'relative',

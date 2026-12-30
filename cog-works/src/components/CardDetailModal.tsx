@@ -38,8 +38,6 @@ function shortAddr(addr: string): string {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`
 }
 
-const CARD_W = 320
-
 export default function CardDetailModal({ card, sourceRect, onClose, onStake, onUnstake, getCardEvents }: Props) {
   const [tab, setTab] = useState<Tab>('stats')
   const [copied, setCopied] = useState(false)
@@ -78,15 +76,25 @@ export default function CardDetailModal({ card, sourceRect, onClose, onStake, on
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1440
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900
 
-  // Modal final size/position (centered)
-  const modalW = Math.min(vw * 0.75, 900)
-  const modalH = Math.min(vh * 0.85, 640)
+  // Modal final size/position (centered). Card is 3:5, so height follows width.
+  const narrowModal = vw < 820 || vh < 560
+  const cardPad = narrowModal ? 12 : 24
+  const modalW = Math.min(vw * (narrowModal ? 0.96 : 0.78), 920)
+  const modalH = Math.min(vh * 0.94, 720)
   const modalLeft = (vw - modalW) / 2
   const modalTop = (vh - modalH) / 2
+  const maxCardH = Math.max(140, modalH - cardPad * 2)
+  const CARD_W = Math.max(
+    120,
+    Math.min(
+      320,
+      Math.floor(maxCardH * 3 / 5),
+      Math.floor(narrowModal ? modalW * 0.42 : 320),
+    ),
+  )
 
   // If we have sourceRect, compute initial scale & translate so the modal's
   // card area lines up with the source card in the grid
-  const cardPad = 24
   const cardAreaCenterX = modalLeft + cardPad + CARD_W / 2
   const cardAreaCenterY = modalTop + modalH / 2
 
