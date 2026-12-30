@@ -248,32 +248,6 @@ export default function SwapPage() {
     return () => io.disconnect()
   }, [filteredMarket.length, marketVisible])
   const visibleMarket = filteredMarket.slice(0, marketVisible)
-  const marketGridRef = useRef<HTMLDivElement | null>(null)
-  const [marketCardWidth, setMarketCardWidth] = useState(240)
-  useEffect(() => {
-    let observer: ResizeObserver | null = null
-    const attach = () => {
-      const node = marketGridRef.current
-      if (!node) return
-      observer?.disconnect()
-      const measure = () => {
-        const width = Math.floor(node.clientWidth)
-        if (width > 0) setMarketCardWidth(prev => (prev === width ? prev : width))
-      }
-      measure()
-      observer = new ResizeObserver(measure)
-      observer.observe(node)
-    }
-    attach()
-    window.addEventListener('resize', attach)
-    window.addEventListener('orientationchange', attach)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', attach)
-      window.removeEventListener('orientationchange', attach)
-    }
-  }, [filteredMarket.length])
-
   const toggleSelect = (id: number) => {
     setSelectedIds(prev => {
       const next = new Set(prev)
@@ -631,7 +605,7 @@ export default function SwapPage() {
             flex: 1, 
             overflowY: 'auto', 
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, clamp(160px, 18vw, 220px)), 1fr))',
             gap: 12,
             paddingRight: 8,
           }}>
@@ -1364,18 +1338,12 @@ export default function SwapPage() {
           </div>
 
           {/* Card grid — cards fill the market panel and stay centered */}
-          <div ref={marketGridRef} className="swap-market-grid" style={{ 
+          <div className="swap-market-grid" style={{ 
             flex: 1, 
             overflowY: 'auto',
             overflowX: 'hidden',
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr)',
-            justifyItems: 'center',
-            gap: 12,
-            width: '100%',
             minWidth: 0,
-            padding: 0,
-            boxSizing: 'border-box',
+            alignContent: 'start',
           }}>
             {filteredMarket.length === 0 ? (
               <p style={{
@@ -1420,8 +1388,8 @@ export default function SwapPage() {
                     style={{
                       cursor: 'pointer',
                       position: 'relative',
-                      width: marketCardWidth,
-                      maxWidth: '100%',
+                      width: '100%',
+                      minWidth: 0,
                       border: isTarget ? '2px solid #c8a55a' : '2px solid transparent',
                       borderRadius: 4,
                       boxShadow: isTarget ? '0 0 15px rgba(200,165,90,0.4)' : 'none',
