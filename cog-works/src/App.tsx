@@ -4,13 +4,22 @@
  * Always scrollable. Snap zones handle hero↔content transitions.
  */
 import { lazy, Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
-import { useAccount, useDisconnect } from 'wagmi'
-import { ensureAnvilChain } from './contracts/connect-anvil'
+import { useAccount } from 'wagmi'
 import { motion, AnimatePresence } from 'framer-motion'
 
 import GearHero from './components/GearHero'
 import type { GearNavItem, GearSubItem } from './components/GearHero'
 import PepePair from './components/PepePair'
+import {
+  WALLETS,
+  connectWallet,
+  connectedWalletId,
+  disconnectWallet,
+  isMobileBrowser,
+  isQuietWalletError,
+  walletAvailable,
+  type WalletId,
+} from './lib/walletConnect'
 const LightningBolt = lazy(() => import('./components/LightningBolt'))
 
 const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
@@ -102,10 +111,10 @@ const heroItems: GearNavItem[] = [
     { id: 'g1-sub2', label: 'Sub 2', icon: '○' },
     { id: 'g1-sub3', label: 'Sub 3', icon: '○' },
   ]},
-  { label: 'Generic-2', icon: '⚙️', subItems: [
-    { id: 'g2-sub1', label: 'Sub 1', icon: '○' },
-    { id: 'g2-sub2', label: 'Sub 2', icon: '○' },
-    { id: 'g2-sub3', label: 'Sub 3', icon: '○' },
+  { label: 'Connect Wallet', icon: '👛', innardSrc: '/icons/wallets/wallet.svg', subItems: [
+    { id: 'wallet-metamask', label: 'MetaMask', icon: '🦊', innardSrc: '/icons/wallets/metamask.svg', innardBg: '#ffffff', keepMenu: true },
+    { id: 'wallet-coinbase', label: 'Coinbase Wallet', icon: '🔵', innardSrc: '/icons/wallets/coinbase-wallet.png', innardBg: '#0a0b0d', keepMenu: true },
+    { id: 'wallet-rabby', label: 'Rabby', icon: '🐰', innardSrc: '/icons/wallets/rabby.svg', innardBg: '#ffffff', keepMenu: true },
   ]},
   { label: 'Generic-3', icon: '⚙️', subItems: [
     { id: 'g3-sub1', label: 'Sub 1', icon: '○' },
@@ -126,8 +135,9 @@ const heroItems: GearNavItem[] = [
 
 // ─── App ────────────────────────────────────────────────────────
 export default function App() {
-  const { address, isConnected } = useAccount()
-  const { disconnect } = useDisconnect()
+  const { address, isConnected, connector } = useAccount()
+  const [walletNotice, setWalletNotice] = useState<{ text: string; href: string; hrefLabel: string } | null>(null)
+  const walletPending = useRef(false)
   const [activePage, setActivePage] = useState<{ parent: GearNavItem; sub: GearSubItem } | null>(null)
   const [atHero, setAtHero] = useState(true)
   const [medallionsOn, setMedallionsOn] = useState(() => readEffect('medallions', true))
@@ -254,6 +264,46 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [findPageById])
 
+  const handleWalletTap = async (subId?: string) => {
+    const wallet = subId?.replace('wallet-', '') as WalletId | undefined
+    if (!wallet || !(wallet in WALLETS) || walletPending.current) return
+    const current = connectedWalletId()
+    if (isConnected && current === wallet) {
+      walletPending.current = true
+      try { await disconnectWallet() } catch { /* quiet */ }
+      finally { walletPending.current = false }
+      return
+    }
+    if (!walletAvailable(wallet)) {
+      const info = WALLETS[wallet]
+      if (isMobileBrowser() && info.deepLink) {
+        window.location.href = info.deepLink(window.location.href)
+        return
+      }
+      setWalletNotice({
+        text: `${info.label} is not available in this browser.`,
+        href: info.installUrl,
+        hrefLabel: `Install ${info.label}`,
+      })
+      return
+    }
+    walletPending.current = true
+    setWalletNotice(null)
+    try {
+      await connectWallet(wallet)
+    } catch (error) {
+      if (!isQuietWalletError(error)) {
+        setWalletNotice({
+          text: `${WALLETS[wallet].label} could not connect.`,
+          href: WALLETS[wallet].installUrl,
+          hrefLabel: `Install ${WALLETS[wallet].label}`,
+        })
+      }
+    } finally {
+      walletPending.current = false
+    }
+  }
+
   const navItems = useMemo<GearNavItem[]>(() => {
     const persist = (next: { medallions?: boolean; adam?: boolean; god?: boolean; lightning?: boolean; twitch?: boolean }) => {
       writeEffects({
@@ -309,8 +359,22 @@ export default function App() {
         },
       ],
     }
-    return [...heroItems.slice(0, 5), effects, ...heroItems.slice(5)]
-  }, [medallionsOn, lightningOn, twitchOn])
+    const shortAddress = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : undefined
+    const activeWallet = isConnected ? connectedWalletId() : null
+    const withWallet = [...heroItems.slice(0, 5), effects, ...heroItems.slice(5)].map((item) => {
+      if (item.label !== 'Connect Wallet') return item
+      return {
+        ...item,
+        badge: shortAddress,
+        subItems: item.subItems?.map((sub) => ({
+          ...sub,
+          highlighted: activeWallet !== null && sub.id === `wallet-${activeWallet}`,
+          onClick: () => { void handleWalletTap(sub.id) },
+        })),
+      }
+    })
+    return withWallet
+  }, [medallionsOn, lightningOn, twitchOn, address, isConnected, connector])
 
   const handleNavigate = useCallback((parent: GearNavItem, sub: GearSubItem) => {
     // External links open in new tab, don't scroll to ContentPage
@@ -501,35 +565,13 @@ export default function App() {
       </div>
 
       {/* ─── Scroll spacer (hero zone = 1 viewport height) ─── */}
-      <div className="relative h-screen z-0 pointer-events-none">
-        {/* Wallet Connect — bottom-right of hero */}
-        <div className="absolute bottom-6 right-6 z-30 pointer-events-auto">
-          <button
-            onClick={() => isConnected ? disconnect() : ensureAnvilChain().catch(console.error)}
-            className="group relative flex items-center gap-3 px-5 py-2.5 cursor-pointer overflow-hidden rounded-sm border-2 border-[#2a2d40] bg-[#1a1d2e] text-white font-bold text-sm tracking-wider transition-all duration-200 hover:border-cyan-500/60 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
-            style={{ fontFamily: "'Inter Tight', sans-serif" }}
-          >
-            {/* Animated gradient border glow */}
-            <div className="absolute inset-0 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: 'linear-gradient(135deg, rgba(34,211,238,0.05), transparent 50%)' }} />
-            {/* Pulse dot */}
-            <div className="relative">
-              <div className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-cyan-400'} group-hover:bg-emerald-400 transition-colors`} />
-              <div className={`absolute inset-0 w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-cyan-400'} animate-ping opacity-40`} />
-            </div>
-            {/* Wallet icon */}
-            <svg className="w-5 h-5 text-cyan-400 group-hover:text-cyan-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 013 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 013 6v3" />
-            </svg>
-            <span className="relative z-10 uppercase">
-              {isConnected ? `${address?.slice(0,6)}…${address?.slice(-4)}` : 'Connect Wallet'}
-            </span>
-            {/* Chevron */}
-            <svg className="w-3.5 h-3.5 text-gray-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+      <div className="relative h-screen z-0 pointer-events-none" />
+      {walletNotice && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-3 rounded-sm border border-[#c8a55a] bg-[#1a1d2e] text-[#f0e6d0] text-sm" style={{ fontFamily: "'DM Mono', monospace" }}>
+          <span>{walletNotice.text} </span>
+          <a href={walletNotice.href} target="_blank" rel="noopener noreferrer" className="underline text-[#e8c56a]">{walletNotice.hrefLabel}</a>
         </div>
-      </div>
+      )}
 
       {/* ─── Content ─── */}
       <AnimatePresence mode="wait">

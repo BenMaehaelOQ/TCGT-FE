@@ -27,6 +27,8 @@ export interface GearSubItem {
   innardBg?: string
   /** CSS object-position when a centered cover crop would cut off a face. */
   innardPosition?: string
+  /** Marks the wallet that is currently connected. */
+  highlighted?: boolean
 }
 
 export interface GearNavItem {
@@ -45,6 +47,8 @@ export interface GearNavItem {
   innardSpin?: number
   /** CSS object-position when a centered cover crop would cut off a face. */
   innardPosition?: string
+  /** Short text drawn on the satellite, used for the connected address. */
+  badge?: string
 }
 
 export interface GearHeroProps {
@@ -424,11 +428,13 @@ export default function GearHero({
                         opacity: sub.label.endsWith(' off') ? 0.78 : 1,
                         transition: 'filter 150ms ease, opacity 150ms ease',
                       } : {}),
+                      ...(sub.highlighted ? { filter: 'drop-shadow(0 0 8px #e8c56a)' } : {}),
                     }}
                     role={item.label === 'Effects' ? 'button' : undefined}
                     tabIndex={item.label === 'Effects' ? 0 : undefined}
                     aria-pressed={item.label === 'Effects' ? !sub.label.endsWith(' off') : undefined}
-                    aria-label={item.label === 'Effects' ? sub.label : undefined}
+                    aria-label={item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
+                    data-wallet-sub={item.label === 'Connect Wallet' ? sub.id : undefined}
                     onKeyDown={item.label === 'Effects' ? (e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault()
@@ -462,6 +468,7 @@ export default function GearHero({
                 key={`sat-${i}`}
                 data-cog-sat={String(i)}
                 data-cog-effects={item.label === 'Effects' ? '1' : undefined}
+                data-cog-wallet={item.label === 'Connect Wallet' ? '1' : undefined}
                 className="absolute left-1/2 top-1/2 z-10"
                 initial={{ x: 0, y: 0, opacity: 0, scale: 0.2 }}
                 animate={{
@@ -482,13 +489,28 @@ export default function GearHero({
                   className="cursor-pointer pointer-events-auto"
                   style={{ touchAction: 'pan-y' }}
                   onClick={() => handleSatelliteClick(i, item)}
+                  aria-label={item.badge ? `${item.label} ${item.badge}` : item.label}
                 >
                   <motion.div
                     animate={{ scale: isActive ? 0.9 : 1 }}
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSats.has(i) ? 25 : 0)} spinMs={touchedSats.has(i) ? 180 : 800} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSats.has(i) ? 25 : 0)} spinMs={touchedSats.has(i) ? 180 : 800}>
+                      {item.badge ? (
+                        <span style={{
+                          marginTop: satSize * 0.42,
+                          padding: '1px 5px',
+                          borderRadius: 4,
+                          background: 'rgba(14,20,32,0.82)',
+                          color: '#f0e6d0',
+                          fontFamily: "'DM Mono', monospace",
+                          fontSize: Math.max(8, 11 * scale),
+                          fontWeight: 700,
+                          letterSpacing: 0,
+                        }}>{item.badge}</span>
+                      ) : null}
+                    </Cog>
                   </motion.div>
                 </div>
               </motion.div>
