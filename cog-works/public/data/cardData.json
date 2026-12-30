@@ -3760,57 +3760,6 @@
     "category": "Combat"
   },
   {
-    "name": "Bloudraad, Spawn of Kek",
-    "subtitle": "Chaotic Reality Warp",
-    "level": "1",
-    "image": "/images/card-images/arts/bloudraad_spawn_of_kek.png",
-    "type": "Creature \u2014 Fractureborn",
-    "stats": {
-      "attack": "5",
-      "defense": "3"
-    },
-    "flavorText": "The very fabric of existence unravels, twisted by its maddening gaze into a horrifying, new reality.",
-    "artist": "Waves TCG",
-    "rarity": "1/1",
-    "hp": {
-      "value": "9",
-      "color": "radial-gradient(circle, #dc143c, #8b0000)",
-      "textColor": "#ffffff"
-    },
-    "manaCost": {
-      "value": "5",
-      "color": "radial-gradient(circle, #4169e1, #0000cd)",
-      "textColor": "#ffffff"
-    },
-    "crit": {
-      "value": "?",
-      "color": "radial-gradient(circle, #32cd32, #228b22)",
-      "textColor": "#ffffff"
-    },
-    "theme": {
-      "background": "radial-gradient(circle at 20% 30%, rgba(188, 92, 52, 0.4) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(124, 76, 28, 0.5) 0%, transparent 40%), radial-gradient(circle at 60% 10%, rgba(237, 235, 156, 0.3) 0%, transparent 45%), linear-gradient(145deg, #61612c, #7c4c1c, #aa9a5f)",
-      "border": "6px solid #1a1a1a",
-      "header": {
-        "background": "radial-gradient(circle at 25% 50%, rgba(188, 92, 52, 0.4) 0%, transparent 60%), radial-gradient(circle at 75% 50%, rgba(170, 154, 95, 0.4) 0%, transparent 60%), linear-gradient(135deg, #bc5c34, #aa9a5f, #edeb9c, #bc5c34, #7c4c1c)",
-        "textShadow": "2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(188, 92, 52, 0.6)",
-        "boxShadow": "0 4px 15px rgba(188, 92, 52, 0.4), inset 0 2px 0 rgba(237, 235, 156, 0.3)",
-        "color": "#ffffff"
-      },
-      "level": {
-        "background": "rgba(124, 76, 28, 0.8)",
-        "boxShadow": "0 0 min(1vw, 8px) rgba(188, 92, 52, 0.5)",
-        "border": "min(0.25vw, 2px) solid #bc5c34",
-        "color": "#edeb9c"
-      },
-      "flavorText": {
-        "background": "radial-gradient(circle at 40% 30%, rgba(188, 92, 52, 0.4) 0%, transparent 50%), radial-gradient(circle at 60% 70%, rgba(170, 154, 95, 0.4) 0%, transparent 50%), linear-gradient(145deg, #61612c, #7c4c1c)"
-      }
-    },
-    "token_id": null,
-    "ipfs_cid": "bafkreifbmfjsywvwvetc4eidkdov6eweq36hnufrsvqcaem7wjcsmdpbli",
-    "category": "Combat"
-  },
-  {
     "name": "Bulette",
     "subtitle": "Primordial Eruption",
     "level": "1",
@@ -4152,77 +4101,6 @@
     },
     "token_id": null,
     "ipfs_cid": "bafkreiapbm7lnlgwyrj4w47qq6ifk74u3fzlzjzxj3mmmvehl6q6eid3n4",
-    "category": "Combat"
-  },
-  {
-    "name": "Deep Gnome  Svirfneblin",
-    "subtitle": "Gloom Ward",
-    "level": "1",
-    "image": "/images/card-images/arts/deep_gnome__svirfneblin_.png",
-    "type": "Creature \u2014 Earthkin",
-    "stats": {
-      "attack": "3",
-      "defense": "3"
-    },
-    "flavorText": "From the earth's cold womb, he seeks treasures beyond light's grasp. His spirit is as the cave, both somber and unyielding.",
-    "artist": "SURF FINANCE STUDIOS",
-    "rarity": "1/1",
-    "hp": {
-      "value": "5",
-      "color": "radial-gradient(circle, #dc143c, #8b0000)",
-      "textColor": "#ffffff"
-    },
-    "manaCost": {
-      "value": "2",
-      "color": "radial-gradient(circle, #4169e1, #0000cd)",
-      "textColor": "#ffffff"
-    },
-    "crit": {
-      "value": "?",
-      "color": "radial-gradient(circle, #32cd32, #228b22)",
-      "textColor": "#ffffff"
-    },
-    "theme": {
-      "background": "radial-gradient(circle at 20% 30%, rgba(105, 199, 207, 0.4) 0%, transparent 50%),\n         radial-gradient(circle at 80% 70%, rgba(36, 84, 90, 0.5) 0%, transparent 40%),\n         radial-gradient(circle at 60% 10%, rgba(154, 217, 222, 0.3) 0%, transparent 45%),\n         linear-gradient(145deg, #304b54, #24545a, #549ba4)",
-      "header": {
-        "background": "radial-gradient(circle at 25% 50%, rgba(105, 199, 207, 0.4) 0%, transparent 60%),\n           radial-gradient(circle at 75% 50%, rgba(84, 155, 164, 0.4) 0%, transparent 60%),\n           linear-gradient(135deg, #69c7cf, #549ba4, #9ad9de, #69c7cf, #24545a)",
-        "color": "#1a1a1a",
-        "textShadow": "2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(105, 199, 207, 0.6)",
-        "boxShadow": "0 min(0.5vw, 4px) min(1.8vw, 15px) rgba(105, 199, 207, 0.4), inset 0 min(0.25vw, 2px) 0 rgba(154, 217, 222, 0.3)"
-      },
-      "imageArea": {
-        "background": "radial-gradient(circle at 30% 20%, rgba(105, 199, 207, 0.4) 0%, transparent 45%),\n           radial-gradient(circle at 70% 80%, rgba(36, 84, 90, 0.5) 0%, transparent 50%),\n           linear-gradient(145deg, #304b54, #24545a, #549ba4)",
-        "border": "min(0.25vw, 2px) solid #69c7cf",
-        "boxShadow": "inset 0 min(0.5vw, 4px) min(1vw, 8px) rgba(0, 0, 0, 0.6), 0 0 min(2vw, 15px) rgba(105, 199, 207, 0.3)"
-      },
-      "typeSection": {
-        "background": "radial-gradient(circle at 30% 60%, rgba(105, 199, 207, 0.4) 0%, transparent 55%),\n           radial-gradient(circle at 70% 60%, rgba(84, 155, 164, 0.4) 0%, transparent 55%),\n           linear-gradient(135deg, #69c7cf, #549ba4, #9ad9de, #69c7cf, #24545a)",
-        "color": "#1a1a1a",
-        "textShadow": "2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(105, 199, 207, 0.6)"
-      },
-      "flavorText": {
-        "background": "radial-gradient(circle at 40% 30%, rgba(105, 199, 207, 0.4) 0%, transparent 50%),\n           radial-gradient(circle at 60% 70%, rgba(84, 155, 164, 0.4) 0%, transparent 50%),\n           linear-gradient(145deg, #304b54, #24545a)",
-        "color": "#dfe5db",
-        "accentColor": "#69c7cf",
-        "border": "min(0.25vw, 2px) solid #69c7cf"
-      },
-      "bottomSection": {
-        "background": "linear-gradient(135deg, #24545a, #304b54)"
-      },
-      "stat": {
-        "background": "rgba(36, 84, 90, 0.8)",
-        "border": "min(0.25vw, 2px) solid #69c7cf",
-        "color": "#9ad9de",
-        "boxShadow": "0 0 min(1vw, 8px) rgba(105, 199, 207, 0.5)"
-      },
-      "rarity": {
-        "background": "linear-gradient(135deg, #69c7cf, #549ba4)",
-        "color": "#1a1a1a",
-        "border": "min(0.25vw, 2px) solid #24545a",
-        "boxShadow": "0 0 min(1.2vw, 10px) rgba(105, 199, 207, 0.6)"
-      }
-    },
-    "ipfs_cid": "bafkreied3zawptmqknwpw76exgyd45nryr37km5sv5ppr6f77bmqhsvuse",
     "category": "Combat"
   },
   {
@@ -6988,57 +6866,6 @@
       }
     },
     "ipfs_cid": "bafkreiakexh57hxi56zpfclbgh3zyxzo5a255z2friryepn432dhfyfpsi",
-    "category": "Combat"
-  },
-  {
-    "name": "https://chasetheace.online/pepejackpot",
-    "subtitle": "Jackpot Cascade",
-    "level": "1",
-    "image": "/images/card-images/arts/https_chasetheace_online_pepejackpot.png",
-    "type": "Creature\u2014 Jackpotfall",
-    "stats": {
-      "attack": "7",
-      "defense": "6"
-    },
-    "flavorText": "Coins spill forth, a glittering avalanche that buries hope beneath its golden weight. The house always wins, eventually.",
-    "artist": "Waves TCG",
-    "rarity": "1/1",
-    "hp": {
-      "value": "6",
-      "color": "radial-gradient(circle, #dc143c, #8b0000)",
-      "textColor": "#ffffff"
-    },
-    "manaCost": {
-      "value": "4",
-      "color": "radial-gradient(circle, #4169e1, #0000cd)",
-      "textColor": "#ffffff"
-    },
-    "crit": {
-      "value": "?",
-      "color": "radial-gradient(circle, #32cd32, #228b22)",
-      "textColor": "#ffffff"
-    },
-    "theme": {
-      "background": "radial-gradient(circle at 20% 30%, rgba(220, 165, 61, 0.4) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(109, 22, 28, 0.5) 0%, transparent 40%), radial-gradient(circle at 60% 10%, rgba(249, 227, 148, 0.3) 0%, transparent 45%), linear-gradient(145deg, #533331, #6d161c, #957258)",
-      "border": "6px solid #1a1a1a",
-      "header": {
-        "background": "radial-gradient(circle at 25% 50%, rgba(220, 165, 61, 0.4) 0%, transparent 60%), radial-gradient(circle at 75% 50%, rgba(149, 114, 88, 0.4) 0%, transparent 60%), linear-gradient(135deg, #dca53d, #957258, #f9e394, #dca53d, #6d161c)",
-        "textShadow": "2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(220, 165, 61, 0.6)",
-        "boxShadow": "0 4px 15px rgba(220, 165, 61, 0.4), inset 0 2px 0 rgba(249, 227, 148, 0.3)",
-        "color": "#1a1a1a"
-      },
-      "level": {
-        "background": "rgba(109, 22, 28, 0.8)",
-        "boxShadow": "0 0 min(1vw, 8px) rgba(220, 165, 61, 0.5)",
-        "border": "min(0.25vw, 2px) solid #dca53d",
-        "color": "#f9e394"
-      },
-      "flavorText": {
-        "background": "radial-gradient(circle at 40% 30%, rgba(220, 165, 61, 0.4) 0%, transparent 50%), radial-gradient(circle at 60% 70%, rgba(149, 114, 88, 0.4) 0%, transparent 50%), linear-gradient(145deg, #533331, #6d161c)"
-      }
-    },
-    "token_id": null,
-    "ipfs_cid": "bafkreieaotn4rwwyxg2m477r6hv4az3jcrw6d2oy45bva7g56fupikpnv4",
     "category": "Combat"
   }
 ]
