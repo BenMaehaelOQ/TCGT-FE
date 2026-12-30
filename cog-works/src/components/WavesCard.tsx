@@ -18,6 +18,7 @@ export interface WavesCardData {
   flavorText?: string
   artist?: string
   rarity?: string
+  token_id?: number | string
   hp?: { value: string; color: string; textColor?: string }
   manaCost?: { value: string; color: string; textColor?: string } | { value: string; color: string; textColor?: string }[]
   crit?: { value: string; color: string; textColor?: string }

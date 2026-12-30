@@ -1358,14 +1358,18 @@ export default function SwapPage() {
             })}
           </div>
 
-          {/* Card grid — simple 2-col with min 250px */}
-          <div style={{ 
+          {/* Card grid — cards fill the market panel and stay centered */}
+          <div className="swap-market-grid" style={{ 
             flex: 1, 
             overflowY: 'auto',
+            overflowX: 'hidden',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+            gridTemplateColumns: '1fr',
+            justifyItems: 'center',
             gap: 12,
-            paddingRight: 8,
+            width: '100%',
+            padding: '0 2px',
+            boxSizing: 'border-box',
           }}>
             {filteredMarket.length === 0 ? (
               <p style={{
@@ -1406,13 +1410,16 @@ export default function SwapPage() {
                     style={{
                       cursor: 'pointer',
                       position: 'relative',
+                      width: '100%',
+                      maxWidth: '100%',
                       border: isTarget ? '2px solid #c8a55a' : '2px solid transparent',
                       borderRadius: 4,
                       boxShadow: isTarget ? '0 0 15px rgba(200,165,90,0.4)' : 'none',
                       transition: 'all 0.2s',
+                      boxSizing: 'border-box',
                     }}
                   >
-                    <CardFromData name={card.name} width={250} fallbackData={buildFallbackCard(card.name)} />
+                    <CardFromData name={card.name} width={0} fallbackData={buildFallbackCard(card.name)} />
 
                     {/* Activity hover overlay */}
                     {isHovered && (
