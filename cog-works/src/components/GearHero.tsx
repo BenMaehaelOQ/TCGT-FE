@@ -297,25 +297,34 @@ export default function GearHero({
   const angleStep = (Math.PI * 2) / items.length
   const startAngle = -Math.PI * 0.75
 
-  // Original zap twitch: the satellite the lightning is touching kicks +25°,
-  // and the center turns -90° once every satellite has been touched.
-  const touchedSatIdx = useMemo(() => {
-    if (!twitchEnabled || lightningStep < 0 || lightningStep >= items.length) return -1
+  // Zap twitch follows the clockwise lightning chain, starting at the cog nearest 12 o'clock.
+  const fxMenuOpen = activeSubmenu !== null && items[activeSubmenu]?.label === 'Effects'
+  const chainOrder = useMemo(() => {
     const sats = items.map((_, i) => {
       const a = startAngle + angleStep * i
-      return { angle: a, idx: i }
-    }).sort((a, b) => a.angle - b.angle)
-    const adamAngle = Math.atan2(0.72 - 0.48, 0.20 - 0.50)
-    let nearestIdx = 0, nearestDiff = Infinity
-    sats.forEach((s, i) => {
-      const d = Math.abs(s.angle - adamAngle)
-      if (d < nearestDiff) { nearestDiff = d; nearestIdx = i }
+      const cw = (a + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2)
+      return { idx: i, cw }
+    }).sort((a, b) => a.cw - b.cw)
+    let start = 0
+    let best = Infinity
+    sats.forEach((sat, i) => {
+      const dist = Math.min(sat.cw, Math.PI * 2 - sat.cw)
+      if (dist < best) { best = dist; start = i }
     })
-    const step = lightningStep % sats.length
-    return sats[(nearestIdx + step) % sats.length].idx
-  }, [twitchEnabled, lightningStep, items.length, startAngle, angleStep])
+    const ordered = sats.slice(start).concat(sats.slice(0, start)).map(s => s.idx)
+    const chain: number[] = []
+    for (const idx of ordered) {
+      chain.push(idx)
+      if (fxMenuOpen && items[idx]?.label === 'Effects') chain.push(idx, idx, idx)
+    }
+    return chain
+  }, [items, startAngle, angleStep, fxMenuOpen])
 
-  const allTouched = twitchEnabled && lightningStep >= items.length
+  const touchedSatIdx = twitchEnabled && lightningStep >= 0 && lightningStep < chainOrder.length
+    ? chainOrder[lightningStep]
+    : -1
+
+  const allTouched = twitchEnabled && lightningStep >= chainOrder.length
 
   return (
     <section
@@ -340,6 +349,7 @@ export default function GearHero({
       >
         {/* Center gear — highest z-index */}
         <div
+          data-cog-center=""
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer z-30 pointer-events-auto"
           style={{ touchAction: 'pan-y' }}
           onClick={handleCenterClick}
@@ -368,6 +378,7 @@ export default function GearHero({
               return (
                 <motion.div
                   key={`sub-${i}-${si}`}
+                  data-cog-fx-sub={item.label === 'Effects' ? String(si) : undefined}
                   className="absolute left-1/2 top-1/2 z-0"
                   initial={{ x: satCenterX - subSize / 2, y: satCenterY - subSize / 2, opacity: 0, scale: 0.1 }}
                   animate={{
@@ -429,6 +440,8 @@ export default function GearHero({
             return (
               <motion.div
                 key={`sat-${i}`}
+                data-cog-sat={String(i)}
+                data-cog-effects={item.label === 'Effects' ? '1' : undefined}
                 className="absolute left-1/2 top-1/2 z-10"
                 initial={{ x: 0, y: 0, opacity: 0, scale: 0.2 }}
                 animate={{

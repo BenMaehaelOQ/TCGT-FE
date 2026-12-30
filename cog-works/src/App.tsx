@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 import GearHero from './components/GearHero'
 import type { GearNavItem, GearSubItem } from './components/GearHero'
-import PepePair, { type PepeAnchors } from './components/PepePair'
+import PepePair from './components/PepePair'
 const LightningBolt = lazy(() => import('./components/LightningBolt'))
 
 const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
@@ -135,8 +135,6 @@ export default function App() {
   const [twitchOn, setTwitchOn] = useState(() => readEffect('twitch', motionAllowedByDefault()))
   const [menuOpen, setMenuOpen] = useState(false)
   const [lightningStep, setLightningStep] = useState(-1)
-  const [pepeAnchors, setPepeAnchors] = useState<PepeAnchors>({ adam: { x: 20, y: 72 }, god: { x: 68, y: 28 } })
-  const onPepeAnchors = useCallback((anchors: PepeAnchors) => setPepeAnchors(anchors), [])
   const activePageRef = useRef(activePage)
   const atHeroRef = useRef(true)
   const contentScrollRef = useRef(0)
@@ -476,7 +474,7 @@ export default function App() {
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
-            <PepePair visible={medallionsOn} onAnchors={onPepeAnchors} />
+            <PepePair visible={medallionsOn} />
             {(lightningOn || twitchOn) && (
               <Suspense fallback={null}>
                 <LightningBolt
@@ -485,10 +483,6 @@ export default function App() {
                   satCount={navItems.length}
                   touchStep={lightningStep}
                   setTouchStep={setLightningStep}
-                  adamX={pepeAnchors.adam.x}
-                  adamY={pepeAnchors.adam.y}
-                  godX={pepeAnchors.god.x}
-                  godY={pepeAnchors.god.y}
                 />
               </Suspense>
             )}

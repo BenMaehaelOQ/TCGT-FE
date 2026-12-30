@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useCallback, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 
 type Point = [number, number]
 
@@ -6,6 +6,12 @@ interface BoltDraw {
   main: Point[]
   forks: Point[][]
   born: number
+}
+
+interface ChainNode {
+  x: number
+  y: number
+  satIndex: number
 }
 
 /** Same offsets as the original path builder. Coordinates stay numeric so the canvas can reuse them. */
@@ -24,7 +30,6 @@ function generateBoltPoints(
     const offsetY = (Math.random() - 0.5) * spread
     points.push([baseX + offsetX, baseY + offsetY])
   }
-  // Original forks re-read the path after toFixed(1). Keep that rounding so branch origins match.
   return points.map(([x, y]) => [Number(x.toFixed(1)), Number(y.toFixed(1))])
 }
 
@@ -79,25 +84,63 @@ function strokeProgress(ctx: CanvasRenderingContext2D, points: Point[], progress
   ctx.stroke()
 }
 
-/** Lightning bolts between Adam and God Pepe fingers.
- *  Pathing, branching, and timing match the implementation at 9ec6987^.
- *  Drawing uses one canvas so bolt updates do not allocate SVG nodes or blur filters. */
-export default function LightningBolt({ visible, draw = true, satCount = 6, touchStep, setTouchStep, adamX = 20, adamY = 72, godX = 68, godY = 28 }: { visible: boolean; draw?: boolean; satCount?: number; touchStep: number; setTouchStep: Dispatch<SetStateAction<number>>; adamX?: number; adamY?: number; godX?: number; godY?: number }) {
-  const cx = 50, cy = 48
+function rectCenter(el: Element, canvasRect: DOMRect): Point {
+  const r = el.getBoundingClientRect()
+  return [
+    ((r.left + r.width / 2) - canvasRect.left) / canvasRect.width * 100,
+    ((r.top + r.height / 2) - canvasRect.top) / canvasRect.height * 100,
+  ]
+}
+
+function clockwiseFromTwelve(x: number, y: number, cx: number, cy: number) {
+  return (Math.atan2(x - cx, cy - y) + Math.PI * 2) % (Math.PI * 2)
+}
+
+/** Live ring order: clockwise, starting at the cog nearest 12 o'clock.
+ *  Open effects-submenu cogs are inserted right after the bottom effects cog. */
+function readChain(canvas: HTMLCanvasElement | null): { center: Point; nodes: ChainNode[] } | null {
+  const centerEl = document.querySelector('[data-cog-center]')
+  const satEls = Array.from(document.querySelectorAll('[data-cog-sat]'))
+  if (!centerEl || satEls.length === 0) return null
+  const canvasRect = canvas?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+  if (canvasRect.width < 1 || canvasRect.height < 1) return null
+  const center = rectCenter(centerEl, canvasRect)
+  const sats = satEls.map((el) => {
+    const [x, y] = rectCenter(el, canvasRect)
+    return {
+      x, y,
+      satIndex: Number((el as HTMLElement).dataset.cogSat),
+      effects: (el as HTMLElement).dataset.cogEffects === '1',
+      angle: clockwiseFromTwelve(x, y, center[0], center[1]),
+    }
+  }).sort((a, b) => a.angle - b.angle)
+  let start = 0
+  let best = Infinity
+  sats.forEach((sat, i) => {
+    const dist = Math.min(sat.angle, Math.PI * 2 - sat.angle)
+    if (dist < best) { best = dist; start = i }
+  })
+  const ordered = sats.slice(start).concat(sats.slice(0, start))
+  const subs = Array.from(document.querySelectorAll('[data-cog-fx-sub]')).map((el) => {
+    const [x, y] = rectCenter(el, canvasRect)
+    return { x, y, satIndex: -1, angle: clockwiseFromTwelve(x, y, center[0], center[1]) }
+  }).sort((a, b) => a.angle - b.angle)
+  const nodes: ChainNode[] = []
+  for (const sat of ordered) {
+    nodes.push({ x: sat.x, y: sat.y, satIndex: sat.satIndex })
+    if (sat.effects && subs.length > 0) {
+      for (const sub of subs) nodes.push({ x: sub.x, y: sub.y, satIndex: sat.satIndex })
+    }
+  }
+  return { center, nodes }
+}
+
+export default function LightningBolt({ visible, draw = true, satCount = 6, touchStep, setTouchStep }: { visible: boolean; draw?: boolean; satCount?: number; touchStep: number; setTouchStep: Dispatch<SetStateAction<number>> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const boltsRef = useRef<BoltDraw[]>([])
+  const chainLenRef = useRef(satCount)
   const pausedRef = useRef(false)
   const rafRef = useRef(0)
-
-  const sats = useMemo(() => {
-    const startAngle = -Math.PI * 0.75
-    const angleStep = (Math.PI * 2) / satCount
-    const r = 19
-    return Array.from({ length: satCount }, (_, i) => {
-      const a = startAngle + angleStep * i
-      return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * (100 / 100), angle: a }
-    }).sort((a, b) => a.angle - b.angle)
-  }, [satCount])
 
   useEffect(() => {
     if (!visible) { setTouchStep(-1); return }
@@ -107,87 +150,71 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
 
   useEffect(() => {
     if (touchStep < 0 || pausedRef.current) return
-    if (touchStep > sats.length) {
+    const chain = readChain(canvasRef.current)
+    const len = chain?.nodes.length || chainLenRef.current
+    chainLenRef.current = len
+    if (touchStep > len) {
       const t = setTimeout(() => setTouchStep(0), 800)
       return () => clearTimeout(t)
     }
     const t = setTimeout(() => setTouchStep(s => s + 1), 250)
     return () => clearTimeout(t)
-  }, [touchStep, sats.length, setTouchStep])
-
-  const buildCWPath = useCallback((fingerX: number, fingerY: number) => {
-    let nearestIdx = 0, nearestDist = Infinity
-    sats.forEach((s, i) => {
-      const d = Math.sqrt((s.x - fingerX) ** 2 + (s.y - fingerY) ** 2)
-      if (d < nearestDist) { nearestDist = d; nearestIdx = i }
-    })
-    const ordered = []
-    for (let i = 0; i < sats.length; i++) ordered.push(sats[(nearestIdx + i) % sats.length])
-    return ordered
-  }, [sats])
-
-  const adamPath = useMemo(() => buildCWPath(adamX, adamY), [buildCWPath, adamX, adamY])
-  const godPath = useMemo(() => buildCWPath(godX, godY), [buildCWPath, godX, godY])
-
-  const adamFrom = touchStep <= 0 ? { x: adamX, y: adamY } :
-    touchStep > sats.length ? adamPath[adamPath.length - 1] :
-    adamPath[touchStep - 1]
-  const adamTarget = touchStep >= sats.length ? { x: cx, y: cy } :
-    touchStep >= 0 ? adamPath[touchStep] : adamPath[0]
-
-  const godFrom = touchStep <= 0 ? { x: godX, y: godY } :
-    touchStep > sats.length ? godPath[godPath.length - 1] :
-    godPath[touchStep - 1]
-  const godTarget = touchStep >= sats.length ? { x: cx, y: cy } :
-    touchStep >= 0 ? godPath[touchStep] : godPath[0]
+  }, [touchStep, setTouchStep])
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || !visible || !draw) {
+    if (!visible) {
       boltsRef.current = []
       return
     }
 
     const fit = () => {
+      if (!canvas) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = canvas.clientWidth
-      const h = canvas.clientHeight
-      canvas.width = Math.max(1, Math.round(w * dpr))
-      canvas.height = Math.max(1, Math.round(h * dpr))
+      canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr))
+      canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr))
     }
     fit()
 
     const generate = () => {
-      if (pausedRef.current || touchStep < 0) return
+      const chain = readChain(canvas)
+      if (chain) chainLenRef.current = chain.nodes.length
+      if (!draw || !chain || pausedRef.current || touchStep < 0) return
       const born = performance.now()
       const next: BoltDraw[] = []
-      const pushPair = (fx: number, fy: number, tx: number, ty: number) => {
-        for (let i = 0; i < 2; i++) {
-          const main = generateBoltPoints(fx, fy, tx, ty)
-          next.push({
-            main,
-            forks: [
-              generateForkPoints(main, 0.3 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
-              generateForkPoints(main, 0.6 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
-            ],
-            born,
-          })
-        }
+      let from = chain.center
+      let to = chain.center
+      if (touchStep < chain.nodes.length) {
+        to = [chain.nodes[touchStep].x, chain.nodes[touchStep].y]
+        if (touchStep > 0) from = [chain.nodes[touchStep - 1].x, chain.nodes[touchStep - 1].y]
+      } else {
+        const last = chain.nodes[chain.nodes.length - 1]
+        from = [last.x, last.y]
       }
-      pushPair(adamFrom.x, adamFrom.y, adamTarget.x + (Math.random() - 0.5) * 2, adamTarget.y + (Math.random() - 0.5) * 2)
-      pushPair(godFrom.x, godFrom.y, godTarget.x + (Math.random() - 0.5) * 2, godTarget.y + (Math.random() - 0.5) * 2)
+      const tx = to[0] + (Math.random() - 0.5) * 2
+      const ty = to[1] + (Math.random() - 0.5) * 2
+      for (let i = 0; i < 2; i++) {
+        const main = generateBoltPoints(from[0], from[1], tx, ty)
+        next.push({
+          main,
+          forks: [
+            generateForkPoints(main, 0.3 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
+            generateForkPoints(main, 0.6 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
+          ],
+          born,
+        })
+      }
       boltsRef.current = next
     }
 
     const paint = (now: number) => {
       rafRef.current = 0
-      if (pausedRef.current) return
+      if (pausedRef.current || !canvas) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
-      // Match the original SVG viewBox stretched with preserveAspectRatio="none".
       ctx.setTransform(dpr * canvas.clientWidth / 100, 0, 0, dpr * canvas.clientHeight / 100, 0, 0)
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
@@ -203,7 +230,6 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
         ctx.globalAlpha = lerpKeys(auraP, [0.4, 0.7, 0.5])
         ctx.lineWidth = 0.7
         strokeProgress(ctx, bolt.main, auraP)
-        ctx.strokeStyle = '#60a5fa'
         ctx.globalAlpha = lerpKeys(auraP, [0.4, 0.7, 0.5]) * 0.55
         ctx.lineWidth = 0.25
         strokeProgress(ctx, bolt.main, auraP)
@@ -212,7 +238,6 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
         ctx.globalAlpha = lerpKeys(coreP, [0.6, 1, 0.8])
         ctx.lineWidth = 0.85
         strokeProgress(ctx, bolt.main, coreP)
-        ctx.globalAlpha = lerpKeys(coreP, [0.6, 1, 0.8])
         ctx.lineWidth = 0.35
         strokeProgress(ctx, bolt.main, coreP)
 
@@ -230,13 +255,12 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
     }
 
     const startPaint = () => {
-      if (!rafRef.current && !pausedRef.current) rafRef.current = requestAnimationFrame(paint)
+      if (draw && !rafRef.current && !pausedRef.current) rafRef.current = requestAnimationFrame(paint)
     }
 
     const syncPause = () => {
-      const hidden = document.hidden
-      pausedRef.current = hidden
-      if (hidden) {
+      pausedRef.current = document.hidden
+      if (document.hidden) {
         if (rafRef.current) cancelAnimationFrame(rafRef.current)
         rafRef.current = 0
       } else {
@@ -260,7 +284,7 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
         startPaint()
       }
     })
-    observer.observe(canvas)
+    if (canvas) observer.observe(canvas)
     syncPause()
 
     return () => {
@@ -272,7 +296,7 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
       rafRef.current = 0
       boltsRef.current = []
     }
-  }, [visible, draw, touchStep, adamFrom.x, adamFrom.y, adamTarget.x, adamTarget.y, godFrom.x, godFrom.y, godTarget.x, godTarget.y])
+  }, [visible, draw, touchStep])
 
   if (!visible || !draw || touchStep < 0) return null
 
