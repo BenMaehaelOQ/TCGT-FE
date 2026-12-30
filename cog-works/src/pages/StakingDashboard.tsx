@@ -24,7 +24,8 @@ import { useWhirlpool } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
 import CardDetailModal from '../components/CardDetailModal'
-import { CARD_CATEGORIES, cardCategory, type CardCategory } from '../lib/cardCategory'
+import { cardCategory, type CardCategory } from '../lib/cardCategory'
+import CardFilterBar from '../components/CardFilterBar'
 
 /** Segment colors for donut charts and holder indicators */
 const COLORS = ['#0ea5e9', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#f59e0b', '#06b6d4']
@@ -37,18 +38,10 @@ function shortAddr(addr: string): string {
 
 type SortKey = 'name' | 'total' | 'id' | 'rarity'
 type FilterKey = 'all' | 'myStakes' | 'topHolders' | 'risk'
-type StakeKey = 'any' | 'staked' | 'unstaked' | 'mine'
-
-function cardKind(type?: string) {
-  const raw = (type || '').trim()
-  if (!raw) return 'Other'
-  return raw.split(/[—–-]/)[0].trim() || 'Other'
-}
-
-function haystack(card: { name: string; id: number; tokenId?: string | number; type?: string; category?: string; rarity?: string; subtitle?: string; artist?: string; flavorText?: string; level?: string | number; kind?: string; stats?: { hp?: number; attack?: number; defense?: number; mana?: number; crit?: number } | null }) {
+function haystack(card: { name: string; id: number; tokenId?: string | number; type?: string; category?: string; rarity?: string; subtitle?: string; artist?: string; flavorText?: string; level?: string | number; stats?: { hp?: number; attack?: number; defense?: number; mana?: number; crit?: number } | null }) {
   const stats = card.stats || {}
   return [
-    card.name, card.id, card.tokenId, card.type, card.category, card.rarity, card.subtitle, card.artist, card.flavorText, card.level, card.kind,
+    card.name, card.id, card.tokenId, card.type, card.category, card.rarity, card.subtitle, card.artist, card.flavorText, card.level,
     stats.hp, stats.attack, stats.defense, stats.mana, stats.crit,
   ].filter(v => v !== undefined && v !== null && v !== '').join(' ').toLowerCase()
 }
@@ -66,10 +59,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<FilterKey>('all')
   const [sort, setSort] = useState<SortKey>('name')
-  const [rarity, setRarity] = useState('all')
-  const [kind, setKind] = useState('all')
   const [category, setCategory] = useState<'all' | CardCategory>('all')
-  const [stake, setStake] = useState<StakeKey>('any')
   const [rewardsOpen, setRewardsOpen] = useState(false)
   const [modalCardId, setModalCardId] = useState<number | null>(null)
   const [modalSourceRect, setModalSourceRect] = useState<DOMRect | null>(null)
@@ -140,7 +130,6 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       flavorText: cd?.flavorText || '',
       level: cd?.level,
       stats: cd?.stats || null,
-      kind: cardKind(cd?.type),
       category: cardCategory(cd?.type, cd?.category),
     }
   }), [sourceCards, cardDataByName, whirlpool.address])
@@ -162,34 +151,20 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const yourStakes = useMemo(() => cardData.reduce((s, c) => s + c.myStake, 0), [cardData])
   const pendingRewards = whirlpool.pendingGlobal
 
-  const rarities = useMemo(() => Array.from(new Set(cardData.map(c => c.rarity).filter(Boolean))).sort(), [cardData])
-  const kinds = useMemo(() => Array.from(new Set(cardData.map(c => c.kind).filter(Boolean))).sort(), [cardData])
-
   const cards = useMemo(() => {
     const q = search.trim().toLowerCase()
     let result = cardData.filter(c => !q || haystack(c).includes(q))
     if (filter === 'myStakes') result = result.filter(c => c.hasYou)
     if (filter === 'risk') result = result.filter(c => getRiskPct(c.stakers[0]?.value || 0, c.total) > 0.6)
-    if (rarity !== 'all') result = result.filter(c => c.rarity === rarity)
-    if (kind !== 'all') result = result.filter(c => c.kind === kind)
     if (category !== 'all') result = result.filter(c => c.category === category)
-    if (stake === 'staked') result = result.filter(c => c.total > 0)
-    if (stake === 'unstaked') result = result.filter(c => c.total <= 0)
-    if (stake === 'mine') result = result.filter(c => c.hasYou)
     if (sort === 'name') result.sort((a, b) => a.name.localeCompare(b.name))
     else if (sort === 'id') result.sort((a, b) => Number(a.tokenId ?? a.id) - Number(b.tokenId ?? b.id))
     else if (sort === 'rarity') result.sort((a, b) => (a.rarity || '').localeCompare(b.rarity || '') || a.name.localeCompare(b.name))
     else result.sort((a, b) => b.total - a.total)
     return result
-  }, [search, sort, filter, rarity, kind, stake, category, cardData])
+  }, [search, sort, filter, category, cardData])
 
-  const categoryCounts = useMemo(() => {
-    const counts = { Combat: 0, Consumable: 0, Counter: 0 }
-    cardData.forEach(c => { counts[c.category] += 1 })
-    return counts
-  }, [cardData])
-
-  useEffect(() => { setVisibleCount(12) }, [search, sort, filter, rarity, kind, stake, category])
+  useEffect(() => { setVisibleCount(12) }, [search, sort, filter, category])
 
   useEffect(() => {
     const node = loadMoreRef.current
@@ -465,94 +440,46 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       </AnimatePresence>
 
       {/* ── Sticky search and filters ── */}
-      <div className="stake-toolbar">
-        <input
-          type="search"
-          placeholder="Search name, ID, type, rarity, stats…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          aria-label="Search cards"
-          style={{
-            background: 'rgba(255,255,255,0.55)',
-            border: '1px solid #b7bdd6',
-            borderRadius: 8,
-            color: '#1a1d2e',
-            padding: '8px 10px',
-            fontSize: 13,
-            fontFamily: "'DM Mono', monospace",
-            outline: 'none',
-            width: '100%',
-            boxSizing: 'border-box',
-          }}
-        />
-        <div className="stake-toolbar-row">
-          {([
-            { key: 'all' as FilterKey, label: 'All' },
-            { key: 'myStakes' as FilterKey, label: 'Mine' },
-            { key: 'topHolders' as FilterKey, label: 'Top' },
-            { key: 'risk' as FilterKey, label: 'At Risk' },
-          ]).map(opt => (
-            <button
-              key={opt.key}
-              onClick={() => setFilter(opt.key)}
-              style={{
-                fontFamily: "'DM Mono', monospace",
-                fontSize: 11,
-                padding: '4px 10px',
-                border: 'none',
-                borderRadius: 12,
-                background: filter === opt.key ? 'rgba(200,165,90,0.2)' : 'transparent',
-                color: filter === opt.key ? '#8a6d2b' : '#4a4d5a',
-                cursor: 'pointer',
-              }}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-        <div className="stake-toolbar-row">
-          {CARD_CATEGORIES.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setCategory(prev => prev === cat ? 'all' : cat)}
-              style={{
-                fontFamily: "'DM Mono', monospace",
-                fontSize: 11,
-                padding: '4px 10px',
-                border: 'none',
-                borderRadius: 12,
-                background: category === cat ? 'rgba(200,165,90,0.2)' : 'transparent',
-                color: category === cat ? '#8a6d2b' : '#4a4d5a',
-                cursor: 'pointer',
-              }}
-            >
-              {cat} ({categoryCounts[cat]})
-            </button>
-          ))}
-        </div>
-        <div className="stake-toolbar-row">
-          <select value={rarity} onChange={e => setRarity(e.target.value)} aria-label="Filter by rarity">
-            <option value="all">Rarity</option>
-            {rarities.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
-          <select value={kind} onChange={e => setKind(e.target.value)} aria-label="Filter by type">
-            <option value="all">Type</option>
-            {kinds.map(k => <option key={k} value={k}>{k}</option>)}
-          </select>
-          <select value={stake} onChange={e => setStake(e.target.value as StakeKey)} aria-label="Filter by staked status">
-            <option value="any">Stake</option>
-            <option value="staked">Staked</option>
-            <option value="unstaked">Unstaked</option>
-            <option value="mine">My stake</option>
-          </select>
-          <select value={sort} onChange={e => setSort(e.target.value as SortKey)} aria-label="Sort cards">
-            <option value="name">A→Z</option>
-            <option value="total">Staked</option>
-            <option value="id">ID</option>
-            <option value="rarity">Rarity</option>
-          </select>
-        </div>
-      </div>
+      <CardFilterBar
+        sticky
+        search={search}
+        onSearch={setSearch}
+        searchPlaceholder="Search name, ID, type, rarity, stats…"
+        chips={[
+          { id: 'all', label: 'All', active: filter === 'all', onClick: () => setFilter('all') },
+          { id: 'myStakes', label: 'Mine', active: filter === 'myStakes', onClick: () => setFilter('myStakes') },
+          { id: 'topHolders', label: 'Top', active: filter === 'topHolders', onClick: () => setFilter('topHolders') },
+          { id: 'risk', label: 'At Risk', active: filter === 'risk', onClick: () => setFilter('risk') },
+        ]}
+        selects={[
+          {
+            id: 'type',
+            ariaLabel: 'Filter by type',
+            value: category,
+            inactiveValue: 'all',
+            onChange: (value) => setCategory(value as 'all' | CardCategory),
+            options: [
+              { value: 'all', label: 'All' },
+              { value: 'Combat', label: 'Combat' },
+              { value: 'Consumable', label: 'Consumable' },
+              { value: 'Counter', label: 'Counter' },
+            ],
+          },
+          {
+            id: 'sort',
+            ariaLabel: 'Sort cards',
+            value: sort,
+            inactiveValue: 'name',
+            onChange: (value) => setSort(value as SortKey),
+            options: [
+              { value: 'name', label: 'A→Z' },
+              { value: 'total', label: 'Staked' },
+              { value: 'id', label: 'ID' },
+              { value: 'rarity', label: 'Rarity' },
+            ],
+          },
+        ]}
+      />
 
       {/* ── Card grid: open layout, cards breathe ── */}
       <p className="stake-count">Showing {Math.min(visibleCount, cards.length)} of {cards.length}</p>

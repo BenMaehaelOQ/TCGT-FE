@@ -17,7 +17,8 @@ import { useWhirlpool } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
 import SnapCarousel from '../components/SnapCarousel'
-import { CARD_CATEGORIES, cardCategory, type CardCategory } from '../lib/cardCategory'
+import { cardCategory, type CardCategory } from '../lib/cardCategory'
+import CardFilterBar from '../components/CardFilterBar'
 // CardState type removed — no longer needed without modal
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -77,7 +78,6 @@ function quoteWavesToEth(wavesAmount: number, wethPoolWavesR: number, wethPoolWe
   return { wethOut: result.amountOut, priceImpact: result.priceImpact }
 }
 
-const TAGS = ['Creature', 'Consumable', 'Eagle', 'Beast', 'OG', 'Legendary', 'Forest', 'Memer']
 
 // Activity feed types
 interface ActivityEntry {
@@ -115,8 +115,8 @@ export default function SwapPage() {
   const [marketSearch, setMarketSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [targetId, setTargetId] = useState<number | null>(null)
-  const [activeTags, setActiveTags] = useState<Set<string>>(new Set())
   const [marketCategory, setMarketCategory] = useState<'all' | CardCategory>('all')
+  const [marketSort, setMarketSort] = useState<'name' | 'id' | 'price' | 'rarity'>('name')
   const [hoveredMarketCard, setHoveredMarketCard] = useState<string | null>(null)
   const [hoverActivity, setHoverActivity] = useState<ActivityEntry[]>([])
   const [buyWavesMode, setBuyWavesMode] = useState(false)
@@ -225,24 +225,19 @@ export default function SwapPage() {
     if (marketCategory !== 'all') {
       cards = cards.filter(c => c.category === marketCategory)
     }
-    if (activeTags.size > 0) {
-      cards = cards.filter(c => {
-        const cardTags = [c.rarity, c.type.split(' ')[0], c.name.split(' ')[0]]
-        return cardTags.some(t => activeTags.has(t))
-      })
-    }
+    const rarityRank = { Legendary: 0, Epic: 1, Rare: 2, Common: 3 }
+    cards = [...cards].sort((a, b) => {
+      if (marketSort === 'id') return a.id - b.id
+      if (marketSort === 'price') return b.priceWaves - a.priceWaves || a.name.localeCompare(b.name)
+      if (marketSort === 'rarity') return rarityRank[a.rarity] - rarityRank[b.rarity] || a.name.localeCompare(b.name)
+      return a.name.localeCompare(b.name)
+    })
     return cards
-  }, [marketSearch, activeTags, marketCategory, allPools])
-
-  const categoryCounts = useMemo(() => {
-    const counts = { Combat: 0, Consumable: 0, Counter: 0 }
-    allPools.forEach(c => { counts[c.category] += 1 })
-    return counts
-  }, [allPools])
+  }, [marketSearch, marketCategory, marketSort, allPools])
 
   const [marketVisible, setMarketVisible] = useState(12)
   const marketMoreRef = useRef<HTMLDivElement | null>(null)
-  useEffect(() => { setMarketVisible(12) }, [marketSearch, activeTags, marketCategory])
+  useEffect(() => { setMarketVisible(12) }, [marketSearch, marketCategory, marketSort])
   useEffect(() => {
     const node = marketMoreRef.current
     if (!node) return
@@ -533,26 +528,14 @@ export default function SwapPage() {
             My Inventory
           </h3>
 
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="Search..."
-            value={inventorySearch}
-            onChange={e => setInventorySearch(e.target.value)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              borderBottom: '1px solid #3a3d4a',
-              color: '#d0d0d0',
-              padding: '4px 0',
-              fontSize: 12,
-              fontFamily: "'DM Mono', monospace",
-              outline: 'none',
-              marginBottom: 16,
-            }}
-            onFocus={e => { e.target.style.borderBottomColor = '#c8a55a' }}
-            onBlur={e => { e.target.style.borderBottomColor = '#3a3d4a' }}
-          />
+          <div style={{ marginBottom: 16 }}>
+            <CardFilterBar
+              search={inventorySearch}
+              onSearch={setInventorySearch}
+              searchPlaceholder="Search inventory…"
+              searchLabel="Search inventory"
+            />
+          </div>
 
           {/* WAVES Token Selector */}
           <div
@@ -1343,88 +1326,41 @@ export default function SwapPage() {
             </div>
           </div>
 
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="Search..."
-            value={marketSearch}
-            onChange={e => setMarketSearch(e.target.value)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              borderBottom: '1px solid #3a3d4a',
-              color: '#d0d0d0',
-              padding: '4px 0',
-              fontSize: 12,
-              fontFamily: "'DM Mono', monospace",
-              outline: 'none',
-              marginBottom: 12,
-            }}
-            onFocus={e => { e.target.style.borderBottomColor = '#c8a55a' }}
-            onBlur={e => { e.target.style.borderBottomColor = '#3a3d4a' }}
-          />
-
-          {/* Category filter chips */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-            {CARD_CATEGORIES.map(cat => {
-              const active = marketCategory === cat
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setMarketCategory(prev => prev === cat ? 'all' : cat)}
-                  style={{
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 9,
-                    padding: '3px 10px',
-                    border: 'none',
-                    borderRadius: 10,
-                    background: active ? 'rgba(200,165,90,0.2)' : 'transparent',
-                    color: active ? '#c8a55a' : '#6b7280',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {cat} ({categoryCounts[cat]})
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Tag filter chips */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-            {TAGS.map(tag => {
-              const active = activeTags.has(tag)
-              return (
-                <button
-                  key={tag}
-                  onClick={() => {
-                    setActiveTags(prev => {
-                      const n = new Set(prev)
-                      if (n.has(tag)) n.delete(tag); else n.add(tag)
-                      return n
-                    })
-                  }}
-                  style={{
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 9,
-                    padding: '3px 10px',
-                    border: 'none',
-                    borderRadius: 10,
-                    background: active ? 'rgba(200,165,90,0.2)' : 'transparent',
-                    color: active ? '#c8a55a' : '#6b7280',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={e => {
-                    if (!active) e.currentTarget.style.color = '#9ca3af'
-                  }}
-                  onMouseLeave={e => {
-                    if (!active) e.currentTarget.style.color = '#6b7280'
-                  }}
-                >
-                  {tag}
-                </button>
-              )
-            })}
+          <div style={{ marginBottom: 12 }}>
+            <CardFilterBar
+              search={marketSearch}
+              onSearch={setMarketSearch}
+              searchPlaceholder="Search market…"
+              searchLabel="Search market"
+              selects={[
+                {
+                  id: 'type',
+                  ariaLabel: 'Filter by type',
+                  value: marketCategory,
+                  inactiveValue: 'all',
+                  onChange: (value) => setMarketCategory(value as 'all' | CardCategory),
+                  options: [
+                    { value: 'all', label: 'All' },
+                    { value: 'Combat', label: 'Combat' },
+                    { value: 'Consumable', label: 'Consumable' },
+                    { value: 'Counter', label: 'Counter' },
+                  ],
+                },
+                {
+                  id: 'sort',
+                  ariaLabel: 'Sort market cards',
+                  value: marketSort,
+                  inactiveValue: 'name',
+                  onChange: (value) => setMarketSort(value as 'name' | 'id' | 'price' | 'rarity'),
+                  options: [
+                    { value: 'name', label: 'A→Z' },
+                    { value: 'id', label: 'ID' },
+                    { value: 'price', label: 'Price' },
+                    { value: 'rarity', label: 'Rarity' },
+                  ],
+                },
+              ]}
+            />
           </div>
 
           {/* Card grid — cards fill the market panel and stay centered */}
