@@ -70,17 +70,6 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const [kind, setKind] = useState('all')
   const [category, setCategory] = useState<'all' | CardCategory>('all')
   const [stake, setStake] = useState<StakeKey>('any')
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && (window.innerWidth < 760 || window.innerHeight < 520))
-  useEffect(() => {
-    const update = () => setNarrow(window.innerWidth < 760 || window.innerHeight < 520)
-    update()
-    window.addEventListener('resize', update)
-    window.addEventListener('orientationchange', update)
-    return () => {
-      window.removeEventListener('resize', update)
-      window.removeEventListener('orientationchange', update)
-    }
-  }, [])
   const [rewardsOpen, setRewardsOpen] = useState(false)
   const [modalCardId, setModalCardId] = useState<number | null>(null)
   const [modalSourceRect, setModalSourceRect] = useState<DOMRect | null>(null)
@@ -569,20 +558,21 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       <p className="stake-count">Showing {Math.min(visibleCount, cards.length)} of {cards.length}</p>
       <div className="stake-card-row" style={{
         display: 'grid',
-        gridTemplateColumns: narrow ? '1fr' : 'repeat(auto-fill, minmax(min(360px, 100%), 1fr))',
-        gap: narrow ? 20 : 32,
-        justifyItems: 'center',
-        padding: narrow ? '0 4px' : 0,
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, clamp(220px, 28vw, 320px)), 1fr))',
+        gap: 20,
+        justifyItems: 'stretch',
+        width: '100%',
+        padding: 0,
       }}>
         {/* WETH Pool Card — always first */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          style={{ cursor: 'default', width: narrow ? '100%' : 330, maxWidth: narrow ? 420 : 330 }}
+          style={{ cursor: 'default', width: '100%', minWidth: 0 }}
         >
           <div style={{
-            width: '100%', minHeight: (narrow ? 280 : 330) * (7/5),
+            width: '100%', minHeight: 0, aspectRatio: '5 / 7',
             borderRadius: 8,
             background: 'linear-gradient(145deg, #1a1d2e, #22252f)',
             border: '2px solid #6366f1',
@@ -716,8 +706,6 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
           const sorted = [...card.stakers].sort((a, b) => b.value - a.value)
           const ownerLabel = shortAddr(card.owner)
           const hasYou = card.hasYou
-          const CARD_W = narrow ? 0 : 330
-
           return (
             <motion.div
               key={card.name}
@@ -735,8 +723,8 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
               style={{
                 cursor: 'pointer',
                 position: 'relative',
-                width: narrow ? '100%' : CARD_W,
-                maxWidth: narrow ? 420 : CARD_W,
+                width: '100%',
+                minWidth: 0,
               }}
               whileHover={{ scale: 1.03 }}
             >
@@ -748,7 +736,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
                 outline: hasYou ? '2px solid #8a6d2b' : 'none',
                 position: 'relative',
               }}>
-                <CardFromData name={card.name} width={CARD_W} fallbackData={buildFallbackCard(card.name)} />
+                <CardFromData name={card.name} width={0} fallbackData={buildFallbackCard(card.name)} />
 
                 {/* Top 4 holders overlay on hover (only if on-chain) */}
                 {card.onChain && card.stakers.length > 0 && (

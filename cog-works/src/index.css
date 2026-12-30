@@ -151,14 +151,25 @@ code, pre, .font-mono {
 }
 .stake-toolbar {
   position: sticky;
-  top: 8px;
+  top: 0;
   z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 0 0 16px;
-  padding: 10px 0 12px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 0 12px;
   background: #D6DAF0;
+  box-shadow: 0 1px 0 #D6DAF0;
+}
+.stake-toolbar::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  right: -24px;
+  top: 0;
+  bottom: 0;
+  background: #D6DAF0;
+  z-index: -1;
 }
 .stake-toolbar-row {
   display: flex;
@@ -194,20 +205,21 @@ code, pre, .font-mono {
   .stake-card-row {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: 20px !important;
-    justify-items: center;
-    padding: 0 8px 8px;
+    gap: 16px !important;
+    justify-items: stretch;
+    padding: 0 0 8px;
   }
   .stake-card-row > * {
     width: 100% !important;
-    max-width: min(420px, 100%);
+    max-width: none !important;
+  }
+  .stake-toolbar::before {
+    left: -8px;
+    right: -8px;
   }
 }
 
 @media (max-height: 520px) {
-  .stake-card-row > * {
-    max-width: min(320px, calc(90dvh * 5 / 7)) !important;
-  }
   .swap-market-grid > * {
     width: min(100%, calc(90dvh * 5 / 7)) !important;
     max-width: min(100%, calc(90dvh * 5 / 7)) !important;
