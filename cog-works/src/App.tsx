@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import GearHero from './components/GearHero'
 import type { GearNavItem, GearSubItem } from './components/GearHero'
 import PepePair, { type PepeAnchors } from './components/PepePair'
-import LightningBolt from './components/LightningBolt'
+const LightningBolt = lazy(() => import('./components/LightningBolt'))
 
 const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
 const MumuGallery = lazy(() => import('./pages/MumuGallery'))
@@ -131,8 +131,6 @@ export default function App() {
   const [activePage, setActivePage] = useState<{ parent: GearNavItem; sub: GearSubItem } | null>(null)
   const [atHero, setAtHero] = useState(true)
   const [medallionsOn, setMedallionsOn] = useState(() => readEffect('medallions', true))
-  const [adamVisible, setAdamVisible] = useState(() => readEffect('adam', true))
-  const [godVisible, setGodVisible] = useState(() => readEffect('god', true))
   const [lightningOn, setLightningOn] = useState(() => readEffect('lightning', motionAllowedByDefault()))
   const [twitchOn, setTwitchOn] = useState(() => readEffect('twitch', motionAllowedByDefault()))
   const [menuOpen, setMenuOpen] = useState(false)
@@ -271,8 +269,6 @@ export default function App() {
     const persist = (next: { medallions?: boolean; adam?: boolean; god?: boolean; lightning?: boolean; twitch?: boolean }) => {
       writeEffects({
         medallions: next.medallions ?? medallionsOn,
-        adam: next.adam ?? adamVisible,
-        god: next.god ?? godVisible,
         lightning: next.lightning ?? lightningOn,
         twitch: next.twitch ?? twitchOn,
       })
@@ -293,11 +289,7 @@ export default function App() {
           onClick: () => {
             const next = !medallionsOn
             setMedallionsOn(next)
-            if (next) {
-              setAdamVisible(true)
-              setGodVisible(true)
-            }
-            persist({ medallions: next, adam: next ? true : adamVisible, god: next ? true : godVisible })
+            persist({ medallions: next })
           },
         },
         {
@@ -331,7 +323,7 @@ export default function App() {
       ],
     }
     return [...heroItems.slice(0, 5), effects, ...heroItems.slice(5)]
-  }, [medallionsOn, adamVisible, godVisible, lightningOn, twitchOn])
+  }, [medallionsOn, lightningOn, twitchOn])
 
   const handleNavigate = useCallback((parent: GearNavItem, sub: GearSubItem) => {
     // External links open in new tab, don't scroll to ContentPage
@@ -486,30 +478,22 @@ export default function App() {
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
-            <PepePair
-              adamVisible={medallionsOn && adamVisible}
-              godVisible={medallionsOn && godVisible}
-              onAnchors={onPepeAnchors}
-              onPopAdam={() => {
-                setAdamVisible(false)
-                writeEffects({ medallions: medallionsOn, adam: false, god: godVisible, lightning: lightningOn, twitch: twitchOn })
-              }}
-              onPopGod={() => {
-                setGodVisible(false)
-                writeEffects({ medallions: medallionsOn, adam: adamVisible, god: false, lightning: lightningOn, twitch: twitchOn })
-              }}
-            />
-            <LightningBolt
-              visible={menuOpen && atHero && (lightningOn || twitchOn)}
-              draw={lightningOn}
-              satCount={navItems.length}
-              touchStep={lightningStep}
-              setTouchStep={setLightningStep}
-              adamX={pepeAnchors.adam.x}
-              adamY={pepeAnchors.adam.y}
-              godX={pepeAnchors.god.x}
-              godY={pepeAnchors.god.y}
-            />
+            <PepePair visible={medallionsOn} onAnchors={onPepeAnchors} />
+            {(lightningOn || twitchOn) && (
+              <Suspense fallback={null}>
+                <LightningBolt
+                  visible={menuOpen && atHero && (lightningOn || twitchOn)}
+                  draw={lightningOn}
+                  satCount={navItems.length}
+                  touchStep={lightningStep}
+                  setTouchStep={setLightningStep}
+                  adamX={pepeAnchors.adam.x}
+                  adamY={pepeAnchors.adam.y}
+                  godX={pepeAnchors.god.x}
+                  godY={pepeAnchors.god.y}
+                />
+              </Suspense>
+            )}
           </div>
         </div>
       </div>
