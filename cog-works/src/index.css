@@ -151,7 +151,7 @@ code, pre, .font-mono {
   gap: 8px;
   margin: 0 0 16px;
   padding: 10px 0 12px;
-  background: linear-gradient(180deg, #D6DAF0 0%, #D6DAF0 78%, rgba(214, 218, 240, 0));
+  background: #D6DAF0;
 }
 .stake-toolbar-row {
   display: flex;

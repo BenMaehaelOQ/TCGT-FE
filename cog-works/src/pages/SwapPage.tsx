@@ -240,6 +240,31 @@ export default function SwapPage() {
     return () => io.disconnect()
   }, [filteredMarket.length, marketVisible])
   const visibleMarket = filteredMarket.slice(0, marketVisible)
+  const marketGridRef = useRef<HTMLDivElement | null>(null)
+  const [marketCardWidth, setMarketCardWidth] = useState(240)
+  useEffect(() => {
+    let observer: ResizeObserver | null = null
+    const attach = () => {
+      const node = marketGridRef.current
+      if (!node) return
+      observer?.disconnect()
+      const measure = () => {
+        const width = Math.floor(node.clientWidth)
+        if (width > 0) setMarketCardWidth(prev => (prev === width ? prev : width))
+      }
+      measure()
+      observer = new ResizeObserver(measure)
+      observer.observe(node)
+    }
+    attach()
+    window.addEventListener('resize', attach)
+    window.addEventListener('orientationchange', attach)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', attach)
+      window.removeEventListener('orientationchange', attach)
+    }
+  }, [filteredMarket.length])
 
   const toggleSelect = (id: number) => {
     setSelectedIds(prev => {
@@ -466,10 +491,11 @@ export default function SwapPage() {
         labels={['Inventory', 'Stage', 'Market']}
         desktopStyle={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)',
           gap: 16,
           alignItems: 'stretch',
-          maxWidth: '100vw',
+          width: '100%',
+          maxWidth: '100%',
         }}
       >
 
@@ -1139,10 +1165,14 @@ export default function SwapPage() {
           background: 'linear-gradient(180deg, #2a2d3a, #1a1d2e, #22252f)',
           border: '1px solid rgba(200,165,90,0.2)',
           borderRadius: 4,
-          padding: 20,
+          padding: 16,
           maxHeight: 'min(640px, calc(100dvh - 180px))',
           display: 'flex',
           flexDirection: 'column',
+          minWidth: 0,
+          width: '100%',
+          overflow: 'hidden',
+          boxSizing: 'border-box',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{
@@ -1359,16 +1389,17 @@ export default function SwapPage() {
           </div>
 
           {/* Card grid — cards fill the market panel and stay centered */}
-          <div className="swap-market-grid" style={{ 
+          <div ref={marketGridRef} className="swap-market-grid" style={{ 
             flex: 1, 
             overflowY: 'auto',
             overflowX: 'hidden',
             display: 'grid',
-            gridTemplateColumns: '1fr',
+            gridTemplateColumns: 'minmax(0, 1fr)',
             justifyItems: 'center',
             gap: 12,
             width: '100%',
-            padding: '0 2px',
+            minWidth: 0,
+            padding: 0,
             boxSizing: 'border-box',
           }}>
             {filteredMarket.length === 0 ? (
@@ -1410,7 +1441,7 @@ export default function SwapPage() {
                     style={{
                       cursor: 'pointer',
                       position: 'relative',
-                      width: '100%',
+                      width: marketCardWidth,
                       maxWidth: '100%',
                       border: isTarget ? '2px solid #c8a55a' : '2px solid transparent',
                       borderRadius: 4,
@@ -1419,7 +1450,7 @@ export default function SwapPage() {
                       boxSizing: 'border-box',
                     }}
                   >
-                    <CardFromData name={card.name} width={0} fallbackData={buildFallbackCard(card.name)} />
+                    <CardFromData name={card.name} width={marketCardWidth} fallbackData={buildFallbackCard(card.name)} />
 
                     {/* Activity hover overlay */}
                     {isHovered && (

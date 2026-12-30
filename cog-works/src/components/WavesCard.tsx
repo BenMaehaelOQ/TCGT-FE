@@ -47,7 +47,7 @@ function esc(s?: string) { return (s || '').replace(/\n/g, ' ') }
 
 export default function WavesCard({ card, width: widthProp = 400, artSrc, artQuality = 'thumb', className, style }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [measuredWidth, setMeasuredWidth] = useState(widthProp || 400)
+  const [measuredWidth, setMeasuredWidth] = useState(widthProp > 0 ? widthProp : 240)
   const fillParent = widthProp === 0
 
   useEffect(() => {

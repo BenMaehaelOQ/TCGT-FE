@@ -258,9 +258,11 @@
   max-width: 280px;
 }
 .mint-shell.is-compact .snap-slide {
+  overflow-x: hidden;
   overflow-y: auto;
   max-height: calc(100dvh - 108px);
 }
+.mint-shell.is-compact .snap-track { overflow-x: auto; }
 
 @media (max-height: 520px) {
   .preview-card {
