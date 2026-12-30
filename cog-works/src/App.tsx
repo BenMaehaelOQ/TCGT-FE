@@ -144,16 +144,7 @@ export default function App() {
 
   // Page title
   useEffect(() => {
-    if (!activePage || atHero) { document.title = 'Cog Works'; return }
-    const id = activePage.sub.id
-    const titles: Record<string, string> = {
-      'mumu-v1': 'Cog Works — Mumu Frens',
-      'mumu-v2': 'Cog Works — Mumu Frens v2',
-      'whirlpool-stake': 'Cog Works — Staking',
-      'whirlpool-swap': 'Cog Works — Swap',
-      'whirlpool-mint': 'Cog Works — Mint',
-    }
-    document.title = titles[id || ''] || `Cog Works — ${activePage.sub.label}`
+    document.title = 'TᛉCᛉGᛉT'
   }, [activePage, atHero])
 
   // DOM refs for direct manipulation (no React re-renders during scroll)
