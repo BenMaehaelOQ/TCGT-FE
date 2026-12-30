@@ -25,8 +25,6 @@ export interface GearSubItem {
   innardSrc?: string
   innardSpin?: number
   innardBg?: string
-  /** Dim the face when a toggle is off. */
-  innardOpacity?: number
   /** CSS object-position when a centered cover crop would cut off a face. */
   innardPosition?: string
 }
@@ -388,29 +386,28 @@ export default function GearHero({
                 >
                   <div
                     className="cursor-pointer pointer-events-auto"
-                    style={{ touchAction: 'pan-y' }}
+                    style={{
+                      touchAction: 'pan-y',
+                      ...(item.label === 'Effects' ? {
+                        filter: sub.label.endsWith(' off') ? 'grayscale(1) brightness(0.82)' : 'none',
+                        opacity: sub.label.endsWith(' off') ? 0.78 : 1,
+                        transition: 'filter 150ms ease, opacity 150ms ease',
+                      } : {}),
+                    }}
+                    role={item.label === 'Effects' ? 'button' : undefined}
+                    tabIndex={item.label === 'Effects' ? 0 : undefined}
+                    aria-pressed={item.label === 'Effects' ? !sub.label.endsWith(' off') : undefined}
+                    aria-label={item.label === 'Effects' ? sub.label : undefined}
+                    onKeyDown={item.label === 'Effects' ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleSubClick(sub, si)
+                      }
+                    } : undefined}
                     onClick={() => handleSubClick(sub, si)}
                   >
                     <motion.div whileHover={{ scale: 1.12 }}>
-                      <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardBg={sub.innardBg} innardOpacity={sub.innardOpacity} innardPosition={sub.innardPosition} rotation={subRotations[si]}>
-                        {item.label === 'Effects' && (
-                          <span style={{
-                            marginTop: subSize * 0.34,
-                            fontSize: Math.max(9, 11 * scale),
-                            fontWeight: 700,
-                            letterSpacing: '0.04em',
-                            color: sub.label.endsWith(' off') ? '#f3d0d0' : '#d9ffe8',
-                            background: sub.label.endsWith(' off') ? 'rgba(90, 28, 36, 0.92)' : 'rgba(18, 78, 52, 0.92)',
-                            borderRadius: 999,
-                            padding: '1px 5px',
-                            fontFamily: "'DM Mono', monospace",
-                            lineHeight: 1.2,
-                            textShadow: '0 1px 1px #000',
-                          }}>
-                            {sub.label.endsWith(' off') ? 'OFF' : 'ON'}
-                          </span>
-                        )}
-                      </Cog>
+                      <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardBg={sub.innardBg} innardPosition={sub.innardPosition} rotation={subRotations[si]} />
                     </motion.div>
                   </div>
                 </motion.div>
