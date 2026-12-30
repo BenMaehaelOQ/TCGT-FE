@@ -14,6 +14,7 @@ export interface WavesCardData {
   level?: string | number
   image?: string
   type?: string
+  category?: 'Combat' | 'Consumable' | 'Counter'
   stats?: { hp?: number; attack?: number; defense?: number; mana?: number; crit?: number } | null
   flavorText?: string
   artist?: string
@@ -48,7 +49,6 @@ function esc(s?: string) { return (s || '').replace(/\n/g, ' ') }
 export default function WavesCard({ card, width: widthProp = 400, artSrc, artQuality = 'thumb', className, style }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState(widthProp > 0 ? widthProp : 240)
-  const [artRatio, setArtRatio] = useState('1024 / 559')
   const fillParent = widthProp === 0
 
   useEffect(() => {
@@ -191,10 +191,9 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
       <div style={{
         flex: '0 0 auto',
         width: `calc(100% - ${20*s}px)`,
-        maxHeight: '52%',
         margin: `${8*s}px ${10*s}px`, borderRadius: 8 * s,
         overflow: 'hidden',
-        aspectRatio: artRatio,
+        aspectRatio: '305.5 / 172.797',
         background: esc(t.imageArea?.background) || 'rgba(0,0,0,0.2)',
         border: t.imageArea?.border || 'none',
         boxShadow: esc(t.imageArea?.boxShadow || 'none'),
@@ -206,12 +205,6 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
             alt={card.name}
             loading="lazy"
             decoding="async"
-            onLoad={(e) => {
-              const { naturalWidth, naturalHeight } = e.currentTarget
-              if (naturalWidth > 0 && naturalHeight > 0) {
-                setArtRatio(`${naturalWidth} / ${naturalHeight}`)
-              }
-            }}
             onError={(e) => {
               if (fullUrl && e.currentTarget.src !== new URL(fullUrl, window.location.origin).href) {
                 e.currentTarget.src = fullUrl
@@ -219,8 +212,9 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
             }}
             style={{
               width: '100%',
-              height: 'auto',
+              height: '100%',
               objectFit: 'cover',
+              objectPosition: 'center',
               display: 'block',
             }}
           />

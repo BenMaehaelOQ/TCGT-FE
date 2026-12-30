@@ -84,6 +84,13 @@ function cardMintApi(): Plugin {
               level: editorData.level != null ? String(editorData.level) : '1',
               image: editorData.imageData || '',
               type: editorData.type || 'Creature',
+              category: (() => {
+                const raw = String(editorData.type || 'Creature').trim().toLowerCase()
+                const kind = raw.split(/[—–-]/)[0].trim()
+                if (kind === 'consumable' || raw.startsWith('consumable')) return 'Consumable'
+                if (kind === 'counter' || kind === 'trap' || kind === 'reaction') return 'Counter'
+                return 'Combat'
+              })(),
               stats: Object.keys(stats).length > 0 ? stats : null,
               flavorText: editorData.flavorText || 'A newly forged card enters the Whirlpool.',
               artist: editorData.artist || 'WHIRLPOOL',

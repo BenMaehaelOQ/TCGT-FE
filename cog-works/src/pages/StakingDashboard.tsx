@@ -24,6 +24,7 @@ import { useWhirlpool } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
 import CardDetailModal from '../components/CardDetailModal'
+import { CARD_CATEGORIES, cardCategory, type CardCategory } from '../lib/cardCategory'
 
 /** Segment colors for donut charts and holder indicators */
 const COLORS = ['#0ea5e9', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#f59e0b', '#06b6d4']
@@ -44,10 +45,10 @@ function cardKind(type?: string) {
   return raw.split(/[—–-]/)[0].trim() || 'Other'
 }
 
-function haystack(card: { name: string; id: number; tokenId?: string | number; type?: string; rarity?: string; subtitle?: string; artist?: string; flavorText?: string; level?: string | number; kind?: string; stats?: { hp?: number; attack?: number; defense?: number; mana?: number; crit?: number } | null }) {
+function haystack(card: { name: string; id: number; tokenId?: string | number; type?: string; category?: string; rarity?: string; subtitle?: string; artist?: string; flavorText?: string; level?: string | number; kind?: string; stats?: { hp?: number; attack?: number; defense?: number; mana?: number; crit?: number } | null }) {
   const stats = card.stats || {}
   return [
-    card.name, card.id, card.tokenId, card.type, card.rarity, card.subtitle, card.artist, card.flavorText, card.level, card.kind,
+    card.name, card.id, card.tokenId, card.type, card.category, card.rarity, card.subtitle, card.artist, card.flavorText, card.level, card.kind,
     stats.hp, stats.attack, stats.defense, stats.mana, stats.crit,
   ].filter(v => v !== undefined && v !== null && v !== '').join(' ').toLowerCase()
 }
@@ -67,6 +68,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const [sort, setSort] = useState<SortKey>('name')
   const [rarity, setRarity] = useState('all')
   const [kind, setKind] = useState('all')
+  const [category, setCategory] = useState<'all' | CardCategory>('all')
   const [stake, setStake] = useState<StakeKey>('any')
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && (window.innerWidth < 760 || window.innerHeight < 520))
   useEffect(() => {
@@ -150,6 +152,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       level: cd?.level,
       stats: cd?.stats || null,
       kind: cardKind(cd?.type),
+      category: cardCategory(cd?.type, cd?.category),
     }
   }), [sourceCards, cardDataByName, whirlpool.address])
 
@@ -180,6 +183,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
     if (filter === 'risk') result = result.filter(c => getRiskPct(c.stakers[0]?.value || 0, c.total) > 0.6)
     if (rarity !== 'all') result = result.filter(c => c.rarity === rarity)
     if (kind !== 'all') result = result.filter(c => c.kind === kind)
+    if (category !== 'all') result = result.filter(c => c.category === category)
     if (stake === 'staked') result = result.filter(c => c.total > 0)
     if (stake === 'unstaked') result = result.filter(c => c.total <= 0)
     if (stake === 'mine') result = result.filter(c => c.hasYou)
@@ -188,9 +192,15 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
     else if (sort === 'rarity') result.sort((a, b) => (a.rarity || '').localeCompare(b.rarity || '') || a.name.localeCompare(b.name))
     else result.sort((a, b) => b.total - a.total)
     return result
-  }, [search, sort, filter, rarity, kind, stake, cardData])
+  }, [search, sort, filter, rarity, kind, stake, category, cardData])
 
-  useEffect(() => { setVisibleCount(12) }, [search, sort, filter, rarity, kind, stake])
+  const categoryCounts = useMemo(() => {
+    const counts = { Combat: 0, Consumable: 0, Counter: 0 }
+    cardData.forEach(c => { counts[c.category] += 1 })
+    return counts
+  }, [cardData])
+
+  useEffect(() => { setVisibleCount(12) }, [search, sort, filter, rarity, kind, stake, category])
 
   useEffect(() => {
     const node = loadMoreRef.current
@@ -508,6 +518,26 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
               }}
             >
               {opt.label}
+            </button>
+          ))}
+        </div>
+        <div className="stake-toolbar-row">
+          {CARD_CATEGORIES.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setCategory(prev => prev === cat ? 'all' : cat)}
+              style={{
+                fontFamily: "'DM Mono', monospace",
+                fontSize: 11,
+                padding: '4px 10px',
+                border: 'none',
+                borderRadius: 12,
+                background: category === cat ? 'rgba(200,165,90,0.2)' : 'transparent',
+                color: category === cat ? '#8a6d2b' : '#4a4d5a',
+                cursor: 'pointer',
+              }}
+            >
+              {cat} ({categoryCounts[cat]})
             </button>
           ))}
         </div>
@@ -869,7 +899,11 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
           textAlign: 'center',
           padding: '80px 0',
         }}>
-          {whirlpool.cards.length === 0 && allCardData.length === 0 ? 'Loading cards...' : 'No cards match your search.'}
+          {whirlpool.cards.length === 0 && allCardData.length === 0
+            ? 'Loading cards...'
+            : category === 'Counter'
+              ? 'No counter cards yet'
+              : 'No cards match your search.'}
         </p>
       )}
 

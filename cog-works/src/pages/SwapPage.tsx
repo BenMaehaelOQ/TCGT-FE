@@ -17,6 +17,7 @@ import { useWhirlpool } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
 import SnapCarousel from '../components/SnapCarousel'
+import { CARD_CATEGORIES, cardCategory, type CardCategory } from '../lib/cardCategory'
 // CardState type removed — no longer needed without modal
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -27,6 +28,7 @@ interface CardPool {
   image: string
   rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary'
   type: string
+  category: CardCategory
   owner: string
   ownerShares: number
   totalStaked: number
@@ -114,6 +116,7 @@ export default function SwapPage() {
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [targetId, setTargetId] = useState<number | null>(null)
   const [activeTags, setActiveTags] = useState<Set<string>>(new Set())
+  const [marketCategory, setMarketCategory] = useState<'all' | CardCategory>('all')
   const [hoveredMarketCard, setHoveredMarketCard] = useState<string | null>(null)
   const [hoverActivity, setHoverActivity] = useState<ActivityEntry[]>([])
   const [buyWavesMode, setBuyWavesMode] = useState(false)
@@ -174,7 +177,8 @@ export default function SwapPage() {
       number: chain.id + 1,
       image: cd?.image || chain.uri || '',
       rarity: priceToRarity(price),
-      type: chain.symbol || cd?.type || '',
+      type: cd?.type || chain.symbol || '',
+      category: cardCategory(cd?.type, cd?.category),
       owner: owner ? shortAddr(owner) : '—',
       ownerShares,
       totalStaked,
@@ -218,6 +222,9 @@ export default function SwapPage() {
       const q = marketSearch.toLowerCase()
       cards = cards.filter(c => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
     }
+    if (marketCategory !== 'all') {
+      cards = cards.filter(c => c.category === marketCategory)
+    }
     if (activeTags.size > 0) {
       cards = cards.filter(c => {
         const cardTags = [c.rarity, c.type.split(' ')[0], c.name.split(' ')[0]]
@@ -225,11 +232,17 @@ export default function SwapPage() {
       })
     }
     return cards
-  }, [marketSearch, activeTags, allPools])
+  }, [marketSearch, activeTags, marketCategory, allPools])
+
+  const categoryCounts = useMemo(() => {
+    const counts = { Combat: 0, Consumable: 0, Counter: 0 }
+    allPools.forEach(c => { counts[c.category] += 1 })
+    return counts
+  }, [allPools])
 
   const [marketVisible, setMarketVisible] = useState(12)
   const marketMoreRef = useRef<HTMLDivElement | null>(null)
-  useEffect(() => { setMarketVisible(12) }, [marketSearch, activeTags])
+  useEffect(() => { setMarketVisible(12) }, [marketSearch, activeTags, marketCategory])
   useEffect(() => {
     const node = marketMoreRef.current
     if (!node) return
@@ -1351,6 +1364,31 @@ export default function SwapPage() {
             onBlur={e => { e.target.style.borderBottomColor = '#3a3d4a' }}
           />
 
+          {/* Category filter chips */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+            {CARD_CATEGORIES.map(cat => {
+              const active = marketCategory === cat
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setMarketCategory(prev => prev === cat ? 'all' : cat)}
+                  style={{
+                    fontFamily: "'DM Mono', monospace",
+                    fontSize: 9,
+                    padding: '3px 10px',
+                    border: 'none',
+                    borderRadius: 10,
+                    background: active ? 'rgba(200,165,90,0.2)' : 'transparent',
+                    color: active ? '#c8a55a' : '#6b7280',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {cat} ({categoryCounts[cat]})
+                </button>
+              )
+            })}
+          </div>
+
           {/* Tag filter chips */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
             {TAGS.map(tag => {
@@ -1412,7 +1450,11 @@ export default function SwapPage() {
                 padding: '40px 0',
                 gridColumn: '1 / -1',
               }}>
-                {whirlpool.cards.length === 0 && allCardData.length === 0 ? 'Loading cards...' : 'No cards match'}
+                {whirlpool.cards.length === 0 && allCardData.length === 0
+                  ? 'Loading cards...'
+                  : marketCategory === 'Counter'
+                    ? 'No counter cards yet'
+                    : 'No cards match'}
               </p>
             ) : (
               visibleMarket.map((card) => {

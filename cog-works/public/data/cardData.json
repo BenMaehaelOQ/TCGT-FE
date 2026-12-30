@@ -64,7 +64,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(230, 230, 250, 0.4)"
       }
     },
-    "token_id": 101
+    "token_id": 101,
+    "category": "Consumable"
   },
   {
     "name": "Slight of Hand",
@@ -131,7 +132,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(201, 169, 97, 0.4)"
       }
     },
-    "token_id": 121
+    "token_id": 121,
+    "category": "Consumable"
   },
   {
     "name": "Aboleth",
@@ -201,7 +203,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(77, 194, 188, 0.6)"
       }
     },
-    "token_id": 132
+    "token_id": 132,
+    "category": "Combat"
   },
   {
     "name": "Acolyte",
@@ -271,7 +274,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 178, 178, 0.6)"
       }
     },
-    "token_id": 133
+    "token_id": 133,
+    "category": "Combat"
   },
   {
     "name": "Adult Bronze Dragon",
@@ -341,7 +345,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(94, 167, 219, 0.6)"
       }
     },
-    "token_id": 135
+    "token_id": 135,
+    "category": "Combat"
   },
   {
     "name": "Adult Copper Dragon",
@@ -411,7 +416,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(154, 96, 58, 0.6)"
       }
     },
-    "token_id": 136
+    "token_id": 136,
+    "category": "Combat"
   },
   {
     "name": "Adult Gold Dragon",
@@ -481,7 +487,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(194, 158, 64, 0.6)"
       }
     },
-    "token_id": 137
+    "token_id": 137,
+    "category": "Combat"
   },
   {
     "name": "Adult Green Dragon",
@@ -551,7 +558,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(147, 151, 103, 0.6)"
       }
     },
-    "token_id": 138
+    "token_id": 138,
+    "category": "Combat"
   },
   {
     "name": "Adult Silver Dragon",
@@ -621,7 +629,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(106, 142, 184, 0.6)"
       }
     },
-    "token_id": 140
+    "token_id": 140,
+    "category": "Combat"
   },
   {
     "name": "Air Elemental",
@@ -691,7 +700,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 167, 176, 0.6)"
       }
     },
-    "token_id": 141
+    "token_id": 141,
+    "category": "Combat"
   },
   {
     "name": "Ancient Black Dragon",
@@ -761,7 +771,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(192, 198, 129, 0.6)"
       }
     },
-    "token_id": 142
+    "token_id": 142,
+    "category": "Combat"
   },
   {
     "name": "Ancient Brass Dragon",
@@ -831,7 +842,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(212, 180, 60, 0.6)"
       }
     },
-    "token_id": 143
+    "token_id": 143,
+    "category": "Combat"
   },
   {
     "name": "Ancient Bronze Dragon",
@@ -901,7 +913,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(221, 142, 76, 0.6)"
       }
     },
-    "token_id": 144
+    "token_id": 144,
+    "category": "Combat"
   },
   {
     "name": "Ancient Copper Dragon",
@@ -971,7 +984,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(165, 131, 43, 0.6)"
       }
     },
-    "token_id": 145
+    "token_id": 145,
+    "category": "Combat"
   },
   {
     "name": "Ancient Gold Dragon",
@@ -1041,7 +1055,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(190, 124, 59, 0.6)"
       }
     },
-    "token_id": 146
+    "token_id": 146,
+    "category": "Combat"
   },
   {
     "name": "Ancient Green Dragon",
@@ -1111,7 +1126,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(184, 86, 84, 0.6)"
       }
     },
-    "token_id": 148
+    "token_id": 148,
+    "category": "Combat"
   },
   {
     "name": "Ancient Red Dragon",
@@ -1181,7 +1197,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(187, 47, 43, 0.6)"
       }
     },
-    "token_id": 149
+    "token_id": 149,
+    "category": "Combat"
   },
   {
     "name": "Ancient Silver Dragon",
@@ -1251,7 +1268,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(87, 148, 179, 0.6)"
       }
     },
-    "token_id": 150
+    "token_id": 150,
+    "category": "Combat"
   },
   {
     "name": "Androsphinx",
@@ -1321,7 +1339,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(244, 156, 113, 0.6)"
       }
     },
-    "token_id": 151
+    "token_id": 151,
+    "category": "Combat"
   },
   {
     "name": "Animated Armor",
@@ -1391,7 +1410,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(101, 129, 54, 0.6)"
       }
     },
-    "token_id": 152
+    "token_id": 152,
+    "category": "Combat"
   },
   {
     "name": "Awakened Shrub",
@@ -1461,7 +1481,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(75, 121, 178, 0.6)"
       }
     },
-    "token_id": 153
+    "token_id": 153,
+    "category": "Combat"
   },
   {
     "name": "Azer",
@@ -1531,7 +1552,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(247, 110, 71, 0.6)"
       }
     },
-    "token_id": 154
+    "token_id": 154,
+    "category": "Combat"
   },
   {
     "name": "Baboon",
@@ -1601,7 +1623,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(188, 130, 89, 0.6)"
       }
     },
-    "token_id": 155
+    "token_id": 155,
+    "category": "Combat"
   },
   {
     "name": "Balor",
@@ -1671,7 +1694,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(208, 90, 46, 0.6)"
       }
     },
-    "token_id": 157
+    "token_id": 157,
+    "category": "Combat"
   },
   {
     "name": "Bandit Captain",
@@ -1741,7 +1765,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(91, 114, 53, 0.6)"
       }
     },
-    "token_id": 158
+    "token_id": 158,
+    "category": "Combat"
   },
   {
     "name": "Barbed Devil",
@@ -1811,7 +1836,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(224, 110, 48, 0.6)"
       }
     },
-    "token_id": 159
+    "token_id": 159,
+    "category": "Combat"
   },
   {
     "name": "Bat",
@@ -1881,7 +1907,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(139, 208, 46, 0.6)"
       }
     },
-    "token_id": 160
+    "token_id": 160,
+    "category": "Combat"
   },
   {
     "name": "Bearded Devil",
@@ -1951,7 +1978,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(225, 76, 20, 0.6)"
       }
     },
-    "token_id": 161
+    "token_id": 161,
+    "category": "Combat"
   },
   {
     "name": "Behir",
@@ -2021,7 +2049,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(75, 151, 183, 0.6)"
       }
     },
-    "token_id": 162
+    "token_id": 162,
+    "category": "Combat"
   },
   {
     "name": "Berserker",
@@ -2091,7 +2120,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(156, 102, 69, 0.6)"
       }
     },
-    "token_id": 163
+    "token_id": 163,
+    "category": "Combat"
   },
   {
     "name": "Black Bear",
@@ -2161,7 +2191,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(176, 143, 78, 0.6)"
       }
     },
-    "token_id": 164
+    "token_id": 164,
+    "category": "Combat"
   },
   {
     "name": "Black Dragon Wyrmling",
@@ -2231,7 +2262,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(210, 123, 52, 0.6)"
       }
     },
-    "token_id": 165
+    "token_id": 165,
+    "category": "Combat"
   },
   {
     "name": "Black Pudding",
@@ -2301,7 +2333,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(115, 66, 54, 0.6)"
       }
     },
-    "token_id": 166
+    "token_id": 166,
+    "category": "Combat"
   },
   {
     "name": "Blood Hawk",
@@ -2371,7 +2404,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(142, 28, 28, 0.6)"
       }
     },
-    "token_id": 167
+    "token_id": 167,
+    "category": "Combat"
   },
   {
     "name": "Boar",
@@ -2441,7 +2475,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(125, 189, 193, 0.6)"
       }
     },
-    "token_id": 168
+    "token_id": 168,
+    "category": "Combat"
   },
   {
     "name": "Bugbear",
@@ -2511,7 +2546,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(115, 72, 46, 0.6)"
       }
     },
-    "token_id": 169
+    "token_id": 169,
+    "category": "Combat"
   },
   {
     "name": "Chimera",
@@ -2581,7 +2617,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(242, 208, 104, 0.6)"
       }
     },
-    "token_id": 171
+    "token_id": 171,
+    "category": "Combat"
   },
   {
     "name": "Chuul",
@@ -2651,7 +2688,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(135, 160, 94, 0.6)"
       }
     },
-    "token_id": 172
+    "token_id": 172,
+    "category": "Combat"
   },
   {
     "name": "Cloud Giant",
@@ -2721,7 +2759,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(104, 160, 195, 0.6)"
       }
     },
-    "token_id": 173
+    "token_id": 173,
+    "category": "Combat"
   },
   {
     "name": "Cockatrice",
@@ -2791,7 +2830,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(116, 163, 202, 0.6)"
       }
     },
-    "token_id": 175
+    "token_id": 175,
+    "category": "Combat"
   },
   {
     "name": "Copper Dragon Wyrmling",
@@ -2861,7 +2901,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(175, 109, 61, 0.6)"
       }
     },
-    "token_id": 176
+    "token_id": 176,
+    "category": "Combat"
   },
   {
     "name": "Couatl",
@@ -2931,7 +2972,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(199, 169, 68, 0.6)"
       }
     },
-    "token_id": 177
+    "token_id": 177,
+    "category": "Combat"
   },
   {
     "name": "Cultist",
@@ -3001,7 +3043,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(136, 175, 79, 0.6)"
       }
     },
-    "token_id": 178
+    "token_id": 178,
+    "category": "Combat"
   },
   {
     "name": "Cult Fanatic",
@@ -3071,7 +3114,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(195, 146, 68, 0.6)"
       }
     },
-    "token_id": 179
+    "token_id": 179,
+    "category": "Combat"
   },
   {
     "name": "Darkmantle",
@@ -3141,7 +3185,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(134, 177, 77, 0.6)"
       }
     },
-    "token_id": 180
+    "token_id": 180,
+    "category": "Combat"
   },
   {
     "name": "Draft Horse",
@@ -3211,7 +3256,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(233, 159, 108, 0.6)"
       }
     },
-    "token_id": 182
+    "token_id": 182,
+    "category": "Combat"
   },
   {
     "name": "Dragon Turtle",
@@ -3281,7 +3327,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(173, 114, 79, 0.6)"
       }
     },
-    "token_id": 183
+    "token_id": 183,
+    "category": "Combat"
   },
   {
     "name": "Drider",
@@ -3351,7 +3398,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(46, 139, 208, 0.6)"
       }
     },
-    "token_id": 185
+    "token_id": 185,
+    "category": "Combat"
   },
   {
     "name": "Drow",
@@ -3421,7 +3469,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(91, 186, 204, 0.6)"
       }
     },
-    "token_id": 186
+    "token_id": 186,
+    "category": "Combat"
   },
   {
     "name": "Druid",
@@ -3491,7 +3540,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(130, 178, 63, 0.6)"
       }
     },
-    "token_id": 187
+    "token_id": 187,
+    "category": "Combat"
   },
   {
     "name": "Dryad",
@@ -3561,7 +3611,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(189, 202, 71, 0.6)"
       }
     },
-    "token_id": 188
+    "token_id": 188,
+    "category": "Combat"
   },
   {
     "name": "Duergar",
@@ -3631,7 +3682,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(183, 73, 71, 0.6)"
       }
     },
-    "token_id": 189
+    "token_id": 189,
+    "category": "Combat"
   },
   {
     "name": "Dust Mephit",
@@ -3701,7 +3753,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(196, 128, 108, 0.6)"
       }
     },
-    "token_id": 190
+    "token_id": 190,
+    "category": "Combat"
   },
   {
     "name": "Efreeti",
@@ -3771,7 +3824,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(225, 135, 57, 0.6)"
       }
     },
-    "token_id": 191
+    "token_id": 191,
+    "category": "Combat"
   },
   {
     "name": "Elephant",
@@ -3841,7 +3895,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 132, 180, 0.6)"
       }
     },
-    "token_id": 192
+    "token_id": 192,
+    "category": "Combat"
   },
   {
     "name": "Elk",
@@ -3911,7 +3966,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(149, 180, 84, 0.6)"
       }
     },
-    "token_id": 193
+    "token_id": 193,
+    "category": "Combat"
   },
   {
     "name": "Erinyes",
@@ -3981,7 +4037,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(214, 163, 102, 0.6)"
       }
     },
-    "token_id": 194
+    "token_id": 194,
+    "category": "Combat"
   },
   {
     "name": "Ettin",
@@ -4051,7 +4108,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(120, 76, 36, 0.6)"
       }
     },
-    "token_id": 195
+    "token_id": 195,
+    "category": "Combat"
   },
   {
     "name": "Fire Elemental",
@@ -4121,7 +4179,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(233, 103, 36, 0.6)"
       }
     },
-    "token_id": 197
+    "token_id": 197,
+    "category": "Combat"
   },
   {
     "name": "Gelatinous Cube",
@@ -4191,7 +4250,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 176, 104, 0.6)"
       }
     },
-    "token_id": 200
+    "token_id": 200,
+    "category": "Combat"
   },
   {
     "name": "Ghast",
@@ -4261,7 +4321,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(228, 84, 19, 0.6)"
       }
     },
-    "token_id": 201
+    "token_id": 201,
+    "category": "Combat"
   },
   {
     "name": "Giant Ape",
@@ -4331,7 +4392,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(186, 158, 108, 0.6)"
       }
     },
-    "token_id": 203
+    "token_id": 203,
+    "category": "Combat"
   },
   {
     "name": "Giant Bat",
@@ -4401,7 +4463,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(121, 115, 139, 0.6)"
       }
     },
-    "token_id": 204
+    "token_id": 204,
+    "category": "Combat"
   },
   {
     "name": "Giant Centipede",
@@ -4471,7 +4534,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 158, 146, 0.6)"
       }
     },
-    "token_id": 205
+    "token_id": 205,
+    "category": "Combat"
   },
   {
     "name": "Giant Constrictor Snake",
@@ -4541,7 +4605,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(114, 150, 71, 0.6)"
       }
     },
-    "token_id": 206
+    "token_id": 206,
+    "category": "Combat"
   },
   {
     "name": "Giant Crab",
@@ -4611,7 +4676,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(102, 134, 152, 0.6)"
       }
     },
-    "token_id": 207
+    "token_id": 207,
+    "category": "Combat"
   },
   {
     "name": "Giant Fire Beetle",
@@ -4681,7 +4747,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(245, 106, 49, 0.6)"
       }
     },
-    "token_id": 208
+    "token_id": 208,
+    "category": "Combat"
   },
   {
     "name": "Giant Frog",
@@ -4751,7 +4818,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(186, 78, 60, 0.6)"
       }
     },
-    "token_id": 209
+    "token_id": 209,
+    "category": "Combat"
   },
   {
     "name": "Giant Goat",
@@ -4821,7 +4889,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(132, 92, 62, 0.6)"
       }
     },
-    "token_id": 210
+    "token_id": 210,
+    "category": "Combat"
   },
   {
     "name": "Giant Octopus",
@@ -4891,7 +4960,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(99, 146, 155, 0.6)"
       }
     },
-    "token_id": 211
+    "token_id": 211,
+    "category": "Combat"
   },
   {
     "name": "Giant Sea Horse",
@@ -4961,7 +5031,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(44, 128, 152, 0.6)"
       }
     },
-    "token_id": 212
+    "token_id": 212,
+    "category": "Combat"
   },
   {
     "name": "Gibbering Mouther",
@@ -5031,7 +5102,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(52, 117, 140, 0.6)"
       }
     },
-    "token_id": 213
+    "token_id": 213,
+    "category": "Combat"
   },
   {
     "name": "Glabrezu",
@@ -5101,7 +5173,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(132, 187, 67, 0.6)"
       }
     },
-    "token_id": 214
+    "token_id": 214,
+    "category": "Combat"
   },
   {
     "name": "Goat",
@@ -5171,7 +5244,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(208, 169, 126, 0.6)"
       }
     },
-    "token_id": 215
+    "token_id": 215,
+    "category": "Combat"
   },
   {
     "name": "Goblin",
@@ -5241,7 +5315,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(196, 97, 58, 0.6)"
       }
     },
-    "token_id": 216
+    "token_id": 216,
+    "category": "Combat"
   },
   {
     "name": "Gold Dragon Wyrmling",
@@ -5311,7 +5386,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(211, 117, 47, 0.6)"
       }
     },
-    "token_id": 217
+    "token_id": 217,
+    "category": "Combat"
   },
   {
     "name": "Gorgon",
@@ -5381,7 +5457,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 116, 52, 0.6)"
       }
     },
-    "token_id": 218
+    "token_id": 218,
+    "category": "Combat"
   },
   {
     "name": "Green Dragon Wyrmling",
@@ -5451,7 +5528,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(174, 144, 80, 0.6)"
       }
     },
-    "token_id": 219
+    "token_id": 219,
+    "category": "Combat"
   },
   {
     "name": "Green Hag",
@@ -5521,7 +5599,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(93, 133, 58, 0.6)"
       }
     },
-    "token_id": 220
+    "token_id": 220,
+    "category": "Combat"
   },
   {
     "name": "Griffon",
@@ -5591,7 +5670,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(172, 129, 79, 0.6)"
       }
     },
-    "token_id": 221
+    "token_id": 221,
+    "category": "Combat"
   },
   {
     "name": "Guard",
@@ -5661,7 +5741,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(195, 148, 89, 0.6)"
       }
     },
-    "token_id": 222
+    "token_id": 222,
+    "category": "Combat"
   },
   {
     "name": "Half Red Dragon Veteran",
@@ -5731,7 +5812,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(203, 78, 53, 0.6)"
       }
     },
-    "token_id": 223
+    "token_id": 223,
+    "category": "Combat"
   },
   {
     "name": "Hell Hound",
@@ -5801,7 +5883,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(230, 78, 44, 0.6)"
       }
     },
-    "token_id": 224
+    "token_id": 224,
+    "category": "Combat"
   },
   {
     "name": "Hill Giant",
@@ -5871,7 +5954,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(152, 137, 102, 0.6)"
       }
     },
-    "token_id": 225
+    "token_id": 225,
+    "category": "Combat"
   },
   {
     "name": "Hobgoblin",
@@ -5941,7 +6025,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(131, 178, 76, 0.6)"
       }
     },
-    "token_id": 226
+    "token_id": 226,
+    "category": "Combat"
   },
   {
     "name": "Homunculus",
@@ -6011,7 +6096,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(120, 50, 102, 0.6)"
       }
     },
-    "token_id": 227
+    "token_id": 227,
+    "category": "Combat"
   },
   {
     "name": "Hydra",
@@ -6081,7 +6167,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(76, 108, 52, 0.6)"
       }
     },
-    "token_id": 229
+    "token_id": 229,
+    "category": "Combat"
   },
   {
     "name": "Ice Devil",
@@ -6151,7 +6238,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(58, 103, 136, 0.6)"
       }
     },
-    "token_id": 230
+    "token_id": 230,
+    "category": "Combat"
   },
   {
     "name": "Knight",
@@ -6221,7 +6309,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(172, 180, 69, 0.6)"
       }
     },
-    "token_id": 231
+    "token_id": 231,
+    "category": "Combat"
   },
   {
     "name": "Kobold",
@@ -6291,7 +6380,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(65, 192, 202, 0.6)"
       }
     },
-    "token_id": 233
+    "token_id": 233,
+    "category": "Combat"
   },
   {
     "name": "Lich",
@@ -6361,7 +6451,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(127, 191, 106, 0.6)"
       }
     },
-    "token_id": 234
+    "token_id": 234,
+    "category": "Combat"
   },
   {
     "name": "Lizardfolk",
@@ -6431,7 +6522,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(125, 172, 82, 0.6)"
       }
     },
-    "token_id": 235
+    "token_id": 235,
+    "category": "Combat"
   },
   {
     "name": "Magma Mephit",
@@ -6501,7 +6593,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(240, 158, 44, 0.6)"
       }
     },
-    "token_id": 236
+    "token_id": 236,
+    "category": "Combat"
   },
   {
     "name": "Mammoth",
@@ -6571,7 +6664,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(143, 175, 79, 0.6)"
       }
     },
-    "token_id": 240
+    "token_id": 240,
+    "category": "Combat"
   },
   {
     "name": "Marilith",
@@ -6641,7 +6735,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(84, 108, 52, 0.6)"
       }
     },
-    "token_id": 241
+    "token_id": 241,
+    "category": "Combat"
   },
   {
     "name": "Mastiff",
@@ -6711,7 +6806,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(108, 78, 52, 0.6)"
       }
     },
-    "token_id": 242
+    "token_id": 242,
+    "category": "Combat"
   },
   {
     "name": "Medusa",
@@ -6781,7 +6877,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(183, 119, 71, 0.6)"
       }
     },
-    "token_id": 243
+    "token_id": 243,
+    "category": "Combat"
   },
   {
     "name": "Merrow",
@@ -6851,7 +6948,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(52, 182, 206, 0.6)"
       }
     },
-    "token_id": 244
+    "token_id": 244,
+    "category": "Combat"
   },
   {
     "name": "Mimic",
@@ -6921,7 +7019,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(119, 43, 39, 0.6)"
       }
     },
-    "token_id": 245
+    "token_id": 245,
+    "category": "Combat"
   },
   {
     "name": "Minotaur",
@@ -6991,7 +7090,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(157, 90, 58, 0.6)"
       }
     },
-    "token_id": 246
+    "token_id": 246,
+    "category": "Combat"
   },
   {
     "name": "Minotaur Skeleton",
@@ -7061,7 +7161,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(130, 81, 55, 0.6)"
       }
     },
-    "token_id": 247
+    "token_id": 247,
+    "category": "Combat"
   },
   {
     "name": "Mummy",
@@ -7131,7 +7232,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(170, 149, 72, 0.6)"
       }
     },
-    "token_id": 248
+    "token_id": 248,
+    "category": "Combat"
   },
   {
     "name": "Mummy Lord",
@@ -7201,7 +7303,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(173, 148, 78, 0.6)"
       }
     },
-    "token_id": 249
+    "token_id": 249,
+    "category": "Combat"
   },
   {
     "name": "Nalfeshnee",
@@ -7271,7 +7374,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(122, 176, 85, 0.6)"
       }
     },
-    "token_id": 250
+    "token_id": 250,
+    "category": "Combat"
   },
   {
     "name": "Orc",
@@ -7341,7 +7445,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(132, 179, 197, 0.6)"
       }
     },
-    "token_id": 251
+    "token_id": 251,
+    "category": "Combat"
   },
   {
     "name": "Phase Spider",
@@ -7411,7 +7516,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(73, 123, 186, 0.6)"
       }
     },
-    "token_id": 252
+    "token_id": 252,
+    "category": "Combat"
   },
   {
     "name": "Planetar",
@@ -7481,7 +7587,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(179, 163, 77, 0.6)"
       }
     },
-    "token_id": 253
+    "token_id": 253,
+    "category": "Combat"
   },
   {
     "name": "Poisonous Snake",
@@ -7551,7 +7658,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(122, 175, 73, 0.6)"
       }
     },
-    "token_id": 254
+    "token_id": 254,
+    "category": "Combat"
   },
   {
     "name": "Rat",
@@ -7621,7 +7729,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(128, 98, 52, 0.6)"
       }
     },
-    "token_id": 255
+    "token_id": 255,
+    "category": "Combat"
   },
   {
     "name": "Reef Shark",
@@ -7691,7 +7800,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(36, 162, 199, 0.6)"
       }
     },
-    "token_id": 256
+    "token_id": 256,
+    "category": "Combat"
   },
   {
     "name": "Remorhaz",
@@ -7761,7 +7871,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(65, 130, 177, 0.6)"
       }
     },
-    "token_id": 257
+    "token_id": 257,
+    "category": "Combat"
   },
   {
     "name": "Riding Horse",
@@ -7831,7 +7942,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(198, 66, 54, 0.6)"
       }
     },
-    "token_id": 258
+    "token_id": 258,
+    "category": "Combat"
   },
   {
     "name": "Roper",
@@ -7901,7 +8013,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(173, 127, 81, 0.6)"
       }
     },
-    "token_id": 259
+    "token_id": 259,
+    "category": "Combat"
   },
   {
     "name": "Rug Of Smothering",
@@ -7971,7 +8084,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(123, 145, 69, 0.6)"
       }
     },
-    "token_id": 260
+    "token_id": 260,
+    "category": "Combat"
   },
   {
     "name": "Sahuagin",
@@ -8041,7 +8155,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(39, 140, 163, 0.6)"
       }
     },
-    "token_id": 261
+    "token_id": 261,
+    "category": "Combat"
   },
   {
     "name": "Scorpion",
@@ -8111,7 +8226,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(139, 157, 97, 0.6)"
       }
     },
-    "token_id": 262
+    "token_id": 262,
+    "category": "Combat"
   },
   {
     "name": "Sea Horse",
@@ -8181,7 +8297,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(48, 165, 197, 0.6)"
       }
     },
-    "token_id": 263
+    "token_id": 263,
+    "category": "Combat"
   },
   {
     "name": "Shadow",
@@ -8251,7 +8368,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(91, 143, 180, 0.6)"
       }
     },
-    "token_id": 264
+    "token_id": 264,
+    "category": "Combat"
   },
   {
     "name": "Shambling Mound",
@@ -8321,7 +8439,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(178, 110, 76, 0.6)"
       }
     },
-    "token_id": 265
+    "token_id": 265,
+    "category": "Combat"
   },
   {
     "name": "40till5",
@@ -8385,7 +8504,8 @@
         "boxShadow": "0 0 min(1vw, 8px) rgba(221, 160, 221, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreiehtrgbgei2oszhqtpenmfrte7e2fsugprgo2js3miutuod6etlxq"
+    "ipfs_cid": "bafkreiehtrgbgei2oszhqtpenmfrte7e2fsugprgo2js3miutuod6etlxq",
+    "category": "Combat"
   },
   {
     "name": "Aetos",
@@ -8455,7 +8575,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(240, 248, 255, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreihpsdryio7c4qjd2eekqebdx7qc5rhqylwppnqpnz54lixrhhv2me"
+    "ipfs_cid": "bafkreihpsdryio7c4qjd2eekqebdx7qc5rhqylwppnqpnz54lixrhhv2me",
+    "category": "Combat"
   },
   {
     "name": "Ape",
@@ -8524,7 +8645,8 @@
         "border": "min(0.25vw, 2px) solid #040a0b",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(67, 169, 187, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Apex Ape",
@@ -8574,7 +8696,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreigwhkwqw4vehgqvdq62uueymomjpaklaf24cf62pnduh7vdmbde4y"
+    "ipfs_cid": "bafkreigwhkwqw4vehgqvdq62uueymomjpaklaf24cf62pnduh7vdmbde4y",
+    "category": "Combat"
   },
   {
     "name": "Archangel",
@@ -8624,7 +8747,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreienfuokwqwh26w3zxa6gmqwsptdkaomhzpw6u34lg2joakpfjytiq"
+    "ipfs_cid": "bafkreienfuokwqwh26w3zxa6gmqwsptdkaomhzpw6u34lg2joakpfjytiq",
+    "category": "Combat"
   },
   {
     "name": "Archmage",
@@ -8693,7 +8817,8 @@
         "border": "min(0.25vw, 2px) solid #24445c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(44, 92, 124, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Assassin",
@@ -8762,7 +8887,8 @@
         "border": "min(0.25vw, 2px) solid #143c0c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(68, 121, 57, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Badass Skag",
@@ -8812,7 +8938,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiariomkexoh2ceu22beymhx65w63afusqrrajmkd7fosnatmsak2a"
+    "ipfs_cid": "bafkreiariomkexoh2ceu22beymhx65w63afusqrrajmkd7fosnatmsak2a",
+    "category": "Combat"
   },
   {
     "name": "Basilisk",
@@ -8862,7 +8989,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihrtqg3mroggv3zirad2hlgq3pp5bpt2swrrawvi75nn5f22owabu"
+    "ipfs_cid": "bafkreihrtqg3mroggv3zirad2hlgq3pp5bpt2swrrawvi75nn5f22owabu",
+    "category": "Combat"
   },
   {
     "name": "Beach Bum",
@@ -8932,7 +9060,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 165, 0, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreigvw6nhmpunavpn2u4egmcto6jzhmgycpk3to6dtykychip7mqcyu"
+    "ipfs_cid": "bafkreigvw6nhmpunavpn2u4egmcto6jzhmgycpk3to6dtykychip7mqcyu",
+    "category": "Combat"
   },
   {
     "name": "Ben",
@@ -9002,7 +9131,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 215, 0, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreifdxkzib4yszgzvrhsm7qcjp56kcgtvirmbjmuv52o4hixwxgpn7i"
+    "ipfs_cid": "bafkreifdxkzib4yszgzvrhsm7qcjp56kcgtvirmbjmuv52o4hixwxgpn7i",
+    "category": "Combat"
   },
   {
     "name": "Bliddo",
@@ -9072,7 +9202,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(221, 160, 221, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreib3lr2cpd2kaz3juc4wdbpblz42ddpojjehzt3u57q6qu22kyhlkq"
+    "ipfs_cid": "bafkreib3lr2cpd2kaz3juc4wdbpblz42ddpojjehzt3u57q6qu22kyhlkq",
+    "category": "Combat"
   },
   {
     "name": "Bloudraad, Spawn of Kek",
@@ -9122,7 +9253,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreifbmfjsywvwvetc4eidkdov6eweq36hnufrsvqcaem7wjcsmdpbli"
+    "ipfs_cid": "bafkreifbmfjsywvwvetc4eidkdov6eweq36hnufrsvqcaem7wjcsmdpbli",
+    "category": "Combat"
   },
   {
     "name": "Bulette",
@@ -9191,7 +9323,8 @@
         "border": "min(0.25vw, 2px) solid #763e2c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(172, 100, 78, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Cag",
@@ -9261,7 +9394,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(135, 206, 235, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreiambvdjxv63ocppvbwropxibjx7uuykpyi24yx47ovmbnc6d5rycy"
+    "ipfs_cid": "bafkreiambvdjxv63ocppvbwropxibjx7uuykpyi24yx47ovmbnc6d5rycy",
+    "category": "Combat"
   },
   {
     "name": "Capricorn Callsong",
@@ -9311,7 +9445,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiem4hkf7rc4xi7w7yljh7dlcqo5b2ckfhlxaxeyxi2q5v7qwcxgvq"
+    "ipfs_cid": "bafkreiem4hkf7rc4xi7w7yljh7dlcqo5b2ckfhlxaxeyxi2q5v7qwcxgvq",
+    "category": "Combat"
   },
   {
     "name": "Centaur",
@@ -9380,7 +9515,8 @@
         "border": "min(0.25vw, 2px) solid #4c2c24",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(119, 174, 192, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Chort",
@@ -9430,7 +9566,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreib3u644n6qusvb2gl6ckk37xmbyhktp7km2aick76e2js2bsgzyyi"
+    "ipfs_cid": "bafkreib3u644n6qusvb2gl6ckk37xmbyhktp7km2aick76e2js2bsgzyyi",
+    "category": "Combat"
   },
   {
     "name": "Clay golem",
@@ -9480,7 +9617,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihnrijnsayik675yfkwc7bpk4pwhkaxstp3a5er6ybwxs3uymkwxi"
+    "ipfs_cid": "bafkreihnrijnsayik675yfkwc7bpk4pwhkaxstp3a5er6ybwxs3uymkwxi",
+    "category": "Combat"
   },
   {
     "name": "Commoner",
@@ -9549,7 +9687,8 @@
         "border": "min(0.25vw, 2px) solid #514532",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(157, 133, 97, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Crystal Golem",
@@ -9599,7 +9738,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicrmtophbp2h7kjta24s7ggxzrutyhtwlfofqq53irk4cbby37x6u"
+    "ipfs_cid": "bafkreicrmtophbp2h7kjta24s7ggxzrutyhtwlfofqq53irk4cbby37x6u",
+    "category": "Combat"
   },
   {
     "name": "Crystal Phoenix",
@@ -9649,7 +9789,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreianbii5ljq6nsro2t2iybtpcgkek5mxutazc65dddn5bcssu5xh6y"
+    "ipfs_cid": "bafkreianbii5ljq6nsro2t2iybtpcgkek5mxutazc65dddn5bcssu5xh6y",
+    "category": "Combat"
   },
   {
     "name": "Crystalline Cosmic Bind",
@@ -9699,7 +9840,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreig6pzth5zkt3hutj57cmdukf4jrtgoqcvnbc7itwmnwx5vrb2ixeq"
+    "ipfs_cid": "bafkreig6pzth5zkt3hutj57cmdukf4jrtgoqcvnbc7itwmnwx5vrb2ixeq",
+    "category": "Combat"
   },
   {
     "name": "Cyborg Hound",
@@ -9749,7 +9891,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiapbm7lnlgwyrj4w47qq6ifk74u3fzlzjzxj3mmmvehl6q6eid3n4"
+    "ipfs_cid": "bafkreiapbm7lnlgwyrj4w47qq6ifk74u3fzlzjzxj3mmmvehl6q6eid3n4",
+    "category": "Combat"
   },
   {
     "name": "Deep Gnome  Svirfneblin",
@@ -9819,7 +9962,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(105, 199, 207, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreied3zawptmqknwpw76exgyd45nryr37km5sv5ppr6f77bmqhsvuse"
+    "ipfs_cid": "bafkreied3zawptmqknwpw76exgyd45nryr37km5sv5ppr6f77bmqhsvuse",
+    "category": "Combat"
   },
   {
     "name": "Demiurge",
@@ -9869,7 +10013,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreifmaurco6oswxwamh4mxk3zyx2kqcslfc4f2mowk6cipdjrv2am5i"
+    "ipfs_cid": "bafkreifmaurco6oswxwamh4mxk3zyx2kqcslfc4f2mowk6cipdjrv2am5i",
+    "category": "Combat"
   },
   {
     "name": "Deva",
@@ -9938,7 +10083,8 @@
         "border": "min(0.25vw, 2px) solid #977338",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(208, 163, 69, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Dire Wolf",
@@ -10007,7 +10153,8 @@
         "border": "min(0.25vw, 2px) solid #475c24",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(172, 160, 73, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Doppelganger",
@@ -10076,7 +10223,8 @@
         "border": "min(0.25vw, 2px) solid #415c2c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(121, 172, 82, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Drowners",
@@ -10126,7 +10274,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicv2haon3pnxj6m77a7d6vysc3xbhd556ac5ijqdtrgfhcrcr4tzm"
+    "ipfs_cid": "bafkreicv2haon3pnxj6m77a7d6vysc3xbhd556ac5ijqdtrgfhcrcr4tzm",
+    "category": "Combat"
   },
   {
     "name": "Earth Elemental",
@@ -10195,7 +10344,8 @@
         "border": "min(0.25vw, 2px) solid #1c5864",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(108, 117, 36, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Ent",
@@ -10265,7 +10415,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(112, 128, 112, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreicqspemsakmxkmfnzb5dw45glmknfjwgo5evahttrkvcz2xtoiecu"
+    "ipfs_cid": "bafkreicqspemsakmxkmfnzb5dw45glmknfjwgo5evahttrkvcz2xtoiecu",
+    "category": "Combat"
   },
   {
     "name": "Ettercap",
@@ -10334,7 +10485,8 @@
         "border": "min(0.25vw, 2px) solid #6a3828",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(185, 97, 69, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Feelsix",
@@ -10384,7 +10536,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiaaefl2fyeztblgxqipgf3jppvyygru54tu4hdmba2pt7f3yfzkye"
+    "ipfs_cid": "bafkreiaaefl2fyeztblgxqipgf3jppvyygru54tu4hdmba2pt7f3yfzkye",
+    "category": "Combat"
   },
   {
     "name": "Fisherman",
@@ -10454,7 +10607,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(240, 248, 255, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreiajmx6aztox6kxf6rwswzvyvib6e6q2fsi4w6r3cg7qgcah7t43jy"
+    "ipfs_cid": "bafkreiajmx6aztox6kxf6rwswzvyvib6e6q2fsi4w6r3cg7qgcah7t43jy",
+    "category": "Combat"
   },
   {
     "name": "Flesh Golem",
@@ -10523,7 +10677,8 @@
         "border": "min(0.25vw, 2px) solid #4c6c24",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(60, 108, 52, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Flying Sword",
@@ -10592,7 +10747,8 @@
         "border": "min(0.25vw, 2px) solid #683c2c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(131, 89, 60, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Forest Keeper",
@@ -10662,7 +10818,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(64, 224, 208, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreibby6ifvjmp3sf7tggohfobq3raej7fs6y4suddxu5xnmuimunk7a"
+    "ipfs_cid": "bafkreibby6ifvjmp3sf7tggohfobq3raej7fs6y4suddxu5xnmuimunk7a",
+    "category": "Combat"
   },
   {
     "name": "Forest Shaman",
@@ -10732,7 +10889,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(221, 160, 221, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreibjxsp2rmun75xehy6bnbey65dankfmlvkyhdgyhg2jhmtmhn5afe"
+    "ipfs_cid": "bafkreibjxsp2rmun75xehy6bnbey65dankfmlvkyhdgyhg2jhmtmhn5afe",
+    "category": "Combat"
   },
   {
     "name": "Forest Spirit",
@@ -10802,7 +10960,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(186, 85, 211, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreib5bt2baqy4wg2lsqp34vuundgyqmphzndvm7hyvxxfxuvkasruoe"
+    "ipfs_cid": "bafkreib5bt2baqy4wg2lsqp34vuundgyqmphzndvm7hyvxxfxuvkasruoe",
+    "category": "Combat"
   },
   {
     "name": "Forest Titan",
@@ -10872,7 +11031,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(107, 142, 35, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreibzlk55twmni5u3w3vlnuv6t463cvgod5rye7vqwfmyk2wm5brfy4"
+    "ipfs_cid": "bafkreibzlk55twmni5u3w3vlnuv6t463cvgod5rye7vqwfmyk2wm5brfy4",
+    "category": "Combat"
   },
   {
     "name": "Frost Giant",
@@ -10922,7 +11082,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreifc3x72tbvhxmod3tjesq7tktxsrnjv3p527gdmu3eyfu4xbjswma"
+    "ipfs_cid": "bafkreifc3x72tbvhxmod3tjesq7tktxsrnjv3p527gdmu3eyfu4xbjswma",
+    "category": "Combat"
   },
   {
     "name": "Frost Thrall",
@@ -10972,7 +11133,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreifiabg7vh6xrmbytkhrwsfgo7fuzwjxf6pui5qzobnbfs2nux4mfy"
+    "ipfs_cid": "bafkreifiabg7vh6xrmbytkhrwsfgo7fuzwjxf6pui5qzobnbfs2nux4mfy",
+    "category": "Combat"
   },
   {
     "name": "Getri",
@@ -11042,7 +11204,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(154, 205, 50, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreibqldsotxwitylisg4bszzj3vinw5d3vp74eadwsdk3asod2mkfeq"
+    "ipfs_cid": "bafkreibqldsotxwitylisg4bszzj3vinw5d3vp74eadwsdk3asod2mkfeq",
+    "category": "Combat"
   },
   {
     "name": "Giant Elk",
@@ -11111,7 +11274,8 @@
         "border": "min(0.25vw, 2px) solid #4a5824",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(167, 194, 96, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Giant Hyena",
@@ -11180,7 +11344,8 @@
         "border": "min(0.25vw, 2px) solid #945c44",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(215, 162, 116, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Giant Rat  Diseased",
@@ -11249,7 +11414,8 @@
         "border": "min(0.25vw, 2px) solid #583114",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(189, 167, 113, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Giant Scorpion",
@@ -11318,7 +11484,8 @@
         "border": "min(0.25vw, 2px) solid #74492c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(188, 140, 92, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Giant Spider",
@@ -11387,7 +11554,8 @@
         "border": "min(0.25vw, 2px) solid #3d5424",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(129, 178, 76, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Giant Vulture",
@@ -11456,7 +11624,8 @@
         "border": "min(0.25vw, 2px) solid #7e5c3c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(68, 148, 81, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Golden Teacher",
@@ -11506,7 +11675,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihgpb4x7jylpelbgil2ev3yntxiqrys36gr3vl3bqauu4nin4innq"
+    "ipfs_cid": "bafkreihgpb4x7jylpelbgil2ev3yntxiqrys36gr3vl3bqauu4nin4innq",
+    "category": "Combat"
   },
   {
     "name": "Gribble",
@@ -11576,7 +11746,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(218, 165, 32, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreifuwtqkprn47awvze4umec5rfyo3kvvupbrfjirptetufuq53qik4"
+    "ipfs_cid": "bafkreifuwtqkprn47awvze4umec5rfyo3kvvupbrfjirptetufuq53qik4",
+    "category": "Combat"
   },
   {
     "name": "Griffin",
@@ -11626,7 +11797,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihx5q47kixjps7uouvnp5twqkgegnji6xclwrmb3nhwxyqzveleui"
+    "ipfs_cid": "bafkreihx5q47kixjps7uouvnp5twqkgegnji6xclwrmb3nhwxyqzveleui",
+    "category": "Combat"
   },
   {
     "name": "Guardian Naga",
@@ -11695,7 +11867,8 @@
         "border": "min(0.25vw, 2px) solid #1a6577",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(105, 188, 196, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Gynosphinx",
@@ -11764,7 +11937,8 @@
         "border": "min(0.25vw, 2px) solid #565f2c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(185, 136, 92, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "HOL",
@@ -11834,7 +12008,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 215, 0, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreielicrhobzm4pq42ctqtmfdrwy7gtb7p2n3xwlgt4qkvmwvezgpci"
+    "ipfs_cid": "bafkreielicrhobzm4pq42ctqtmfdrwy7gtb7p2n3xwlgt4qkvmwvezgpci",
+    "category": "Combat"
   },
   {
     "name": "Hallucinogenic Hallelujah",
@@ -11884,7 +12059,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicjmycq6clqow3h7fkzzm5auzjsdcryyovc4vpi66efru27mniekm"
+    "ipfs_cid": "bafkreicjmycq6clqow3h7fkzzm5auzjsdcryyovc4vpi66efru27mniekm",
+    "category": "Combat"
   },
   {
     "name": "Harpy",
@@ -11934,7 +12110,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreigipwll2gw4teec7slw646laxtukjj73i5xuwpzmh62mv43o547sq"
+    "ipfs_cid": "bafkreigipwll2gw4teec7slw646laxtukjj73i5xuwpzmh62mv43o547sq",
+    "category": "Combat"
   },
   {
     "name": "Hemo Wizard",
@@ -11984,7 +12161,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidxiryzeaj7kiwig4noxjef7neodr23gx5wkctz4fc6uoehyd53da"
+    "ipfs_cid": "bafkreidxiryzeaj7kiwig4noxjef7neodr23gx5wkctz4fc6uoehyd53da",
+    "category": "Combat"
   },
   {
     "name": "Hyena",
@@ -12053,7 +12231,8 @@
         "border": "min(0.25vw, 2px) solid #314e53",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(94, 151, 160, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Imp",
@@ -12122,7 +12301,8 @@
         "border": "min(0.25vw, 2px) solid #6c1c1c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(245, 73, 50, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Johnny",
@@ -12192,7 +12372,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 193, 7, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreidp33eh2vybbrj5fyt3pjqs2ujrqroymxwdyu2jud5lu45j5izykq"
+    "ipfs_cid": "bafkreidp33eh2vybbrj5fyt3pjqs2ujrqroymxwdyu2jud5lu45j5izykq",
+    "category": "Combat"
   },
   {
     "name": "Juror",
@@ -12262,7 +12443,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 215, 0, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreicpys3ba5mu6o7obmj3gxfkvucptd4gifu3ydxagkv4ckjzqm4eze"
+    "ipfs_cid": "bafkreicpys3ba5mu6o7obmj3gxfkvucptd4gifu3ydxagkv4ckjzqm4eze",
+    "category": "Combat"
   },
   {
     "name": "Khazix",
@@ -12312,7 +12494,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidkfcuy5zth5cium4ydwqvlbd4b3xgwww7yodq5a5o24pabg6wwxi"
+    "ipfs_cid": "bafkreidkfcuy5zth5cium4ydwqvlbd4b3xgwww7yodq5a5o24pabg6wwxi",
+    "category": "Combat"
   },
   {
     "name": "Kro",
@@ -12382,7 +12565,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(176, 196, 222, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreigwsh4um47h22nvbxztr652crdzn54xsk62xptija6romf4ltrety"
+    "ipfs_cid": "bafkreigwsh4um47h22nvbxztr652crdzn54xsk62xptija6romf4ltrety",
+    "category": "Combat"
   },
   {
     "name": "LSD Tollmaster",
@@ -12432,7 +12616,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreibynt5mjcnbdvwsjwglam46ts6rkoeomq6f2gdpkigwcthmpnjod4"
+    "ipfs_cid": "bafkreibynt5mjcnbdvwsjwglam46ts6rkoeomq6f2gdpkigwcthmpnjod4",
+    "category": "Combat"
   },
   {
     "name": "Lemure",
@@ -12501,7 +12686,8 @@
         "border": "min(0.25vw, 2px) solid #5a2a2b",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(200, 138, 140, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Lightning Phoenix",
@@ -12551,7 +12737,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihlm6pvudr7sme3cyjbjx6cgnfw5rwoxekcmaj3mvfj7rq2rtnthu"
+    "ipfs_cid": "bafkreihlm6pvudr7sme3cyjbjx6cgnfw5rwoxekcmaj3mvfj7rq2rtnthu",
+    "category": "Combat"
   },
   {
     "name": "Lillie007",
@@ -12621,7 +12808,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(192, 192, 192, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreidsrootuumyf7jjlsurbappimqcnw6ptxsip5tzp64uwuewndu4ky"
+    "ipfs_cid": "bafkreidsrootuumyf7jjlsurbappimqcnw6ptxsip5tzp64uwuewndu4ky",
+    "category": "Combat"
   },
   {
     "name": "Lion",
@@ -12690,7 +12878,8 @@
         "border": "min(0.25vw, 2px) solid #5d582c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(180, 188, 92, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Lionsnake Demiurge",
@@ -12740,7 +12929,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihozwxw5lrevbsaepgnorcyfese2qseggsnv6buqjrhbmlc6x3y4a"
+    "ipfs_cid": "bafkreihozwxw5lrevbsaepgnorcyfese2qseggsnv6buqjrhbmlc6x3y4a",
+    "category": "Combat"
   },
   {
     "name": "Lizard",
@@ -12809,7 +12999,8 @@
         "border": "min(0.25vw, 2px) solid #0b1a21",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(63, 150, 191, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Lunar Wizard",
@@ -12859,7 +13050,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreibta2cua45z4jrtvke7z4w63njiird7gkjbmrhvagoo33prb5mh6a"
+    "ipfs_cid": "bafkreibta2cua45z4jrtvke7z4w63njiird7gkjbmrhvagoo33prb5mh6a",
+    "category": "Combat"
   },
   {
     "name": "Maelstrom",
@@ -12909,7 +13101,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiafzqkwpvawkh6jyv54zb53mvo554xyavqxzcdzrtxtpw4lkr7oae"
+    "ipfs_cid": "bafkreiafzqkwpvawkh6jyv54zb53mvo554xyavqxzcdzrtxtpw4lkr7oae",
+    "category": "Combat"
   },
   {
     "name": "Magma Mephite",
@@ -12959,7 +13152,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiccvlzdlhcaxujm42l42wwnlftz5l5y57sh2gruu4vpndgesdk24u"
+    "ipfs_cid": "bafkreiccvlzdlhcaxujm42l42wwnlftz5l5y57sh2gruu4vpndgesdk24u",
+    "category": "Combat"
   },
   {
     "name": "Maniacal Martian",
@@ -13009,7 +13203,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihaqn7wzxodlmztzjafnyggqw55znehp6opmzycsqrvawwom2duli"
+    "ipfs_cid": "bafkreihaqn7wzxodlmztzjafnyggqw55znehp6opmzycsqrvawwom2duli",
+    "category": "Combat"
   },
   {
     "name": "Mastodon",
@@ -13059,7 +13254,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidcz36xaswb7cmfxcuggklm5fuofhyq4qftkhfuwtq2faxu42fpou"
+    "ipfs_cid": "bafkreidcz36xaswb7cmfxcuggklm5fuofhyq4qftkhfuwtq2faxu42fpou",
+    "category": "Combat"
   },
   {
     "name": "Mecha Wyvern",
@@ -13109,7 +13305,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreid5hqnob4uv3fal6xv7n7afal7ybhjfqds46pk5jp2lstgt3j3bte"
+    "ipfs_cid": "bafkreid5hqnob4uv3fal6xv7n7afal7ybhjfqds46pk5jp2lstgt3j3bte",
+    "category": "Combat"
   },
   {
     "name": "Merfolk",
@@ -13178,7 +13375,8 @@
         "border": "min(0.25vw, 2px) solid #234f66",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(79, 163, 184, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Molag Bal",
@@ -13228,7 +13426,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiazxvianpxtamtsqhsmwkfapbsn6r57r2g7p43p265szwsuhnjfly"
+    "ipfs_cid": "bafkreiazxvianpxtamtsqhsmwkfapbsn6r57r2g7p43p265szwsuhnjfly",
+    "category": "Combat"
   },
   {
     "name": "Moondust Fiend",
@@ -13278,7 +13477,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidijthdbgd5wll3kekywy42g2edimfunefgdsaydx6s7lqnvxy6ka"
+    "ipfs_cid": "bafkreidijthdbgd5wll3kekywy42g2edimfunefgdsaydx6s7lqnvxy6ka",
+    "category": "Combat"
   },
   {
     "name": "Moonwraith",
@@ -13348,7 +13548,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(221, 160, 221, 0.6)"
       }
     },
-    "ipfs_cid": "bafkreigzdcl4ei7wabmodvgodujyrakoarhzt5zvbr63xize6jfd4xdnyq"
+    "ipfs_cid": "bafkreigzdcl4ei7wabmodvgodujyrakoarhzt5zvbr63xize6jfd4xdnyq",
+    "category": "Combat"
   },
   {
     "name": "Mothrakk",
@@ -13398,7 +13599,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidpiua7nykhwlmc4mzmxmpmd5xntd4rlpzilm5ic7zta2tzf7mpxe"
+    "ipfs_cid": "bafkreidpiua7nykhwlmc4mzmxmpmd5xntd4rlpzilm5ic7zta2tzf7mpxe",
+    "category": "Combat"
   },
   {
     "name": "Mr. F",
@@ -13468,7 +13670,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 215, 0, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreigfpwagm4wfdlj2z6eblm2526rztnlmlm7yeocxh24mcbzwjx7yju"
+    "ipfs_cid": "bafkreigfpwagm4wfdlj2z6eblm2526rztnlmlm7yeocxh24mcbzwjx7yju",
+    "category": "Combat"
   },
   {
     "name": "Night Hag",
@@ -13537,7 +13740,8 @@
         "border": "min(0.25vw, 2px) solid #344850",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(100, 139, 154, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Nitro Slav",
@@ -13607,7 +13811,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(240, 230, 140, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreifzlrzhsslpisdnlogpewierkdpm2ktexlsrkvs37xfvx7l7xbe74"
+    "ipfs_cid": "bafkreifzlrzhsslpisdnlogpewierkdpm2ktexlsrkvs37xfvx7l7xbe74",
+    "category": "Combat"
   },
   {
     "name": "Noble",
@@ -13676,7 +13881,8 @@
         "border": "min(0.25vw, 2px) solid #360511",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(185, 145, 72, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Ochre Jelly",
@@ -13745,7 +13951,8 @@
         "border": "min(0.25vw, 2px) solid #7b450c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(186, 139, 53, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Octopus",
@@ -13814,7 +14021,8 @@
         "border": "min(0.25vw, 2px) solid #114a6a",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(72, 197, 217, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Oni",
@@ -13883,7 +14091,8 @@
         "border": "min(0.25vw, 2px) solid #243c5c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(96, 130, 181, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Pep",
@@ -13953,7 +14162,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 215, 0, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreidd7b2etuierf7tejhv6cgfdcg4nofvf4l3lbs4fnlzrsp6xzwodq"
+    "ipfs_cid": "bafkreidd7b2etuierf7tejhv6cgfdcg4nofvf4l3lbs4fnlzrsp6xzwodq",
+    "category": "Combat"
   },
   {
     "name": "Pepelini",
@@ -14003,7 +14213,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreigm2tscxvly6np7udcd2h5uxhci2mc7b4leayzejw5mvacsypmj7m"
+    "ipfs_cid": "bafkreigm2tscxvly6np7udcd2h5uxhci2mc7b4leayzejw5mvacsypmj7m",
+    "category": "Combat"
   },
   {
     "name": "Phelob",
@@ -14073,7 +14284,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(112, 128, 112, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreic6mkdkx7re35ply54dnuxkuovdqsgdhrbxhstf3usfhcy7lfrt5m"
+    "ipfs_cid": "bafkreic6mkdkx7re35ply54dnuxkuovdqsgdhrbxhstf3usfhcy7lfrt5m",
+    "category": "Combat"
   },
   {
     "name": "Pit Fiend",
@@ -14142,7 +14354,8 @@
         "border": "min(0.25vw, 2px) solid #861408",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(205, 86, 55, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Proof",
@@ -14212,7 +14425,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(0, 191, 255, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreigcsjli4hwjq7qypwh362kjugna2ewoe34njzi3trcxtgur5zs2fm"
+    "ipfs_cid": "bafkreigcsjli4hwjq7qypwh362kjugna2ewoe34njzi3trcxtgur5zs2fm",
+    "category": "Combat"
   },
   {
     "name": "Rakshasa",
@@ -14281,7 +14495,8 @@
         "border": "min(0.25vw, 2px) solid #793d22",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(200, 143, 85, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Rampage",
@@ -14351,7 +14566,8 @@
         "boxShadow": "0 0 6px rgba(34, 139, 34, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreihn6yf2ernns27wnkfvg7owkthd4kdk4l7rsnqfcymjdbienj4bfq"
+    "ipfs_cid": "bafkreihn6yf2ernns27wnkfvg7owkthd4kdk4l7rsnqfcymjdbienj4bfq",
+    "category": "Combat"
   },
   {
     "name": "Raven",
@@ -14420,7 +14636,8 @@
         "border": "min(0.25vw, 2px) solid #505524",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(108, 118, 55, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Reality Splitter",
@@ -14470,7 +14687,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreida6v4wakxy2cgxpubencg7b3xfdouaqo42xrex2vwv4wwdouxoca"
+    "ipfs_cid": "bafkreida6v4wakxy2cgxpubencg7b3xfdouaqo42xrex2vwv4wwdouxoca",
+    "category": "Combat"
   },
   {
     "name": "Roko the Basilisk",
@@ -14520,7 +14738,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiaupsa3w5izkl5aaz6mo3qco5vgy4mqhugubxj7cnr75bnjlou2hm"
+    "ipfs_cid": "bafkreiaupsa3w5izkl5aaz6mo3qco5vgy4mqhugubxj7cnr75bnjlou2hm",
+    "category": "Combat"
   },
   {
     "name": "Runic Biplane Pilot",
@@ -14570,7 +14789,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiae5v7o3ll3k2plio3axsabw5tpb64r5v6qrdnefvxsnbgo74sea4"
+    "ipfs_cid": "bafkreiae5v7o3ll3k2plio3axsabw5tpb64r5v6qrdnefvxsnbgo74sea4",
+    "category": "Combat"
   },
   {
     "name": "Runic Dragon",
@@ -14620,7 +14840,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihljcpeaxujzcvsh4kpkrxexmpct72ocuqzjwclr2t6sqmc3z3t3y"
+    "ipfs_cid": "bafkreihljcpeaxujzcvsh4kpkrxexmpct72ocuqzjwclr2t6sqmc3z3t3y",
+    "category": "Combat"
   },
   {
     "name": "Runic Wizard",
@@ -14670,7 +14891,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreibllkujp55ensdzljlfk6bv3mzjlvyxm6mo7fdymmoxutmo376pay"
+    "ipfs_cid": "bafkreibllkujp55ensdzljlfk6bv3mzjlvyxm6mo7fdymmoxutmo376pay",
+    "category": "Combat"
   },
   {
     "name": "Saber Toothed Tiger",
@@ -14739,7 +14961,8 @@
         "border": "min(0.25vw, 2px) solid #526614",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(180, 190, 78, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Sacred Geometric Seal",
@@ -14789,7 +15012,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihevgfwifutva6x6hgqorq5slnev4rkbiw6jgecpm6etiqq66miye"
+    "ipfs_cid": "bafkreihevgfwifutva6x6hgqorq5slnev4rkbiw6jgecpm6etiqq66miye",
+    "category": "Combat"
   },
   {
     "name": "Salamander",
@@ -14858,7 +15082,8 @@
         "border": "min(0.25vw, 2px) solid #2c3965",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(201, 154, 109, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Sandshrew",
@@ -14908,7 +15133,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiay3yvlujgb5tdkc5h74gn4tbdwjjyf2gshham6ts3q7qwxvdyrx4"
+    "ipfs_cid": "bafkreiay3yvlujgb5tdkc5h74gn4tbdwjjyf2gshham6ts3q7qwxvdyrx4",
+    "category": "Combat"
   },
   {
     "name": "Sasquepe",
@@ -14978,7 +15204,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(139, 90, 43, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreih3bqildpkpwudzcmkisrsvjqwxo6o7udwwzr6xa6yrihqvd2qadu"
+    "ipfs_cid": "bafkreih3bqildpkpwudzcmkisrsvjqwxo6o7udwwzr6xa6yrihqvd2qadu",
+    "category": "Combat"
   },
   {
     "name": "Sea Hag",
@@ -15047,7 +15274,8 @@
         "border": "min(0.25vw, 2px) solid #33514b",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(98, 156, 146, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Shadow Assassin",
@@ -15097,7 +15325,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicd57lfcax7vrix6xm6szjjxc7okjgfjehx6i3qianp5225s5b6dq"
+    "ipfs_cid": "bafkreicd57lfcax7vrix6xm6szjjxc7okjgfjehx6i3qianp5225s5b6dq",
+    "category": "Combat"
   },
   {
     "name": "Shadow Dragon",
@@ -15147,7 +15376,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidcmsf3lz5iiptfzeutn52vbtaafbpfnfrwqxvt2onouv5bssxmvi"
+    "ipfs_cid": "bafkreidcmsf3lz5iiptfzeutn52vbtaafbpfnfrwqxvt2onouv5bssxmvi",
+    "category": "Combat"
   },
   {
     "name": "Shai-Hulud",
@@ -15197,7 +15427,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihuiqudj52spcijdfe2ug2m4jwdu3pqif2hq44btuinwdgltqk2ai"
+    "ipfs_cid": "bafkreihuiqudj52spcijdfe2ug2m4jwdu3pqif2hq44btuinwdgltqk2ai",
+    "category": "Combat"
   },
   {
     "name": "Sheogorath",
@@ -15247,7 +15478,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreic2dbawlhj4ypkwprhp3veu7cq7o2lmi5lqzf2qaqsr22zrckj7ju"
+    "ipfs_cid": "bafkreic2dbawlhj4ypkwprhp3veu7cq7o2lmi5lqzf2qaqsr22zrckj7ju",
+    "category": "Combat"
   },
   {
     "name": "Shinigami",
@@ -15297,7 +15529,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreidytadiyibw2jdkeq3iyau55b3yqkl4tct4k77ybs75hck7fbphpy"
+    "ipfs_cid": "bafkreidytadiyibw2jdkeq3iyau55b3yqkl4tct4k77ybs75hck7fbphpy",
+    "category": "Combat"
   },
   {
     "name": "Shrimp Baby",
@@ -15347,7 +15580,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreialgevkxu7n4jcff2m7bi7yv6nnmdgvx6zc5aifmz6kmspwqwdsqy"
+    "ipfs_cid": "bafkreialgevkxu7n4jcff2m7bi7yv6nnmdgvx6zc5aifmz6kmspwqwdsqy",
+    "category": "Combat"
   },
   {
     "name": "Silver Dragon Wyrmling",
@@ -15416,7 +15650,8 @@
         "border": "min(0.25vw, 2px) solid #2b4277",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(75, 114, 174, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Skeleton",
@@ -15485,7 +15720,8 @@
         "border": "min(0.25vw, 2px) solid #514833",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(156, 138, 98, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Skeleton Archer",
@@ -15535,7 +15771,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiasmzw4uaso4dhj7ml76g7hxpdjf36o76lxx2jujfezkyr2tqgluq"
+    "ipfs_cid": "bafkreiasmzw4uaso4dhj7ml76g7hxpdjf36o76lxx2jujfezkyr2tqgluq",
+    "category": "Combat"
   },
   {
     "name": "Skeleton Warhorse",
@@ -15585,7 +15822,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreialcv6p7w4n75c3wxmr5pn6asfrb4cgd2tadq6l5htztiwyap44py"
+    "ipfs_cid": "bafkreialcv6p7w4n75c3wxmr5pn6asfrb4cgd2tadq6l5htztiwyap44py",
+    "category": "Combat"
   },
   {
     "name": "Sol Eater",
@@ -15635,7 +15873,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicxuufyfmjuywkaki2on4bxm4lwerq2u2kf2gdawsruatmrg4ncfy"
+    "ipfs_cid": "bafkreicxuufyfmjuywkaki2on4bxm4lwerq2u2kf2gdawsruatmrg4ncfy",
+    "category": "Combat"
   },
   {
     "name": "Soul Reaper",
@@ -15685,7 +15924,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreibr6n2a3weear47jmg4exhjxlazokl22hzp6nrb5iyflcchvagmzu"
+    "ipfs_cid": "bafkreibr6n2a3weear47jmg4exhjxlazokl22hzp6nrb5iyflcchvagmzu",
+    "category": "Combat"
   },
   {
     "name": "Spy",
@@ -15754,7 +15994,8 @@
         "border": "min(0.25vw, 2px) solid #490e11",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(213, 41, 49, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Steam Mephit",
@@ -15823,7 +16064,8 @@
         "border": "min(0.25vw, 2px) solid #723f1b",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(206, 113, 48, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Stone Giant",
@@ -15892,7 +16134,8 @@
         "border": "min(0.25vw, 2px) solid #3c441c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(159, 180, 74, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Stone Guardian",
@@ -15962,7 +16205,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(218, 165, 32, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreicvja7twjppvxx7kqzu4fu2ddrdqg3qm4rbdxe3qabilw3mmzyp7a"
+    "ipfs_cid": "bafkreicvja7twjppvxx7kqzu4fu2ddrdqg3qm4rbdxe3qabilw3mmzyp7a",
+    "category": "Combat"
   },
   {
     "name": "Stone Thrall",
@@ -16012,7 +16256,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreihcifbl3wfd4l7jbqefarpbjiulwb6fdqazgilheiprn2murbbvtu"
+    "ipfs_cid": "bafkreihcifbl3wfd4l7jbqefarpbjiulwb6fdqazgilheiprn2murbbvtu",
+    "category": "Combat"
   },
   {
     "name": "Storm Giant",
@@ -16081,7 +16326,8 @@
         "border": "min(0.25vw, 2px) solid #236055",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(52, 140, 124, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Striga",
@@ -16131,7 +16377,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiguxxotklyqnj7vciyjhqsi7rotlvm3bizmtbjiwc3owev6inivnu"
+    "ipfs_cid": "bafkreiguxxotklyqnj7vciyjhqsi7rotlvm3bizmtbjiwc3owev6inivnu",
+    "category": "Combat"
   },
   {
     "name": "Succubus Incubus",
@@ -16200,7 +16447,8 @@
         "border": "min(0.25vw, 2px) solid #7f401c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(191, 147, 106, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Supernova Mecha Dragon",
@@ -16250,7 +16498,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiczom4xvrl534x57lvfa2c3brjvbts3mucl5pjmzajncmsbd2z5yy"
+    "ipfs_cid": "bafkreiczom4xvrl534x57lvfa2c3brjvbts3mucl5pjmzajncmsbd2z5yy",
+    "category": "Combat"
   },
   {
     "name": "Swarm Of Beetles",
@@ -16319,7 +16568,8 @@
         "border": "min(0.25vw, 2px) solid #643227",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(216, 105, 56, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Swarm Of Poisonous Snakes",
@@ -16388,7 +16638,8 @@
         "border": "min(0.25vw, 2px) solid #553c24",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(179, 126, 75, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Tarrasque",
@@ -16457,7 +16708,8 @@
         "border": "min(0.25vw, 2px) solid #853d2c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(203, 131, 99, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Temple of the Demiurge",
@@ -16507,7 +16759,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiasmofhrk2u5drxdufzha5m25unihoiz6s6zosslwpxtfx6za4dhe"
+    "ipfs_cid": "bafkreiasmofhrk2u5drxdufzha5m25unihoiz6s6zosslwpxtfx6za4dhe",
+    "category": "Combat"
   },
   {
     "name": "Tiger",
@@ -16576,7 +16829,8 @@
         "border": "min(0.25vw, 2px) solid #485f2d",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(182, 170, 92, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Tokiru",
@@ -16646,7 +16900,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(184, 134, 11, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreiejk2wacukr3vwmebcmv5knthgyzfwmzusucsiwaqrlzizxjrrfbu"
+    "ipfs_cid": "bafkreiejk2wacukr3vwmebcmv5knthgyzfwmzusucsiwaqrlzizxjrrfbu",
+    "category": "Combat"
   },
   {
     "name": "Tribal Warrior",
@@ -16715,7 +16970,8 @@
         "border": "min(0.25vw, 2px) solid #54843c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(175, 111, 76, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Unicorn",
@@ -16785,7 +17041,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(255, 105, 180, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreib3ypb7ylxdf6t5cd4u5fsqeskf7m2plh7zxahddw5krz7oeimqfi"
+    "ipfs_cid": "bafkreib3ypb7ylxdf6t5cd4u5fsqeskf7m2plh7zxahddw5krz7oeimqfi",
+    "category": "Combat"
   },
   {
     "name": "Vampire",
@@ -16835,7 +17092,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreigofzixbplqy6drpy6tppbqhj5nkktgl5dwk4fjfxmrii7oxa64hi"
+    "ipfs_cid": "bafkreigofzixbplqy6drpy6tppbqhj5nkktgl5dwk4fjfxmrii7oxa64hi",
+    "category": "Combat"
   },
   {
     "name": "Vampire  Bat Form",
@@ -16904,7 +17162,8 @@
         "border": "min(0.25vw, 2px) solid #6c3c2c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(181, 100, 73, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Vampire  Mist Form",
@@ -16973,7 +17232,8 @@
         "border": "min(0.25vw, 2px) solid #250c04",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(125, 68, 43, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Vampire  Vampire Form",
@@ -17042,7 +17302,8 @@
         "border": "min(0.25vw, 2px) solid #04141c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(31, 159, 223, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Vanpe",
@@ -17112,7 +17373,8 @@
         "boxShadow": "0 0 10px rgba(0, 206, 209, 0.4)"
       }
     },
-    "ipfs_cid": "bafkreidnp5xknbckofdu5x4vvitdihdap7chaizrvgmq3b74y7g43yqz74"
+    "ipfs_cid": "bafkreidnp5xknbckofdu5x4vvitdihdap7chaizrvgmq3b74y7g43yqz74",
+    "category": "Combat"
   },
   {
     "name": "Violet Fungus",
@@ -17181,7 +17443,8 @@
         "border": "min(0.25vw, 2px) solid #1c545c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(126, 90, 180, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Void Assassin",
@@ -17231,7 +17494,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicphlmclygfeq2tr32bdtwgo36edue7nbsaoywfykbjicltwtqqza"
+    "ipfs_cid": "bafkreicphlmclygfeq2tr32bdtwgo36edue7nbsaoywfykbjicltwtqqza",
+    "category": "Combat"
   },
   {
     "name": "Void Reaper",
@@ -17281,7 +17545,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreifjbc4wm7zue5rjnprypeqjdurbfb6lr4idrrlbgq2c25qxk7bfni"
+    "ipfs_cid": "bafkreifjbc4wm7zue5rjnprypeqjdurbfb6lr4idrrlbgq2c25qxk7bfni",
+    "category": "Combat"
   },
   {
     "name": "Void Wizard",
@@ -17331,7 +17596,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicy2oxdwguf37ilyc2ovl46dqxyqppi7ymdfab2eameuh4zwesvpe"
+    "ipfs_cid": "bafkreicy2oxdwguf37ilyc2ovl46dqxyqppi7ymdfab2eameuh4zwesvpe",
+    "category": "Combat"
   },
   {
     "name": "Volcatoise",
@@ -17381,7 +17647,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreick4yyjiwbn6jkufm3bp3xtj7ue53ijkhlvzjorw5eostzxijrrfy"
+    "ipfs_cid": "bafkreick4yyjiwbn6jkufm3bp3xtj7ue53ijkhlvzjorw5eostzxijrrfy",
+    "category": "Combat"
   },
   {
     "name": "Vrock",
@@ -17450,7 +17717,8 @@
         "border": "min(0.25vw, 2px) solid #581c0c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(224, 71, 30, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Warhorse",
@@ -17519,7 +17787,8 @@
         "border": "min(0.25vw, 2px) solid #452614",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(206, 128, 76, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Warhorse Skeleton",
@@ -17588,7 +17857,8 @@
         "border": "min(0.25vw, 2px) solid #367013",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(156, 230, 112, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Water Elemental",
@@ -17657,7 +17927,8 @@
         "border": "min(0.25vw, 2px) solid #335f83",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(68, 121, 160, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Wereboar  Hybrid Form",
@@ -17726,7 +17997,8 @@
         "border": "min(0.25vw, 2px) solid #040c0a",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(63, 191, 159, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Wererat  Human Form",
@@ -17795,7 +18067,8 @@
         "border": "min(0.25vw, 2px) solid #5e2d1b",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(165, 202, 137, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Weretiger  Tiger Form",
@@ -17864,7 +18137,8 @@
         "border": "min(0.25vw, 2px) solid #784827",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(180, 104, 42, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Werewolf  Hybrid Form",
@@ -17933,7 +18207,8 @@
         "border": "min(0.25vw, 2px) solid #2c4c6c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(47, 68, 108, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Will O  Wisp",
@@ -18002,7 +18277,8 @@
         "border": "min(0.25vw, 2px) solid #04090c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(162, 201, 68, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Winter Wolf",
@@ -18071,7 +18347,8 @@
         "border": "min(0.25vw, 2px) solid #1f4265",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(116, 164, 212, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Wishing Well",
@@ -18121,7 +18398,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreigkpd4yxmkmtbd6ldoopzgpmrhqd3c65l7zulfkiq4z7cs2xletwm"
+    "ipfs_cid": "bafkreigkpd4yxmkmtbd6ldoopzgpmrhqd3c65l7zulfkiq4z7cs2xletwm",
+    "category": "Combat"
   },
   {
     "name": "Wood Elf",
@@ -18171,7 +18449,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiamgvgpzlbve6elwlg2a25fdn744gov77hhxaesk7u3a75vgvoj4m"
+    "ipfs_cid": "bafkreiamgvgpzlbve6elwlg2a25fdn744gov77hhxaesk7u3a75vgvoj4m",
+    "category": "Combat"
   },
   {
     "name": "Wraith",
@@ -18240,7 +18519,8 @@
         "border": "min(0.25vw, 2px) solid #2c4b5c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(68, 124, 145, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Wyvern",
@@ -18309,7 +18589,8 @@
         "border": "min(0.25vw, 2px) solid #5f452c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(164, 100, 65, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Ya Eagle",
@@ -18345,7 +18626,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreicwpmiwsglz2cf5vhderhqhzaetyztrsecotgbtkpt6u6u3yxa3ou"
+    "ipfs_cid": "bafkreicwpmiwsglz2cf5vhderhqhzaetyztrsecotgbtkpt6u6u3yxa3ou",
+    "category": "Combat"
   },
   {
     "name": "Yaldabaoth",
@@ -18395,7 +18677,8 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreiey3d3un4eyr3iihzutzcrl3o7w334u3ff2pgfh4qrsifr7vk5jqu"
+    "ipfs_cid": "bafkreiey3d3un4eyr3iihzutzcrl3o7w334u3ff2pgfh4qrsifr7vk5jqu",
+    "category": "Combat"
   },
   {
     "name": "Yostari",
@@ -18465,7 +18748,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(70, 130, 180, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreiakexh57hxi56zpfclbgh3zyxzo5a255z2friryepn432dhfyfpsi"
+    "ipfs_cid": "bafkreiakexh57hxi56zpfclbgh3zyxzo5a255z2friryepn432dhfyfpsi",
+    "category": "Combat"
   },
   {
     "name": "Young Black Dragon",
@@ -18534,7 +18818,8 @@
         "border": "min(0.25vw, 2px) solid #3c5b29",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(152, 196, 124, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Young Brass Dragon",
@@ -18603,7 +18888,8 @@
         "border": "min(0.25vw, 2px) solid #694c1c",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(187, 139, 80, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Young Copper Dragon",
@@ -18672,7 +18958,8 @@
         "border": "min(0.25vw, 2px) solid #65311f",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(203, 178, 129, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Young Green Dragon",
@@ -18741,7 +19028,8 @@
         "border": "min(0.25vw, 2px) solid #1c4868",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(93, 162, 211, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Young Red Dragon",
@@ -18810,7 +19098,8 @@
         "border": "min(0.25vw, 2px) solid #6f211a",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(201, 50, 41, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Young White Dragon",
@@ -18879,7 +19168,8 @@
         "border": "min(0.25vw, 2px) solid #2b2414",
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(174, 145, 80, 0.6)"
       }
-    }
+    },
+    "category": "Combat"
   },
   {
     "name": "Zombie",
@@ -18949,7 +19239,8 @@
         "boxShadow": "0 0 min(1.2vw, 10px) rgba(107, 142, 35, 0.5)"
       }
     },
-    "ipfs_cid": "bafkreid47t6wbtcxfm5ac4rorfns7gtpiwrjqthqpvapqsio42ongtzfha"
+    "ipfs_cid": "bafkreid47t6wbtcxfm5ac4rorfns7gtpiwrjqthqpvapqsio42ongtzfha",
+    "category": "Combat"
   },
   {
     "name": "https://chasetheace.online/pepejackpot",
@@ -18999,6 +19290,7 @@
       }
     },
     "token_id": null,
-    "ipfs_cid": "bafkreieaotn4rwwyxg2m477r6hv4az3jcrw6d2oy45bva7g56fupikpnv4"
+    "ipfs_cid": "bafkreieaotn4rwwyxg2m477r6hv4az3jcrw6d2oy45bva7g56fupikpnv4",
+    "category": "Combat"
   }
 ]
