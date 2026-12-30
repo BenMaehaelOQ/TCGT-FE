@@ -19,12 +19,14 @@ export interface GearSubItem {
   icon: React.ReactNode
   onClick?: () => void
   href?: string
+  /** Toggle actions stay in the menu and do not navigate. */
+  keepMenu?: boolean
   content?: React.ReactNode
   innardSrc?: string
   innardSpin?: number
-  innardScale?: number
   innardBg?: string
-  innardImgScale?: number
+  /** CSS object-position when a centered cover crop would cut off a face. */
+  innardPosition?: string
 }
 
 export interface GearNavItem {
@@ -35,10 +37,14 @@ export interface GearNavItem {
   subItems?: GearSubItem[]
   /** Override innard image for this satellite (e.g. whirlpool.png) */
   innardSrc?: string
+  /** Animated WebP used ahead of innardSrc when motion is allowed. */
+  innardWebp?: string
+  /** Still frame shown when the user prefers reduced motion. */
+  innardPoster?: string
   /** Slowly spin the innard image (degrees per second) */
   innardSpin?: number
-  /** Override innard size as fraction of cog size (default 0.72) */
-  innardScale?: number
+  /** CSS object-position when a centered cover crop would cut off a face. */
+  innardPosition?: string
 }
 
 export interface GearHeroProps {
@@ -53,6 +59,51 @@ export interface GearHeroProps {
   onNavigate?: (parentItem: GearNavItem, subItem: GearSubItem, parentIndex: number, subIndex: number) => void
 }
 
+/**
+ * Inner face opening of nav_cog.svg, measured on a 1000×1000 render.
+ * The hole diameter is 688px, so the opening is 0.688 of the cog box.
+ * The innard circle is 0.712 so its edge sits just under the rim and no gap shows.
+ */
+const COG_FACE_RATIO = 0.688
+/** Slightly larger than the measured opening so the image edge sits under the rim. */
+const COG_INNARD_RATIO = COG_FACE_RATIO + 0.024
+
+/** Picture-ready innard. The image covers the measured face circle. */
+function CogInnard({
+  src,
+  webpSrc,
+  posterSrc,
+  spin,
+  objectPosition,
+}: {
+  src: string
+  webpSrc?: string
+  posterSrc?: string
+  spin?: number
+  objectPosition?: string
+}) {
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const imgSrc = reduceMotion && posterSrc ? posterSrc : src
+  return (
+    <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+      {!reduceMotion && webpSrc ? <source srcSet={webpSrc} type="image/webp" /> : null}
+      <img
+        src={imgSrc}
+        alt=""
+        className="w-full h-full object-cover"
+        style={{
+          borderRadius: '50%',
+          objectFit: 'cover',
+          objectPosition: objectPosition || 'center',
+          ...(spin ? { animation: `innardSpin ${360 / spin}s linear infinite` } : {}),
+        }}
+        draggable={false}
+        decoding="async"
+      />
+    </picture>
+  )
+}
+
 /** Cog visual — outer SVG gear + inner circle image + content overlay */
 function Cog({
   size,
@@ -60,23 +111,28 @@ function Cog({
   rotation = 0,
   innardSrc,
   innardSpin,
-  innardScale: innardScaleProp,
   innardBg,
-  innardImgScale,
+  innardOpacity,
+  innardWebp,
+  innardPoster,
+  innardPosition,
+  spinMs = 800,
   children,
 }: {
   size: number
   cogSrc: string
   innardSrc?: string
   innardSpin?: number
-  innardScale?: number
   innardBg?: string
-  innardImgScale?: number
+  innardOpacity?: number
+  innardWebp?: string
+  innardPoster?: string
+  innardPosition?: string
   rotation?: number
+  spinMs?: number
   children?: React.ReactNode
 }) {
-  const innardScaleVal = innardScaleProp ?? (innardSpin ? 0.82 : 0.72)
-  const innardSize = size * innardScaleVal
+  const innardSize = size * COG_INNARD_RATIO
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <motion.img
@@ -85,25 +141,15 @@ function Cog({
         className="absolute inset-0 w-full h-full z-10 pointer-events-none"
         style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.5))' }}
         animate={{ rotate: rotation }}
-        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: spinMs / 1000, ease: [0.4, 0, 0.2, 1] }}
         draggable={false}
       />
       {innardSrc && (
         <div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden z-0"
-          style={{ width: innardSize, height: innardSize, backgroundColor: innardBg || 'transparent' }}
+          style={{ width: innardSize, height: innardSize, backgroundColor: innardBg || '#0e2433', opacity: innardOpacity ?? 1 }}
         >
-          <img
-            src={innardSrc}
-            alt=""
-            className="w-full h-full object-cover"
-            style={{
-              borderRadius: '50%',
-              ...(innardSpin ? { animation: `innardSpin ${360 / innardSpin}s linear infinite` } : {}),
-              ...(innardImgScale ? { transform: `scale(${innardImgScale})` } : {}),
-            }}
-            draggable={false}
-          />
+          <CogInnard src={innardSrc} webpSrc={innardWebp} posterSrc={innardPoster} spin={innardSpin} objectPosition={innardPosition} />
         </div>
       )}
       {children && (
@@ -126,7 +172,8 @@ export default function GearHero({
   onCenterClick,
   onMenuToggle,
   lightningStep = -1,
-}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void; lightningStep?: number }) {
+  twitchEnabled = false,
+}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void; lightningStep?: number; twitchEnabled?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [centerRotation, setCenterRotation] = useState(0)
   const [satRotations, setSatRotations] = useState<number[]>(() => items.map(() => 0))
@@ -204,6 +251,10 @@ export default function GearHero({
       // Keep menu open for external links so user can navigate more
       return
     }
+    if (subItem.keepMenu) {
+      subItem.onClick?.()
+      return
+    }
     subItem.onClick?.()
 
     // Close menu + trigger navigation (internal pages only)
@@ -217,19 +268,30 @@ export default function GearHero({
   }
 
   // Responsive scaling — shrink on mobile
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024)
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1024,
+    h: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }))
   useEffect(() => {
-    const onResize = () => setWindowWidth(window.innerWidth)
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight })
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+    }
   }, [])
   const scale = useMemo(() => {
-    if (windowWidth < 480) return 0.45   // small phone
-    if (windowWidth < 640) return 0.55   // phone
-    if (windowWidth < 768) return 0.65   // large phone / small tablet
-    if (windowWidth < 1024) return 0.8   // tablet
-    return 1                              // desktop
-  }, [windowWidth])
+    const { w, h } = viewport
+    // Open menu visual diameter is about 690 * scale. Fit the shorter side, including phone landscape.
+    const fit = Math.min(w, h) / 820
+    let widthScale = 1
+    if (w < 480) widthScale = 0.45
+    else if (w < 640) widthScale = 0.55
+    else if (w < 768) widthScale = 0.65
+    else if (w < 1024) widthScale = 0.8
+    return Math.max(0.34, Math.min(1, widthScale, fit))
+  }, [viewport])
 
   const radius = 280 * scale
   const subRadius = 120 * scale
@@ -237,26 +299,52 @@ export default function GearHero({
   const angleStep = (Math.PI * 2) / items.length
   const startAngle = -Math.PI * 0.75
 
-  // Lightning: which satellite is being zapped? Compute CW order same as LightningBolt
-  const touchedSatIdx = useMemo(() => {
-    if (lightningStep < 0 || lightningStep >= items.length) return -1
-    // Sats sorted by angle, then walk CW from nearest to each finger
+  // Two clockwise halves, matching the dual lightning streaks.
+  const fxMenuOpen = activeSubmenu !== null && items[activeSubmenu]?.label === 'Effects'
+  const halves = useMemo(() => {
     const sats = items.map((_, i) => {
       const a = startAngle + angleStep * i
-      return { angle: a, idx: i }
+      return { idx: i, x: Math.cos(a), y: Math.sin(a), angle: (a + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2) }
     }).sort((a, b) => a.angle - b.angle)
-    // Adam's nearest (bottom-left) — approximate
-    const adamAngle = Math.atan2(0.72 - 0.48, 0.20 - 0.50) // ~bottom-left
-    let nearestIdx = 0, nearestDiff = Infinity
-    sats.forEach((s, i) => {
-      const d = Math.abs(s.angle - adamAngle)
-      if (d < nearestDiff) { nearestDiff = d; nearestIdx = i }
-    })
-    const step = lightningStep % sats.length
-    return sats[(nearestIdx + step) % sats.length].idx
-  }, [lightningStep, items.length, startAngle, angleStep])
+    const nodes: { idx: number; x: number; y: number }[] = []
+    for (const sat of sats) {
+      nodes.push(sat)
+      if (fxMenuOpen && items[sat.idx]?.label === 'Effects') {
+        nodes.push({ idx: sat.idx, x: sat.x, y: sat.y }, { idx: sat.idx, x: sat.x, y: sat.y }, { idx: sat.idx, x: sat.x, y: sat.y })
+      }
+    }
+    const nearest = (x: number, y: number) => {
+      let best = 0
+      let bestDist = Infinity
+      nodes.forEach((node, i) => {
+        const dist = Math.hypot(node.x - x, node.y - y)
+        if (dist < bestDist) { bestDist = dist; best = i }
+      })
+      return best
+    }
+    // Top-right and bottom-left corners, in the same screen space as the ring.
+    let godStart = nearest(1, -1)
+    let adamStart = nearest(-1, 1)
+    if (godStart === adamStart) adamStart = (adamStart + 1) % nodes.length
+    const half = (start: number, stop: number) => {
+      const out: number[] = []
+      let i = start
+      while (i !== stop) {
+        out.push(nodes[i].idx)
+        i = (i + 1) % nodes.length
+      }
+      return out
+    }
+    return { god: half(godStart, adamStart), adam: half(adamStart, godStart) }
+  }, [items, startAngle, angleStep, fxMenuOpen])
 
-  const allTouched = lightningStep >= items.length
+  const halfLen = Math.max(halves.god.length, halves.adam.length)
+  const touchedSats = new Set<number>()
+  if (twitchEnabled && lightningStep >= 0 && lightningStep < halfLen) {
+    if (lightningStep < halves.god.length) touchedSats.add(halves.god[lightningStep])
+    if (lightningStep < halves.adam.length) touchedSats.add(halves.adam[lightningStep])
+  }
+  const allTouched = twitchEnabled && lightningStep >= halfLen
 
   return (
     <section
@@ -273,16 +361,6 @@ export default function GearHero({
         </>
       )}
 
-          {/* Lightning rendering is in LightningBolt (App.tsx) */}
-
-          {/* Glow rings */}
-          <div className="absolute pointer-events-none" style={{ width: 520, height: 520 }}>
-            <div className="absolute inset-0 rounded-full opacity-15"
-              style={{ border: '1px solid #3b82f6', animation: 'gearPulse 4s ease-in-out infinite' }} />
-            <div className="absolute rounded-full opacity-10"
-              style={{ inset: -35, border: '1px solid #60a5fa', animation: 'gearPulse 4s ease-in-out infinite 1s' }} />
-          </div>
-
       {/* Gear assembly */}
       <div
         ref={containerRef}
@@ -291,7 +369,9 @@ export default function GearHero({
       >
         {/* Center gear — highest z-index */}
         <div
+          data-cog-center=""
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer z-30 pointer-events-auto"
+          style={{ touchAction: 'pan-y' }}
           onClick={handleCenterClick}
         >
           <Cog size={300 * scale} cogSrc={cogSrc} innardSrc={innardSrc} rotation={centerRotation + (menuOpen && allTouched ? -90 : 0)} />
@@ -318,6 +398,7 @@ export default function GearHero({
               return (
                 <motion.div
                   key={`sub-${i}-${si}`}
+                  data-cog-fx-sub={item.label === 'Effects' ? String(si) : undefined}
                   className="absolute left-1/2 top-1/2 z-0"
                   initial={{ x: satCenterX - subSize / 2, y: satCenterY - subSize / 2, opacity: 0, scale: 0.1 }}
                   animate={{
@@ -336,10 +417,28 @@ export default function GearHero({
                 >
                   <div
                     className="cursor-pointer pointer-events-auto"
+                    style={{
+                      touchAction: 'pan-y',
+                      ...(item.label === 'Effects' ? {
+                        filter: sub.label.endsWith(' off') ? 'grayscale(1) brightness(0.82)' : 'none',
+                        opacity: sub.label.endsWith(' off') ? 0.78 : 1,
+                        transition: 'filter 150ms ease, opacity 150ms ease',
+                      } : {}),
+                    }}
+                    role={item.label === 'Effects' ? 'button' : undefined}
+                    tabIndex={item.label === 'Effects' ? 0 : undefined}
+                    aria-pressed={item.label === 'Effects' ? !sub.label.endsWith(' off') : undefined}
+                    aria-label={item.label === 'Effects' ? sub.label : undefined}
+                    onKeyDown={item.label === 'Effects' ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleSubClick(sub, si)
+                      }
+                    } : undefined}
                     onClick={() => handleSubClick(sub, si)}
                   >
                     <motion.div whileHover={{ scale: 1.12 }}>
-                      <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardScale={sub.innardScale} innardBg={sub.innardBg} innardImgScale={sub.innardImgScale} rotation={subRotations[si]} />
+                      <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardBg={sub.innardBg} innardPosition={sub.innardPosition} rotation={subRotations[si]} />
                     </motion.div>
                   </div>
                 </motion.div>
@@ -361,6 +460,8 @@ export default function GearHero({
             return (
               <motion.div
                 key={`sat-${i}`}
+                data-cog-sat={String(i)}
+                data-cog-effects={item.label === 'Effects' ? '1' : undefined}
                 className="absolute left-1/2 top-1/2 z-10"
                 initial={{ x: 0, y: 0, opacity: 0, scale: 0.2 }}
                 animate={{
@@ -379,6 +480,7 @@ export default function GearHero({
               >
                 <div
                   className="cursor-pointer pointer-events-auto"
+                  style={{ touchAction: 'pan-y' }}
                   onClick={() => handleSatelliteClick(i, item)}
                 >
                   <motion.div
@@ -386,7 +488,7 @@ export default function GearHero({
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardSpin={item.innardSpin} innardScale={item.innardScale} rotation={satRotations[i] + (touchedSatIdx === i ? 25 : 0)} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSats.has(i) ? 25 : 0)} spinMs={touchedSats.has(i) ? 180 : 800} />
                   </motion.div>
                 </div>
               </motion.div>
@@ -396,10 +498,6 @@ export default function GearHero({
       </div>
 
       <style>{`
-        @keyframes gearPulse {
-          0%, 100% { opacity: 0.15; transform: scale(1); }
-          50% { opacity: 0.3; transform: scale(1.05); }
-        }
         @keyframes innardSpin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }

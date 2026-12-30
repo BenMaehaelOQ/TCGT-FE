@@ -305,7 +305,7 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
       </div>
 
       {/* Fields */}
-      <div style={{ padding: 16, overflowY: 'auto' }}>
+      <div className="cog-editor-fields" style={{ padding: 16, overflowY: 'auto' }}>
         {Object.entries(partSchema.fields).map(([key, schema]) => renderField(key, schema))}
       </div>
 

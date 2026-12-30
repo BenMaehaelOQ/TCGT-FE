@@ -78,9 +78,11 @@ interface Props {
   className?: string
   /** Optional inline style */
   style?: React.CSSProperties
+  /** Grid cards use thumbnails. Modals and mint previews pass "full". */
+  artQuality?: 'thumb' | 'full'
 }
 
-export default function CardFromData({ name, width = 0, imageOverride, fallbackData, className, style }: Props) {
+export default function CardFromData({ name, width = 0, imageOverride, fallbackData, className, style, artQuality = 'thumb' }: Props) {
   const { lookup } = useCardData()
 
   const cardData = useMemo(() => {
@@ -119,6 +121,7 @@ export default function CardFromData({ name, width = 0, imageOverride, fallbackD
       card={cardData}
       width={width}
       artSrc={imageOverride}
+      artQuality={artQuality}
       className={className}
       style={style}
     />

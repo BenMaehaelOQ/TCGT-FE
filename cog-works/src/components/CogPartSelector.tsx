@@ -147,6 +147,7 @@ export default function CogPartSelector({ parts, selectedPart, onSelectPart }: C
 
               {/* Decorative cog — right end, underneath content */}
               <img
+                className="cog-part-side-cog"
                 src="/images/nav_cog.svg"
                 alt=""
                 style={{

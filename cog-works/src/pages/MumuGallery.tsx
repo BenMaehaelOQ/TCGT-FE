@@ -5,6 +5,8 @@ import { injected } from 'wagmi/connectors'
 import { parseEther, zeroAddress, zeroHash } from 'viem'
 import { mainnet } from 'wagmi/chains'
 import { useToast } from '../components/Toast'
+import { mumuFullUrl, mumuThumbUrl } from '../lib/media'
+import ScatterMintPanel from '../components/ScatterMintPanel'
 
 const CONTRACT_ADDRESS = '0x0B202E6232F976D5a78A731cD621b82199F3D1be' as const
 const PRICE_PER_MINT = 0.025
@@ -152,7 +154,7 @@ export default function MumuGallery() {
   }, [search, items])
 
   return (
-    <div style={{ marginTop: 60, minHeight: '100vh', width: '100%', padding: '24px 40px 80px' }}>
+    <div className="mumu-gallery-page" style={{ marginTop: 60, minHeight: '100vh', width: '100%', padding: '24px 40px 80px' }}>
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -175,7 +177,7 @@ export default function MumuGallery() {
       </div>
 
       {/* Main layout: gallery (80%) + mint sidebar (20%) */}
-      <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      <div className="mumu-gallery-layout" style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
 
         {/* Gallery — 80% */}
         <div style={{ flex: '0 0 80%', minWidth: 0 }}>
@@ -219,7 +221,9 @@ export default function MumuGallery() {
               >
                 <div style={{ aspectRatio: '1/1', overflow: 'hidden' }}>
                   <img
-                    src={`/images/mumuFrensv2Images/${item.file}`}
+                    src={mumuThumbUrl(item.file)}
+                    decoding="async"
+                    onError={(e) => { e.currentTarget.src = mumuFullUrl(item.file) }}
                     alt={item.name || item.file}
                     loading="lazy"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -248,8 +252,8 @@ export default function MumuGallery() {
           justifyContent: 'center',
           height: 'calc(100vh - 120px)',
         }}>
-          {/* Hero GIF */}
-          <div style={{
+          <ScatterMintPanel collectionId="v2" />
+          <div className="mumu-hero-gif" style={{
             borderRadius: 6, overflow: 'hidden',
             border: '2px solid #3a3d4a',
             boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
@@ -260,9 +264,7 @@ export default function MumuGallery() {
               style={{ width: '100%', display: 'block' }}
             />
           </div>
-
-          {/* Mint Card */}
-          <div style={{
+          {false && <div style={{
             background: 'linear-gradient(180deg, #2a2d3a, #1a1d2e)',
             border: '2px solid #3a3d4a',
             borderRadius: 6, padding: 20,
@@ -286,7 +288,7 @@ export default function MumuGallery() {
               }}>
                 <div style={{
                   height: '100%',
-                  width: supply !== null ? `${(supply / MAX_SUPPLY) * 100}%` : '0%',
+                  width: supply !== null ? `${((supply ?? 0) / MAX_SUPPLY) * 100}%` : '0%',
                   background: 'linear-gradient(90deg, #c8a55a, #e8c97a)',
                   borderRadius: 3, transition: 'width 0.5s ease',
                 }} />
@@ -412,7 +414,7 @@ export default function MumuGallery() {
                 color: '#f87171', fontSize: 10, fontFamily: "'DM Mono', monospace",
                 wordBreak: 'break-all',
               }}>
-                {(mintError as any)?.shortMessage || mintError.message}
+                {(mintError as any)?.shortMessage || mintError?.message}
               </div>
             )}
 
@@ -434,7 +436,7 @@ export default function MumuGallery() {
                 >disconnect</button>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -462,7 +464,7 @@ export default function MumuGallery() {
           >
             <div style={{ flex: '1 1 60%', minWidth: 0, display: 'flex', alignItems: 'center', background: '#111' }}>
               <img
-                src={`/images/mumuFrensv2Images/${selected.file}`}
+                src={mumuFullUrl(selected.file)}
                 alt={selected.name || selected.file}
                 style={{ width: '100%', height: 'auto', display: 'block' }}
               />
@@ -637,7 +639,7 @@ export default function MumuGallery() {
                   animation: `fadeSlideUp 0.4s ease-out ${i * 0.1}s both`,
                 }}>
                   <img
-                    src={id ? `/images/mumuFrensv2Images/${id}.png` : '/images/mumu-hero.gif'}
+                    src={id ? mumuThumbUrl(`${id}.png`) : '/images/mumu-hero.gif'}
                     alt={id ? `Mumu Fren #${id}` : 'Mumu Fren'}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />

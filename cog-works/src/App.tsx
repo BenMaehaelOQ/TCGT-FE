@@ -3,235 +3,21 @@
  * Scroll-driven parallax: background at 1x, cog at ~0.35x.
  * Always scrollable. Snap zones handle hero↔content transitions.
  */
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useAccount, useDisconnect } from 'wagmi'
 import { ensureAnvilChain } from './contracts/connect-anvil'
 import { motion, AnimatePresence } from 'framer-motion'
 
-/** Generate a randomized lightning bolt path from origin toward target center */
-function generateBolt(
-  startX: number, startY: number,
-  endX: number, endY: number,
-  segments: number = 8
-): string {
-  const points: [number, number][] = [[startX, startY]]
-  for (let i = 1; i <= segments; i++) {
-    const t = i / segments
-    const baseX = startX + (endX - startX) * t
-    const baseY = startY + (endY - startY) * t
-    // Random perpendicular offset — bigger in middle, smaller at ends
-    const spread = Math.sin(t * Math.PI) * 12
-    const offsetX = (Math.random() - 0.5) * spread
-    const offsetY = (Math.random() - 0.5) * spread
-    points.push([baseX + offsetX, baseY + offsetY])
-  }
-  return 'M ' + points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')
-}
-
-/** Generate a fork/branch off a main bolt */
-function generateFork(
-  mainPoints: string,
-  forkAt: number, // 0-1 along the bolt
-  endX: number, endY: number
-): string {
-  // Parse the main path to find the fork point
-  const coords = mainPoints.replace('M ', '').split(' L ').map(s => {
-    const [x, y] = s.trim().split(' ').map(Number)
-    return [x, y] as [number, number]
-  })
-  const idx = Math.floor(forkAt * (coords.length - 1))
-  const [fx, fy] = coords[idx]
-  // Fork toward endX/endY with fewer segments
-  return generateBolt(fx, fy, endX + (Math.random() - 0.5) * 15, endY + (Math.random() - 0.5) * 15, 5)
-}
-
-/** Lightning bolts between Adam and God Pepe fingers */
-function LightningBolt({ visible, satCount = 6, touchStep, setTouchStep }: { visible: boolean; satCount?: number; touchStep: number; setTouchStep: React.Dispatch<React.SetStateAction<number>> }) {
-  // Adam's fingertip: bottom-left (~20%, 72%)
-  // God's fingertip: top-right (~68%, 28%) — his outstretched finger
-  const adamX = 20, adamY = 72
-  const godX = 68, godY = 28
-  const cx = 50, cy = 48
-
-  // Satellite positions in viewBox 0-100 coords (mirror GearHero layout)
-  const sats = useMemo(() => {
-    const startAngle = -Math.PI * 0.75
-    const angleStep = (Math.PI * 2) / satCount
-    const r = 19 // ~radius in viewBox % units
-    return Array.from({ length: satCount }, (_, i) => {
-      const a = startAngle + angleStep * i
-      return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * (100 / 100), angle: a }
-    }).sort((a, b) => a.angle - b.angle)
-  }, [satCount])
-
-  // Step through satellites: -1=off, 0..N-1=targeting sat, N=targeting center
-  useEffect(() => {
-    if (!visible) { setTouchStep(-1); return }
-    const t = setTimeout(() => setTouchStep(0), 500)
-    return () => clearTimeout(t)
-  }, [visible])
-  useEffect(() => {
-    if (touchStep < 0) return
-    if (touchStep > sats.length) {
-      // All touched + reached center → reset for next cycle
-      const t = setTimeout(() => setTouchStep(0), 800)
-      return () => clearTimeout(t)
-    }
-    const t = setTimeout(() => setTouchStep(s => s + 1), 250)
-    return () => clearTimeout(t)
-  }, [touchStep, sats.length])
-
-  // Build CW path from a finger through satellites to center
-  const buildCWPath = useCallback((fingerX: number, fingerY: number) => {
-    // Find nearest satellite
-    let nearestIdx = 0, nearestDist = Infinity
-    sats.forEach((s, i) => {
-      const d = Math.sqrt((s.x - fingerX) ** 2 + (s.y - fingerY) ** 2)
-      if (d < nearestDist) { nearestDist = d; nearestIdx = i }
-    })
-    // Order CW starting from nearest
-    const ordered = []
-    for (let i = 0; i < sats.length; i++) {
-      ordered.push(sats[(nearestIdx + i) % sats.length])
-    }
-    return ordered
-  }, [sats])
-
-  const adamPath = useMemo(() => buildCWPath(adamX, adamY), [buildCWPath])
-  const godPath = useMemo(() => buildCWPath(godX, godY), [buildCWPath])
-
-  // Current origin + target for each bolt — chains from sat to sat
-  const adamFrom = touchStep <= 0 ? { x: adamX, y: adamY } :
-    touchStep > sats.length ? adamPath[adamPath.length - 1] :
-    adamPath[touchStep - 1]
-  const adamTarget = touchStep >= sats.length ? { x: cx, y: cy } :
-    touchStep >= 0 ? adamPath[touchStep] : adamPath[0]
-
-  const godFrom = touchStep <= 0 ? { x: godX, y: godY } :
-    touchStep > sats.length ? godPath[godPath.length - 1] :
-    godPath[touchStep - 1]
-  const godTarget = touchStep >= sats.length ? { x: cx, y: cy } :
-    touchStep >= 0 ? godPath[touchStep] : godPath[0]
-
-  const [bolts, setBolts] = useState<{ path: string; forks: string[] }[]>([])
-  const [tick, setTick] = useState(0)
-
-  // Regenerate bolts periodically for crackling effect — target changes with touchStep
-  useEffect(() => {
-    if (!visible) { setBolts([]); setTick(0); return }
-    const generate = () => {
-      const newBolts = []
-      const afx = adamFrom.x, afy = adamFrom.y
-      const atx = adamTarget.x + (Math.random() - 0.5) * 2
-      const aty = adamTarget.y + (Math.random() - 0.5) * 2
-      const gfx = godFrom.x, gfy = godFrom.y
-      const gtx = godTarget.x + (Math.random() - 0.5) * 2
-      const gty = godTarget.y + (Math.random() - 0.5) * 2
-      // 2 bolts from Adam's current position → next satellite (or center)
-      for (let i = 0; i < 2; i++) {
-        const main = generateBolt(afx, afy, atx, aty)
-        const forks = [
-          generateFork(main, 0.3 + Math.random() * 0.2, atx + (Math.random() - 0.5) * 2, aty + (Math.random() - 0.5) * 2),
-          generateFork(main, 0.6 + Math.random() * 0.2, atx + (Math.random() - 0.5) * 2, aty + (Math.random() - 0.5) * 2),
-        ]
-        newBolts.push({ path: main, forks })
-      }
-      // 2 bolts from God's current position → next satellite (or center)
-      for (let i = 0; i < 2; i++) {
-        const main = generateBolt(gfx, gfy, gtx, gty)
-        const forks = [
-          generateFork(main, 0.3 + Math.random() * 0.2, gtx + (Math.random() - 0.5) * 2, gty + (Math.random() - 0.5) * 2),
-          generateFork(main, 0.6 + Math.random() * 0.2, gtx + (Math.random() - 0.5) * 2, gty + (Math.random() - 0.5) * 2),
-        ]
-        newBolts.push({ path: main, forks })
-      }
-      setBolts(newBolts)
-    }
-    generate()
-    const interval = setInterval(() => {
-      generate()
-      setTick(t => t + 1)
-    }, 250) // Match step timing so bolts regenerate at each new target
-    return () => clearInterval(interval)
-  }, [visible, adamFrom.x, adamFrom.y, adamTarget.x, adamTarget.y, godFrom.x, godFrom.y, godTarget.x, godTarget.y])
-
-  // Hard guard: absolutely nothing renders when menu is closed
-  if (!visible) return null
-  if (bolts.length === 0 || touchStep < 0) return null
-
-  return (
-    <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 5, opacity: visible ? 1 : 0, transition: 'opacity 0.2s' }} viewBox="0 0 100 100" preserveAspectRatio="none">
-      <defs>
-        <filter id="glow">
-          <feGaussianBlur stdDeviation="0.6" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <filter id="glowBright">
-          <feGaussianBlur stdDeviation="1.2" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="blur" />
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      {bolts.map((bolt, i) => (
-        <g key={`${tick}-${i}`}>
-          {/* Main bolt — bright core, stays visible */}
-          <motion.path
-            d={bolt.path}
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth={0.35}
-            strokeLinecap="round"
-            filter="url(#glowBright)"
-            initial={{ pathLength: 0, opacity: 0.8 }}
-            animate={{ pathLength: 1, opacity: [0.6, 1, 0.8] }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-          />
-          {/* Main bolt — blue aura */}
-          <motion.path
-            d={bolt.path}
-            fill="none"
-            stroke="#60a5fa"
-            strokeWidth={0.25}
-            strokeLinecap="round"
-            filter="url(#glow)"
-            initial={{ pathLength: 0, opacity: 0.5 }}
-            animate={{ pathLength: 1, opacity: [0.4, 0.7, 0.5] }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-          />
-          {/* Forks — branch toward same target */}
-          {bolt.forks.map((fork, j) => (
-            <motion.path
-              key={j}
-              d={fork}
-              fill="none"
-              stroke="#93c5fd"
-              strokeWidth={0.18}
-              strokeLinecap="round"
-              filter="url(#glow)"
-              initial={{ pathLength: 0, opacity: 0.3 }}
-              animate={{ pathLength: 1, opacity: [0.2, 0.5, 0.3] }}
-              transition={{ duration: 0.3, delay: 0.1, ease: 'easeOut' }}
-            />
-          ))}
-        </g>
-      ))}
-    </svg>
-  )
-}
 import GearHero from './components/GearHero'
 import type { GearNavItem, GearSubItem } from './components/GearHero'
-import StakingDashboard from './pages/StakingDashboard'
-import MumuGallery from './pages/MumuGallery'
-import SwapPage from './pages/SwapPage'
-import MintPage from './pages/MintPage'
+import PepePair from './components/PepePair'
+const LightningBolt = lazy(() => import('./components/LightningBolt'))
+
+const StakingDashboard = lazy(() => import('./pages/StakingDashboard'))
+const MumuGallery = lazy(() => import('./pages/MumuGallery'))
+const SwapPage = lazy(() => import('./pages/SwapPage'))
+const MintPage = lazy(() => import('./pages/MintPage'))
+const MumuV1Mint = lazy(() => import('./pages/MumuV1Mint'))
 // MumuMint merged into MumuGallery sidebar
 
 // ─── Content Page ───────────────────────────────────────────────
@@ -268,12 +54,43 @@ function ContentPage({ parent, sub }: { parent: string; sub: string }) {
   )
 }
 
+const EFFECT_KEY = 'cogworks.effects'
+
+function motionAllowedByDefault() {
+  if (typeof window === 'undefined') return false
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function readStoredEffects(): Record<string, boolean> | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(EFFECT_KEY)
+    if (!raw) return null
+    return JSON.parse(raw) as Record<string, boolean>
+  } catch {
+    return null
+  }
+}
+
+function readEffect(key: string, fallback: boolean) {
+  const parsed = readStoredEffects()
+  if (!parsed) return fallback
+  // The previous Effects menu stored lightning off by default. Ignore that
+  // value until the restored twitch toggle has been saved once.
+  if ((key === 'lightning' || key === 'twitch') && typeof parsed.twitch !== 'boolean') return fallback
+  return typeof parsed[key] === 'boolean' ? parsed[key] : fallback
+}
+
+function writeEffects(next: Record<string, boolean>) {
+  window.localStorage.setItem(EFFECT_KEY, JSON.stringify(next))
+}
+
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
-  { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/mumu-hero.gif', innardScale: 0.69, subItems: [
-    { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardScale: 0.70, innardBg: '#36454F', innardImgScale: 0.857, href: 'https://www.scatter.art/collection/mumu-frens' },
-    { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png', innardScale: 0.70 },
-    { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', innardScale: 0.70, href: 'https://discord.gg/WZnMhsFGXn' },
+  { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', subItems: [
+    { id: 'mumu-v1', label: 'v1', icon: '🎨', innardSrc: '/images/scatter.svg', innardBg: '#36454F' },
+    { id: 'mumu-v2', label: 'v2', icon: '🖼️', innardSrc: '/images/mumuFrensv2Logo.png' },
+    { id: 'mumu-discord', label: 'discord', icon: '💬', innardSrc: '/images/discord.jpg', href: 'https://discord.gg/K8n96s8PK7' },
   ]},
   { label: 'Whirlpool', icon: '🌀', innardSrc: '/images/whirlpool.png', innardSpin: 15, subItems: [
     { id: 'whirlpool-mint', label: 'mint', icon: '🔗', innardSrc: '/images/nftMint.png' },
@@ -301,9 +118,9 @@ const heroItems: GearNavItem[] = [
     { id: 'g4-sub3', label: 'Sub 3', icon: '○' },
   ]},
   { label: 'xLinks', icon: '✖', innardSrc: '/images/xLogo.png', subItems: [
-    { id: 'x-ben', label: 'howlonghasitben', icon: '👤', innardSrc: '/images/pfp_howlonghasitben.png', href: 'https://x.com/howlonghasitBen' },
-    { id: 'x-surfgod', label: 'surfgod69', icon: '🏄', innardSrc: '/images/pfp_surfgod69.png', href: 'https://x.com/SurfGod69' },
-    { id: 'x-wavestcg', label: 'wavesTCG', icon: '🃏', innardSrc: '/images/pfp_wavestcg.png', href: 'https://x.com/wavesTCG' },
+    { id: 'x-benmaehael', label: 'BenMaehaelOQ', icon: '👤', innardSrc: '/images/pfp_BenMaehaelOQ.webp', href: 'https://x.com/BenMaehaelOQ' },
+    { id: 'x-ben', label: 'howlonghasitBen', icon: '👤', innardSrc: '/images/pfp_howlonghasitBen.webp', href: 'https://x.com/howlonghasitBen' },
+    { id: 'x-evmtcg', label: 'EVMTCG', icon: '🃏', innardSrc: '/images/pfp_EVMTCG.webp', href: 'https://x.com/EVMTCG' },
   ]},
 ]
 
@@ -312,22 +129,32 @@ export default function App() {
   const { address, isConnected } = useAccount()
   const { disconnect } = useDisconnect()
   const [activePage, setActivePage] = useState<{ parent: GearNavItem; sub: GearSubItem } | null>(null)
+  const [atHero, setAtHero] = useState(true)
+  const [medallionsOn, setMedallionsOn] = useState(() => readEffect('medallions', true))
+  const [lightningOn, setLightningOn] = useState(() => readEffect('lightning', motionAllowedByDefault()))
+  const [twitchOn, setTwitchOn] = useState(() => readEffect('twitch', motionAllowedByDefault()))
   const [menuOpen, setMenuOpen] = useState(false)
   const [lightningStep, setLightningStep] = useState(-1)
-  const [pepesEnabled, setPepesEnabled] = useState(true)
+  const activePageRef = useRef(activePage)
+  const atHeroRef = useRef(true)
+  const contentScrollRef = useRef(0)
+  const stableZoneRef = useRef<'hero' | 'content'>('hero')
+  const pageQueryRef = useRef('')
+  activePageRef.current = activePage
 
   // Page title
   useEffect(() => {
-    if (!activePage) { document.title = 'Cog Works'; return }
+    if (!activePage || atHero) { document.title = 'Cog Works'; return }
     const id = activePage.sub.id
     const titles: Record<string, string> = {
+      'mumu-v1': 'Cog Works — Mumu Frens',
       'mumu-v2': 'Cog Works — Mumu Frens v2',
       'whirlpool-stake': 'Cog Works — Staking',
       'whirlpool-swap': 'Cog Works — Swap',
       'whirlpool-mint': 'Cog Works — Mint',
     }
     document.title = titles[id || ''] || `Cog Works — ${activePage.sub.label}`
-  }, [activePage])
+  }, [activePage, atHero])
 
   // DOM refs for direct manipulation (no React re-renders during scroll)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -342,6 +169,7 @@ export default function App() {
     const whirlpool = heroItems.find(h => h.label === 'Whirlpool')
     const swapSub = whirlpool?.subItems?.find(s => s.id === 'whirlpool-swap')
     if (whirlpool && swapSub) {
+      contentScrollRef.current = 0
       setActivePage({ parent: whirlpool, sub: swapSub })
     }
   }, [])
@@ -352,9 +180,25 @@ export default function App() {
   const findPageById = useCallback((subId: string) => {
     for (const parent of heroItems) {
       const sub = parent.subItems?.find(s => s.id === subId)
-      if (sub && !sub.href) return { parent, sub }
+      if (sub && !sub.href && !sub.keepMenu) return { parent, sub }
     }
     return null
+  }, [])
+
+  const scrollToContent = useCallback(() => {
+    let tries = 0
+    const tick = () => {
+      const el = scrollRef.current
+      if (!el) return
+      const target = window.innerHeight
+      if (el.scrollHeight >= target * 1.8) {
+        el.scrollTo({ top: target, behavior: 'auto' })
+        if (el.scrollTop >= target - 8 || tries > 30) return
+      }
+      tries += 1
+      if (tries <= 30) window.setTimeout(tick, 60)
+    }
+    window.setTimeout(tick, 40)
   }, [])
 
   // On mount: restore page from URL hash (e.g. #mumu-v2)
@@ -364,14 +208,33 @@ export default function App() {
     if (hash && hash !== 'hero') {
       const page = findPageById(hash)
       if (page) {
+        const q = window.location.hash.indexOf('?')
+        pageQueryRef.current = q >= 0 ? window.location.hash.slice(q) : ''
+        isAnimating.current = true
         setActivePage(page)
-        setTimeout(() => {
-          scrollRef.current?.scrollTo({ top: window.innerHeight, behavior: 'auto' })
-        }, 100)
+        scrollToContent()
+        window.setTimeout(() => { isAnimating.current = false }, 2200)
       }
     }
     // #hero or no hash → stay at hero (top), which is default
-  }, [findPageById])
+    const onHash = () => {
+      const hash = window.location.hash.slice(1).split('?')[0]
+      if (!hash || hash === 'hero') {
+        isAnimating.current = true
+        scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+        window.setTimeout(() => { isAnimating.current = false }, 700)
+        return
+      }
+      const page = findPageById(hash)
+      if (!page) return
+      isAnimating.current = true
+      setActivePage(page)
+      scrollToContent()
+      window.setTimeout(() => { isAnimating.current = false }, 2200)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [findPageById, scrollToContent])
 
   // Listen for browser back/forward
   useEffect(() => {
@@ -391,13 +254,72 @@ export default function App() {
           return
         }
       }
-      // No subId or not found or #hero → go home
-      setActivePage(null)
+      // #hero keeps the remembered subpage mounted below the fold.
+      isAnimating.current = true
       scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+      window.setTimeout(() => { isAnimating.current = false }, 700)
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [findPageById])
+
+  const navItems = useMemo<GearNavItem[]>(() => {
+    const persist = (next: { medallions?: boolean; adam?: boolean; god?: boolean; lightning?: boolean; twitch?: boolean }) => {
+      writeEffects({
+        medallions: next.medallions ?? medallionsOn,
+        lightning: next.lightning ?? lightningOn,
+        twitch: next.twitch ?? twitchOn,
+      })
+    }
+    // Eight satellites: index 5 sits at the bottom of the wheel.
+    const effects: GearNavItem = {
+      label: 'Effects',
+      icon: '✨',
+      innardSrc: '/icons/effects/menu-cog.svg',
+      subItems: [
+        {
+          id: 'effects-medallions',
+          label: medallionsOn ? 'Medallions on' : 'Medallions off',
+          icon: '◎',
+          keepMenu: true,
+          innardSrc: '/icons/effects/medallion-2.svg',
+          innardBg: '#2a2114',
+          onClick: () => {
+            const next = !medallionsOn
+            setMedallionsOn(next)
+            persist({ medallions: next })
+          },
+        },
+        {
+          id: 'effects-lightning',
+          label: lightningOn ? 'Lightning on' : 'Lightning off',
+          icon: '⚡',
+          keepMenu: true,
+          innardSrc: '/icons/effects/lightning-3.svg',
+          innardBg: '#2a2114',
+          onClick: () => {
+            const next = !lightningOn
+            setLightningOn(next)
+            persist({ lightning: next })
+          },
+        },
+        {
+          id: 'effects-twitch',
+          label: twitchOn ? 'Twitch on' : 'Twitch off',
+          icon: '↻',
+          keepMenu: true,
+          innardSrc: '/icons/effects/twitch-5.svg',
+          innardBg: '#2a2114',
+          onClick: () => {
+            const next = !twitchOn
+            setTwitchOn(next)
+            persist({ twitch: next })
+          },
+        },
+      ],
+    }
+    return [...heroItems.slice(0, 5), effects, ...heroItems.slice(5)]
+  }, [medallionsOn, lightningOn, twitchOn])
 
   const handleNavigate = useCallback((parent: GearNavItem, sub: GearSubItem) => {
     // External links open in new tab, don't scroll to ContentPage
@@ -405,32 +327,38 @@ export default function App() {
       window.open(sub.href, '_blank', 'noopener')
       return
     }
+    if (sub.keepMenu) return
     // Set animation lock IMMEDIATELY to prevent snap logic from fighting
     isAnimating.current = true
-    setActivePage({ parent, sub })
-    setMenuOpen(false)
+    const samePage = activePageRef.current?.sub.id === sub.id
+    if (!samePage) {
+      contentScrollRef.current = 0
+      pageQueryRef.current = ''
+      stableZoneRef.current = 'content'
+      setActivePage({ parent, sub })
+    }
     // Push URL state
     if (sub.id) {
       window.history.pushState({ subId: sub.id }, '', `#${sub.id}`)
     }
-    // Smooth scroll to content — delay slightly to ensure DOM has rendered content
-    setTimeout(() => {
-      scrollRef.current?.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
-    }, 50)
+    if (samePage) {
+      const target = Math.max(window.innerHeight, contentScrollRef.current || window.innerHeight)
+      scrollRef.current?.scrollTo({ top: target, behavior: 'smooth' })
+    } else {
+      // Smooth scroll to content — delay slightly to ensure DOM has rendered content
+      scrollToContent()
+    }
     // Release animation lock after scroll settles
     setTimeout(() => { isAnimating.current = false }, 1500)
-  }, [])
+  }, [scrollToContent])
 
   const handleBackToTop = useCallback(() => {
+    const el = scrollRef.current
+    if (el && el.scrollTop >= window.innerHeight) contentScrollRef.current = el.scrollTop
     isAnimating.current = true
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-    // Push #hero URL
+    el?.scrollTo({ top: 0, behavior: 'smooth' })
     window.history.pushState({ hero: true }, '', '#hero')
-    // Release lock + clear page after scroll settles
-    setTimeout(() => {
-      isAnimating.current = false
-      setActivePage(null)
-    }, 800)
+    setTimeout(() => { isAnimating.current = false }, 800)
   }, [])
 
   // ─── Single scroll handler — always active ──────────────────
@@ -450,6 +378,16 @@ export default function App() {
         const sy = el.scrollTop
         const vh = window.innerHeight
         const progress = Math.min(sy / vh, 1) // 0 = hero centered, 1 = content visible
+        const heroNow = sy < vh * 0.45
+        if (heroNow !== atHeroRef.current) {
+          atHeroRef.current = heroNow
+          setAtHero(heroNow)
+          const pageId = activePageRef.current?.sub.id
+          const hash = window.location.hash
+          if (hash.includes('?')) pageQueryRef.current = hash.slice(hash.indexOf('?'))
+          if (heroNow) window.history.replaceState({ hero: true }, '', '#hero')
+          else if (pageId) window.history.replaceState({ subId: pageId }, '', `#${pageId}${pageQueryRef.current}`)
+        }
 
         // Parallax: background at 1x, cog at ~0.35x
         bgEl.style.transform = `translateY(${-sy}px)`
@@ -471,24 +409,36 @@ export default function App() {
         const vh = window.innerHeight
         const progress = sy / vh
 
-        if (progress > 0.1 && progress < 0.5) {
-          // In upper dead zone → snap back to hero
-          // But NOT if we just navigated to a page (handleNavigate sets activePage before scroll starts)
+        if (!activePageRef.current) return
+        if (sy <= vh * 0.1) {
+          stableZoneRef.current = 'hero'
+          return
+        }
+        if (sy >= vh * 0.9) {
+          stableZoneRef.current = 'content'
+          contentScrollRef.current = sy
+          return
+        }
+        if (progress < 0.5) {
+          // Upper dead zone snaps back to the hero. The subpage stays mounted.
           isAnimating.current = true
           el.scrollTo({ top: 0, behavior: 'smooth' })
           setTimeout(() => {
             isAnimating.current = false
-            // Only clear page if we actually snapped back (scroll is near top)
-            if (el.scrollTop < window.innerHeight * 0.1) {
-              setActivePage(null)
-              window.history.pushState({ hero: true }, '', '#hero')
-            }
+            stableZoneRef.current = 'hero'
           }, 600)
-        } else if (progress >= 0.5 && progress < 0.9) {
-          // In lower dead zone → snap to content
+        } else {
+          // Lower dead zone snaps to the subpage. Coming back from the hero
+          // restores the last settled subpage scroll position.
           isAnimating.current = true
-          el.scrollTo({ top: vh, behavior: 'smooth' })
-          setTimeout(() => { isAnimating.current = false }, 600)
+          const target = stableZoneRef.current === 'hero'
+            ? Math.max(vh, contentScrollRef.current || vh)
+            : vh
+          el.scrollTo({ top: target, behavior: 'smooth' })
+          setTimeout(() => {
+            isAnimating.current = false
+            stableZoneRef.current = 'content'
+          }, 600)
         }
       }, 150) // 150ms debounce — wait for scroll to actually stop
     }
@@ -506,14 +456,6 @@ export default function App() {
     }
   }, []) // No dependencies — refs are stable, never re-creates
 
-  // Reset transforms when activePage clears (returning to hero)
-  useEffect(() => {
-    if (!activePage && bgRef.current && cogRef.current) {
-      bgRef.current.style.transform = 'translateY(0px)'
-      cogRef.current.style.transform = 'translateY(0px)'
-      cogRef.current.style.opacity = '1'
-    }
-  }, [activePage])
 
   return (
     <div
@@ -522,7 +464,7 @@ export default function App() {
       style={{ background: 'linear-gradient(180deg, #D6DAF0 0%, #C9CEE8 50%, #BCC2E0 100%)' }}
     >
       {/* ─── Fixed background (parallax 1x) ─── */}
-      <div className="fixed inset-0 z-0">
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <div
           ref={bgRef}
           className="absolute inset-0"
@@ -532,34 +474,17 @@ export default function App() {
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
-            <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ opacity: menuOpen ? 0 : 1, transition: 'opacity 0.4s' }}>
-              <div className="absolute h-[2px] w-[55%] left-0 top-[33%] opacity-20" style={{ background: 'linear-gradient(90deg, #8890b8, transparent)' }} />
-              <div className="absolute h-[1px] w-[40%] left-0 top-[36%] opacity-15" style={{ background: 'linear-gradient(90deg, #9aa0c8, transparent)' }} />
-              <div className="absolute h-[2px] w-[50%] right-0 top-[64%] opacity-20" style={{ background: 'linear-gradient(270deg, #8890b8, transparent)' }} />
-              <div className="absolute h-[1px] w-[35%] right-0 top-[67%] opacity-15" style={{ background: 'linear-gradient(270deg, #9aa0c8, transparent)' }} />
-            </div>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style={{ width: 520, height: 520 }}>
-              <div className="absolute inset-0 rounded-full opacity-15" style={{ border: '1px solid rgba(100,110,160,0.4)', animation: 'gearPulse 4s ease-in-out infinite' }} />
-              <div className="absolute rounded-full opacity-10" style={{ inset: -35, border: '1px solid rgba(100,110,160,0.3)', animation: 'gearPulse 4s ease-in-out infinite 1s' }} />
-            </div>
-
-            {/* PSC figures + lightning — togglable */}
-            {pepesEnabled && (
-              <>
-                <img
-                  src="/images/pscLeft.png"
-                  alt=""
-                  className="absolute bottom-0 left-0 pointer-events-none"
-                  style={{ height: '55%', objectFit: 'contain', objectPosition: 'bottom left' }}
+            <PepePair visible={medallionsOn} />
+            {(lightningOn || twitchOn) && (
+              <Suspense fallback={null}>
+                <LightningBolt
+                  visible={menuOpen && atHero && (lightningOn || twitchOn)}
+                  draw={lightningOn}
+                  satCount={navItems.length}
+                  touchStep={lightningStep}
+                  setTouchStep={setLightningStep}
                 />
-                <img
-                  src="/images/pscRight.png"
-                  alt=""
-                  className="absolute top-0 right-0 pointer-events-none"
-                  style={{ height: '55%', objectFit: 'contain', objectPosition: 'top right' }}
-                />
-                <LightningBolt visible={menuOpen} satCount={heroItems.length} touchStep={lightningStep} setTouchStep={setLightningStep} />
-              </>
+              </Suspense>
             )}
           </div>
         </div>
@@ -574,31 +499,18 @@ export default function App() {
         <GearHero
           title="COG WORKS"
           subtitle="Engineering the Future"
-          items={heroItems}
+          items={navItems}
           onNavigate={handleNavigate}
           transparentBg
-          onCenterClick={activePage ? handleBackToTop : undefined}
-          onMenuToggle={(open: boolean) => { setMenuOpen(open); if (!open) setLightningStep(-1) }}
           lightningStep={lightningStep}
+          twitchEnabled={twitchOn}
+          onCenterClick={activePage && !atHero ? handleBackToTop : undefined}
+          onMenuToggle={(open: boolean) => { setMenuOpen(open); if (!open) setLightningStep(-1) }}
         />
       </div>
 
       {/* ─── Scroll spacer (hero zone = 1 viewport height) ─── */}
       <div className="relative h-screen z-0 pointer-events-none">
-        {/* Suite/palette toggle — top-left of hero */}
-        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 pointer-events-auto flex border-2 border-[#2a2d40] bg-[#1a1d2e] rounded-sm overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
-          <button
-            onClick={() => setPepesEnabled(false)}
-            className={`px-3 py-2 text-xl sm:px-5 sm:py-3 sm:text-3xl cursor-pointer transition-colors ${!pepesEnabled ? 'bg-[#2a2d40] text-white' : 'text-gray-500 hover:text-white'}`}
-            title="Minimal theme"
-          >🤵</button>
-          <div className="w-px bg-[#2a2d40]" />
-          <button
-            onClick={() => setPepesEnabled(true)}
-            className={`px-3 py-2 text-xl sm:px-5 sm:py-3 sm:text-3xl cursor-pointer transition-colors ${pepesEnabled ? 'bg-[#2a2d40] text-white' : 'text-gray-500 hover:text-white'}`}
-            title="Sistine theme"
-          >🎨</button>
-        </div>
         {/* Wallet Connect — bottom-right of hero */}
         <div className="absolute bottom-6 right-6 z-30 pointer-events-auto">
           <button
@@ -640,8 +552,11 @@ export default function App() {
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
             <div className="relative pb-24">
+              <Suspense fallback={<div style={{ padding: 48, textAlign: 'center', fontFamily: "'DM Mono', monospace", color: '#4a4d5a' }}>Loading…</div>}>
               {(activePage.sub.id === 'mumu-mint' || activePage.sub.id === 'mumu-v2') ? (
                 <MumuGallery />
+              ) : activePage.sub.id === 'mumu-v1' ? (
+                <MumuV1Mint />
               ) : activePage.sub.id === 'whirlpool-stake' ? (
                 <StakingDashboard onNavigateSwap={navigateToSwap} />
               ) : activePage.sub.id === 'whirlpool-swap' ? (
@@ -651,17 +566,12 @@ export default function App() {
               ) : (
                 <ContentPage parent={activePage.parent.label} sub={activePage.sub.label} />
               )}
+              </Suspense>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <style>{`
-        @keyframes gearPulse {
-          0%, 100% { opacity: 0.15; transform: scale(1); }
-          50% { opacity: 0.3; transform: scale(1.05); }
-        }
-      `}</style>
     </div>
   )
 }

@@ -10,12 +10,13 @@
  * - Framer Motion animations
  */
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { parseEther } from 'viem'
 import { useToast } from '../components/Toast'
 import { useWhirlpool } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
+import SnapCarousel from '../components/SnapCarousel'
 // CardState type removed — no longer needed without modal
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -137,15 +138,31 @@ export default function SwapPage() {
     return map
   }, [allCardData])
 
+  const catalogCards = useMemo(() => allCardData.map((cd, index) => ({
+    id: index,
+    name: cd.name,
+    symbol: cd.type || '',
+    uri: cd.image || '',
+    address: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+    owner: '',
+    price: '0',
+    wavesReserve: '0',
+    cardReserve: '0',
+    myStake: '0',
+    myShares: '0',
+    myBalance: '0',
+  })), [allCardData])
+  const sourceCards = whirlpool.cards.length > 0 ? whirlpool.cards : catalogCards
+
   // Build on-chain lookup by name
   const onChainByName = useMemo(() => {
-    const map = new Map<string, typeof whirlpool.cards[0]>()
-    whirlpool.cards.forEach(c => map.set(c.name.toLowerCase(), c))
+    const map = new Map<string, typeof sourceCards[0]>()
+    sourceCards.forEach(c => map.set(c.name.toLowerCase(), c))
     return map
-  }, [whirlpool.cards])
+  }, [sourceCards])
 
   // Source of truth: ON-CHAIN data, enrich with cardData.json
-  const allPools: CardPool[] = useMemo(() => whirlpool.cards.map((chain) => {
+  const allPools: CardPool[] = useMemo(() => sourceCards.map((chain) => {
     const cd = cardDataByName.get(chain.name.toLowerCase())
     const price = parseFloat(chain.price) || 0
     const totalStaked = parseFloat(chain.cardReserve) || 0
@@ -165,7 +182,7 @@ export default function SwapPage() {
       topStakers: owner ? [{ address: shortAddr(owner), shares: ownerShares, percentage: 100 }] : [],
       stealAmount: Math.max(0, ownerShares * 0.51),
     }
-  }), [whirlpool.cards, cardDataByName])
+  }), [sourceCards, cardDataByName])
 
   const myCards: CardPool[] = useMemo(() => allPools.filter(pool => {
     const chain = onChainByName.get(pool.name.toLowerCase())
@@ -209,6 +226,45 @@ export default function SwapPage() {
     }
     return cards
   }, [marketSearch, activeTags, allPools])
+
+  const [marketVisible, setMarketVisible] = useState(12)
+  const marketMoreRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => { setMarketVisible(12) }, [marketSearch, activeTags])
+  useEffect(() => {
+    const node = marketMoreRef.current
+    if (!node) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) setMarketVisible(n => n + 12)
+    }, { rootMargin: '200px' })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [filteredMarket.length, marketVisible])
+  const visibleMarket = filteredMarket.slice(0, marketVisible)
+  const marketGridRef = useRef<HTMLDivElement | null>(null)
+  const [marketCardWidth, setMarketCardWidth] = useState(240)
+  useEffect(() => {
+    let observer: ResizeObserver | null = null
+    const attach = () => {
+      const node = marketGridRef.current
+      if (!node) return
+      observer?.disconnect()
+      const measure = () => {
+        const width = Math.floor(node.clientWidth)
+        if (width > 0) setMarketCardWidth(prev => (prev === width ? prev : width))
+      }
+      measure()
+      observer = new ResizeObserver(measure)
+      observer.observe(node)
+    }
+    attach()
+    window.addEventListener('resize', attach)
+    window.addEventListener('orientationchange', attach)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', attach)
+      window.removeEventListener('orientationchange', attach)
+    }
+  }, [filteredMarket.length])
 
   const toggleSelect = (id: number) => {
     setSelectedIds(prev => {
@@ -370,7 +426,7 @@ export default function SwapPage() {
   }
 
   return (
-    <div style={{ width: '100%', margin: '60px 0 32px', padding: '0 24px', position: 'relative', minHeight: '100vh' }}>
+    <div className="page-shell" style={{ width: '100%', margin: '60px 0 32px', padding: '0 24px', position: 'relative', minHeight: '100vh' }}>
 
       {/* ── Header ── */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -430,15 +486,18 @@ export default function SwapPage() {
         ))}
       </div>
 
-      {/* ── Main Layout: 3 columns ── */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: '1fr 1fr 1fr', 
-        gap: 16,
-        alignItems: 'stretch',
-        maxWidth: '100vw',
-        overflow: 'hidden',
-      }}>
+      {/* ── Main Layout: 3 columns, carousel on phones ── */}
+      <SnapCarousel
+        labels={['Inventory', 'Stage', 'Market']}
+        desktopStyle={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)',
+          gap: 16,
+          alignItems: 'stretch',
+          width: '100%',
+          maxWidth: '100%',
+        }}
+      >
 
         {/* ─── LEFT: My Inventory ─── */}
         <div style={{
@@ -446,7 +505,7 @@ export default function SwapPage() {
           border: '1px solid rgba(200,165,90,0.2)',
           borderRadius: 4,
           padding: 20,
-          maxHeight: 'calc(100vh - 280px)',
+          maxHeight: 'min(640px, calc(100dvh - 180px))',
           display: 'flex',
           flexDirection: 'column',
         }}>
@@ -1106,10 +1165,14 @@ export default function SwapPage() {
           background: 'linear-gradient(180deg, #2a2d3a, #1a1d2e, #22252f)',
           border: '1px solid rgba(200,165,90,0.2)',
           borderRadius: 4,
-          padding: 20,
-          maxHeight: 'calc(100vh - 280px)',
+          padding: 16,
+          maxHeight: 'min(640px, calc(100dvh - 180px))',
           display: 'flex',
           flexDirection: 'column',
+          minWidth: 0,
+          width: '100%',
+          overflow: 'hidden',
+          boxSizing: 'border-box',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{
@@ -1325,14 +1388,19 @@ export default function SwapPage() {
             })}
           </div>
 
-          {/* Card grid — simple 2-col with min 250px */}
-          <div style={{ 
+          {/* Card grid — cards fill the market panel and stay centered */}
+          <div ref={marketGridRef} className="swap-market-grid" style={{ 
             flex: 1, 
             overflowY: 'auto',
+            overflowX: 'hidden',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+            gridTemplateColumns: 'minmax(0, 1fr)',
+            justifyItems: 'center',
             gap: 12,
-            paddingRight: 8,
+            width: '100%',
+            minWidth: 0,
+            padding: 0,
+            boxSizing: 'border-box',
           }}>
             {filteredMarket.length === 0 ? (
               <p style={{
@@ -1343,10 +1411,10 @@ export default function SwapPage() {
                 padding: '40px 0',
                 gridColumn: '1 / -1',
               }}>
-                {whirlpool.cards.length === 0 ? 'Loading cards...' : 'No cards match'}
+                {whirlpool.cards.length === 0 && allCardData.length === 0 ? 'Loading cards...' : 'No cards match'}
               </p>
             ) : (
-              filteredMarket.map((card) => {
+              visibleMarket.map((card) => {
                 const isTarget = targetId === card.id
                 const isHovered = hoveredMarketCard === card.name
                 return (
@@ -1373,13 +1441,16 @@ export default function SwapPage() {
                     style={{
                       cursor: 'pointer',
                       position: 'relative',
+                      width: marketCardWidth,
+                      maxWidth: '100%',
                       border: isTarget ? '2px solid #c8a55a' : '2px solid transparent',
                       borderRadius: 4,
                       boxShadow: isTarget ? '0 0 15px rgba(200,165,90,0.4)' : 'none',
                       transition: 'all 0.2s',
+                      boxSizing: 'border-box',
                     }}
                   >
-                    <CardFromData name={card.name} width={250} fallbackData={buildFallbackCard(card.name)} />
+                    <CardFromData name={card.name} width={marketCardWidth} fallbackData={buildFallbackCard(card.name)} />
 
                     {/* Activity hover overlay */}
                     {isHovered && (
@@ -1506,8 +1577,9 @@ export default function SwapPage() {
               })
             )}
           </div>
+          {marketVisible < filteredMarket.length && <div ref={marketMoreRef} style={{ height: 20 }} />}
         </div>
-      </div>
+      </SnapCarousel>
 
     </div>
   )

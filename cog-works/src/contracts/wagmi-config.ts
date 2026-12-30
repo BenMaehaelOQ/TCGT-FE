@@ -2,6 +2,7 @@ import { http, createConfig } from 'wagmi';
 import { mainnet } from 'wagmi/chains';
 import { injected } from 'wagmi/connectors';
 import { getAnvilRpcUrl } from './anvil-rpc';
+import { getMainnetRpcUrl } from '../lib/mainnet';
 
 const anvilRpcUrl = getAnvilRpcUrl();
 
@@ -24,7 +25,7 @@ export const config = createConfig({
     injected(), // Rabby, MetaMask, etc.
   ],
   transports: {
-    [anvilChain.id]: http(anvilRpcUrl),
-    [mainnet.id]: http(),
+    [anvilChain.id]: http(anvilRpcUrl, { batch: true }),
+    [mainnet.id]: http(getMainnetRpcUrl()),
   },
 });

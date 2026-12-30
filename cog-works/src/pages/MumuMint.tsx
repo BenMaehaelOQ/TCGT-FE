@@ -319,7 +319,7 @@ export default function MumuMint() {
             onMouseLeave={e => (e.currentTarget.style.borderColor = '#2a2d40')}
           >
             <img
-              src={`/images/mumuFrensv2Images/${img.file}`}
+              src={`/images/mumuFrensv2Images/thumbs/${img.file.replace(/\.png$/i, '.webp')}`}
               alt={img.name || `Mumu #${i + 1}`}
               loading="lazy"
               style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }}

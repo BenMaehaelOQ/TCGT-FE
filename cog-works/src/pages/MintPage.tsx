@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { CARD_PARTS, createDefaultCard } from '../marketplace/editor/types'
 import type { CardEditorData } from '../marketplace/editor/types'
 import CogPartSelector from '../components/CogPartSelector'
 import CogPartEditor from '../components/CogPartEditor'
 import CardPreview from '../marketplace/editor/CardPreview'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
+import SnapCarousel from '../components/SnapCarousel'
 import WhirlpoolTerminal from '../components/WhirlpoolTerminal'
 import { useWhirlpool } from '../hooks/useWhirlpool'
 import { invalidateCardData } from '../hooks/useCardData'
@@ -61,6 +62,19 @@ export default function MintPage() {
 
   const symbol = useMemo(() => generateSymbol(card.name), [card.name])
   const canMint = card.name.trim().length > 0 && whirlpool.isConnected && !minting
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && (window.innerWidth < 900 || window.innerHeight < 620))
+  useEffect(() => {
+    const update = () => {
+      setCompact(window.innerWidth < 900 || window.innerHeight < 620)
+    }
+    update()
+    window.addEventListener('resize', update)
+    window.addEventListener('orientationchange', update)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('orientationchange', update)
+    }
+  }, [])
 
   const handleMint = async () => {
     if (minting) return
@@ -118,20 +132,53 @@ export default function MintPage() {
 
   return (
     <>
-    <div style={{ marginTop: 60, width: '100%', minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center' }}>
-      <div style={{
+    <div className={`page-shell mint-shell${compact ? ' is-compact' : ''}`} style={{ marginTop: compact ? 36 : 60, width: '100%', minHeight: 'calc(100dvh - 60px)', display: 'flex', alignItems: 'flex-start' }}>
+      <SnapCarousel
+        labels={compact ? ['Parts', 'Preview'] : ['Parts', 'Preview', 'Editor']}
+        desktopStyle={{
           display: 'flex',
           justifyContent: 'space-evenly',
           alignItems: 'flex-start',
           width: '100%',
-        }}>
-          {/* Left — Part Selector + Terminal */}
-          <div style={{ width: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        }}
+      >
+          {/* Left — Part Selector, plus editor forms on phones */}
+          <div style={{ width: '100%', maxWidth: compact ? '100%' : 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <CogPartSelector
               parts={CARD_PARTS}
               selectedPart={selectedPart}
               onSelectPart={setSelectedPart}
             />
+            {compact ? (
+              <>
+              <CogPartEditor
+                part={selectedPart}
+                partSchema={CARD_PARTS[selectedPart]}
+                card={card}
+                onUpdateField={updateField}
+                onUpdateFields={updateFields}
+              />
+              <button
+                onClick={handleMint}
+                disabled={!canMint}
+                style={{
+                  width: '100%',
+                  padding: '14px 20px',
+                  background: canMint ? 'linear-gradient(135deg, #c8a55a, #e8c56a)' : 'linear-gradient(135deg, #2a2d3a, #1a1d2e)',
+                  border: `2px solid ${canMint ? '#c8a55a' : '#3a3d4a'}`,
+                  borderRadius: 2,
+                  color: canMint ? '#1a1d2e' : '#4a4d5a',
+                  fontFamily: "'Cinzel', serif",
+                  fontSize: 16,
+                  fontWeight: 900,
+                  letterSpacing: 2,
+                  cursor: canMint ? 'pointer' : 'not-allowed',
+                }}
+              >
+                {!whirlpool.isConnected ? 'CONNECT WALLET' : minting ? 'FORGING...' : 'FORGE CARD'}
+              </button>
+              </>
+            ) : (
             <div style={{
               height: 300,
               borderRadius: 4,
@@ -143,6 +190,7 @@ export default function MintPage() {
             }}>
               <WhirlpoolTerminal logs={whirlpool.logs} onClear={whirlpool.clearLogs} />
             </div>
+            )}
           </div>
 
           {/* Center — Live Preview */}
@@ -150,8 +198,9 @@ export default function MintPage() {
             <CardPreview card={card} />
           </div>
 
-          {/* Right — Part Editor + Mint */}
-          <div style={{ width: 280, flexShrink: 0 }}>
+          {/* Right — Part Editor + Mint. Phones keep these forms on the Parts panel. */}
+          {!compact && (
+          <div style={{ width: '100%', maxWidth: 280, flexShrink: 0 }}>
             <CogPartEditor
               part={selectedPart}
               partSchema={CARD_PARTS[selectedPart]}
@@ -233,7 +282,8 @@ export default function MintPage() {
 
             <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
           </div>
-        </div>
+          )}
+      </SnapCarousel>
       </div>
 
       {/* Mint Success Modal */}
@@ -285,6 +335,7 @@ export default function MintPage() {
                 <CardFromData
                   name={whirlpool.lastCreatedCard.name}
                   width={220}
+                  artQuality="full"
                   fallbackData={buildFallbackCard(whirlpool.lastCreatedCard.name, whirlpool.lastCreatedCard.symbol, whirlpool.lastCreatedCard.editorData)}
                 />
               </div>
