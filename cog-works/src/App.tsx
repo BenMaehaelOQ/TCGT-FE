@@ -289,6 +289,7 @@ export default function App() {
           keepMenu: true,
           innardSrc: '/icons/effects/medallion-1.svg',
           innardBg: medallionsOn ? '#1d4d3a' : '#3a2430',
+          innardOpacity: medallionsOn ? 1 : 0.38,
           onClick: () => {
             const next = !medallionsOn
             setMedallionsOn(next)
@@ -306,6 +307,7 @@ export default function App() {
           keepMenu: true,
           innardSrc: '/icons/effects/lightning-1.svg',
           innardBg: lightningOn ? '#1d3a4d' : '#2a2d40',
+          innardOpacity: lightningOn ? 1 : 0.38,
           onClick: () => {
             const next = !lightningOn
             setLightningOn(next)
@@ -319,6 +321,7 @@ export default function App() {
           keepMenu: true,
           innardSrc: '/icons/effects/twitch-1.svg',
           innardBg: twitchOn ? '#3d3420' : '#2a2d40',
+          innardOpacity: twitchOn ? 1 : 0.38,
           onClick: () => {
             const next = !twitchOn
             setTwitchOn(next)
