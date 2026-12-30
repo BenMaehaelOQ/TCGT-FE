@@ -5,12 +5,17 @@
   --filter-gap: 8px;
   --filter-font: 13px;
   container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.card-filter-row {
   display: flex;
   align-items: center;
   gap: var(--filter-gap);
   width: 100%;
   min-width: 0;
-  box-sizing: border-box;
 }
 
 .card-filter-bar.is-sticky {
@@ -119,11 +124,11 @@
 }
 
 @container (max-width: 720px) {
-  .card-filter-bar {
+  .card-filter-row {
     flex-wrap: wrap;
   }
   .card-filter-search {
-    flex: 1 1 100%;
+    flex: 1 0 100%;
     order: 1;
   }
   .card-filter-selects {
@@ -156,11 +161,11 @@
 }
 
 @media (max-width: 760px) {
-  .card-filter-bar {
+  .card-filter-row {
     flex-wrap: wrap;
   }
   .card-filter-search {
-    flex: 1 1 100%;
+    flex: 1 0 100%;
     order: 1;
   }
   .card-filter-selects {
