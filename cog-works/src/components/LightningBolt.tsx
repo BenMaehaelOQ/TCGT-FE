@@ -96,9 +96,38 @@ function clockwiseFromTwelve(x: number, y: number, cx: number, cy: number) {
   return (Math.atan2(x - cx, cy - y) + Math.PI * 2) % (Math.PI * 2)
 }
 
-/** Live ring order: clockwise, starting at the cog nearest 12 o'clock.
- *  Open effects-submenu cogs are inserted right after the bottom effects cog. */
-function readChain(canvas: HTMLCanvasElement | null): { center: Point; nodes: ChainNode[] } | null {
+function cornerPoint(selector: string, fallback: Point, canvasRect: DOMRect): Point {
+  const el = document.querySelector(selector)
+  if (el) return rectCenter(el, canvasRect)
+  return [
+    (fallback[0] / 100) * canvasRect.width / canvasRect.width * 100,
+    (fallback[1] / 100) * canvasRect.height / canvasRect.height * 100,
+  ]
+}
+
+function nearestIndex(nodes: ChainNode[], origin: Point) {
+  let best = 0
+  let bestDist = Infinity
+  nodes.forEach((node, i) => {
+    const dist = Math.hypot(node.x - origin[0], node.y - origin[1])
+    if (dist < bestDist) { bestDist = dist; best = i }
+  })
+  return best
+}
+
+function clockwiseHalf(nodes: ChainNode[], start: number, stop: number) {
+  const half: ChainNode[] = []
+  let i = start
+  while (i !== stop) {
+    half.push(nodes[i])
+    i = (i + 1) % nodes.length
+  }
+  return half
+}
+
+/** Two clockwise halves. Each starts at the ring cog nearest its corner.
+ *  Open effects-submenu cogs stay with the half that contains the bottom cog. */
+function readChain(canvas: HTMLCanvasElement | null): { center: Point; godOrigin: Point; adamOrigin: Point; godHalf: ChainNode[]; adamHalf: ChainNode[] } | null {
   const centerEl = document.querySelector('[data-cog-center]')
   const satEls = Array.from(document.querySelectorAll('[data-cog-sat]'))
   if (!centerEl || satEls.length === 0) return null
@@ -114,25 +143,33 @@ function readChain(canvas: HTMLCanvasElement | null): { center: Point; nodes: Ch
       angle: clockwiseFromTwelve(x, y, center[0], center[1]),
     }
   }).sort((a, b) => a.angle - b.angle)
-  let start = 0
-  let best = Infinity
-  sats.forEach((sat, i) => {
-    const dist = Math.min(sat.angle, Math.PI * 2 - sat.angle)
-    if (dist < best) { best = dist; start = i }
-  })
-  const ordered = sats.slice(start).concat(sats.slice(0, start))
   const subs = Array.from(document.querySelectorAll('[data-cog-fx-sub]')).map((el) => {
     const [x, y] = rectCenter(el, canvasRect)
     return { x, y, satIndex: -1, angle: clockwiseFromTwelve(x, y, center[0], center[1]) }
   }).sort((a, b) => a.angle - b.angle)
   const nodes: ChainNode[] = []
-  for (const sat of ordered) {
+  for (const sat of sats) {
     nodes.push({ x: sat.x, y: sat.y, satIndex: sat.satIndex })
     if (sat.effects && subs.length > 0) {
       for (const sub of subs) nodes.push({ x: sub.x, y: sub.y, satIndex: sat.satIndex })
     }
   }
-  return { center, nodes }
+  const godOrigin = cornerPoint('[data-pepe-god]', [92, 8], canvasRect)
+  const adamOrigin = cornerPoint('[data-pepe-adam]', [8, 92], canvasRect)
+  let godStart = nearestIndex(nodes, godOrigin)
+  let adamStart = nearestIndex(nodes, adamOrigin)
+  if (godStart === adamStart) adamStart = (adamStart + 1) % nodes.length
+  return {
+    center,
+    godOrigin,
+    adamOrigin,
+    godHalf: clockwiseHalf(nodes, godStart, adamStart),
+    adamHalf: clockwiseHalf(nodes, adamStart, godStart),
+  }
+}
+
+function halfLength(chain: { godHalf: ChainNode[]; adamHalf: ChainNode[] }) {
+  return Math.max(chain.godHalf.length, chain.adamHalf.length)
 }
 
 export default function LightningBolt({ visible, draw = true, satCount = 6, touchStep, setTouchStep }: { visible: boolean; draw?: boolean; satCount?: number; touchStep: number; setTouchStep: Dispatch<SetStateAction<number>> }) {
@@ -149,16 +186,24 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
   }, [visible, setTouchStep])
 
   useEffect(() => {
-    if (touchStep < 0 || pausedRef.current) return
-    const chain = readChain(canvasRef.current)
-    const len = chain?.nodes.length || chainLenRef.current
-    chainLenRef.current = len
-    if (touchStep > len) {
-      const t = setTimeout(() => setTouchStep(0), 800)
-      return () => clearTimeout(t)
+    if (touchStep < 0) return
+    let timer = 0
+    const schedule = () => {
+      const chain = readChain(canvasRef.current)
+      const len = chain ? halfLength(chain) : chainLenRef.current
+      chainLenRef.current = len
+      const delay = touchStep > len ? 800 : 250
+      timer = window.setTimeout(() => {
+        // A hidden or offscreen pause must not freeze the clock. Check again shortly.
+        if (pausedRef.current) {
+          schedule()
+          return
+        }
+        setTouchStep(touchStep > len ? 0 : touchStep + 1)
+      }, delay)
     }
-    const t = setTimeout(() => setTouchStep(s => s + 1), 250)
-    return () => clearTimeout(t)
+    schedule()
+    return () => window.clearTimeout(timer)
   }, [touchStep, setTouchStep])
 
   useEffect(() => {
@@ -178,32 +223,51 @@ export default function LightningBolt({ visible, draw = true, satCount = 6, touc
 
     const generate = () => {
       const chain = readChain(canvas)
-      if (chain) chainLenRef.current = chain.nodes.length
+      if (chain) chainLenRef.current = halfLength(chain)
       if (!draw || !chain || pausedRef.current || touchStep < 0) return
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        boltsRef.current = []
+        return
+      }
       const born = performance.now()
       const next: BoltDraw[] = []
-      let from = chain.center
-      let to = chain.center
-      if (touchStep < chain.nodes.length) {
-        to = [chain.nodes[touchStep].x, chain.nodes[touchStep].y]
-        if (touchStep > 0) from = [chain.nodes[touchStep - 1].x, chain.nodes[touchStep - 1].y]
-      } else {
-        const last = chain.nodes[chain.nodes.length - 1]
-        from = [last.x, last.y]
+      const maxLen = halfLength(chain)
+      const addStreak = (half: ChainNode[], origin: Point) => {
+        if (touchStep < half.length) {
+          const target = half[touchStep]
+          const from = touchStep === 0 ? origin : [half[touchStep - 1].x, half[touchStep - 1].y] as Point
+          const tx = target.x + (Math.random() - 0.5) * 2
+          const ty = target.y + (Math.random() - 0.5) * 2
+          for (let i = 0; i < 2; i++) {
+            const main = generateBoltPoints(from[0], from[1], tx, ty)
+            next.push({
+              main,
+              forks: [
+                generateForkPoints(main, 0.3 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
+                generateForkPoints(main, 0.6 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
+              ],
+              born,
+            })
+          }
+        } else if (touchStep === maxLen && half.length > 0) {
+          const last = half[half.length - 1]
+          const tx = chain.center[0] + (Math.random() - 0.5) * 2
+          const ty = chain.center[1] + (Math.random() - 0.5) * 2
+          for (let i = 0; i < 2; i++) {
+            const main = generateBoltPoints(last.x, last.y, tx, ty)
+            next.push({
+              main,
+              forks: [
+                generateForkPoints(main, 0.3 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
+                generateForkPoints(main, 0.6 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
+              ],
+              born,
+            })
+          }
+        }
       }
-      const tx = to[0] + (Math.random() - 0.5) * 2
-      const ty = to[1] + (Math.random() - 0.5) * 2
-      for (let i = 0; i < 2; i++) {
-        const main = generateBoltPoints(from[0], from[1], tx, ty)
-        next.push({
-          main,
-          forks: [
-            generateForkPoints(main, 0.3 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
-            generateForkPoints(main, 0.6 + Math.random() * 0.2, tx + (Math.random() - 0.5) * 2, ty + (Math.random() - 0.5) * 2),
-          ],
-          born,
-        })
-      }
+      addStreak(chain.godHalf, chain.godOrigin)
+      addStreak(chain.adamHalf, chain.adamOrigin)
       boltsRef.current = next
     }
 

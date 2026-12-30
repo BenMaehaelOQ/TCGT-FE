@@ -116,6 +116,7 @@ function Cog({
   innardWebp,
   innardPoster,
   innardPosition,
+  spinMs = 800,
   children,
 }: {
   size: number
@@ -128,6 +129,7 @@ function Cog({
   innardPoster?: string
   innardPosition?: string
   rotation?: number
+  spinMs?: number
   children?: React.ReactNode
 }) {
   const innardSize = size * COG_INNARD_RATIO
@@ -139,7 +141,7 @@ function Cog({
         className="absolute inset-0 w-full h-full z-10 pointer-events-none"
         style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.5))' }}
         animate={{ rotate: rotation }}
-        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: spinMs / 1000, ease: [0.4, 0, 0.2, 1] }}
         draggable={false}
       />
       {innardSrc && (
@@ -297,34 +299,52 @@ export default function GearHero({
   const angleStep = (Math.PI * 2) / items.length
   const startAngle = -Math.PI * 0.75
 
-  // Zap twitch follows the clockwise lightning chain, starting at the cog nearest 12 o'clock.
+  // Two clockwise halves, matching the dual lightning streaks.
   const fxMenuOpen = activeSubmenu !== null && items[activeSubmenu]?.label === 'Effects'
-  const chainOrder = useMemo(() => {
+  const halves = useMemo(() => {
     const sats = items.map((_, i) => {
       const a = startAngle + angleStep * i
-      const cw = (a + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2)
-      return { idx: i, cw }
-    }).sort((a, b) => a.cw - b.cw)
-    let start = 0
-    let best = Infinity
-    sats.forEach((sat, i) => {
-      const dist = Math.min(sat.cw, Math.PI * 2 - sat.cw)
-      if (dist < best) { best = dist; start = i }
-    })
-    const ordered = sats.slice(start).concat(sats.slice(0, start)).map(s => s.idx)
-    const chain: number[] = []
-    for (const idx of ordered) {
-      chain.push(idx)
-      if (fxMenuOpen && items[idx]?.label === 'Effects') chain.push(idx, idx, idx)
+      return { idx: i, x: Math.cos(a), y: Math.sin(a), angle: (a + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2) }
+    }).sort((a, b) => a.angle - b.angle)
+    const nodes: { idx: number; x: number; y: number }[] = []
+    for (const sat of sats) {
+      nodes.push(sat)
+      if (fxMenuOpen && items[sat.idx]?.label === 'Effects') {
+        nodes.push({ idx: sat.idx, x: sat.x, y: sat.y }, { idx: sat.idx, x: sat.x, y: sat.y }, { idx: sat.idx, x: sat.x, y: sat.y })
+      }
     }
-    return chain
+    const nearest = (x: number, y: number) => {
+      let best = 0
+      let bestDist = Infinity
+      nodes.forEach((node, i) => {
+        const dist = Math.hypot(node.x - x, node.y - y)
+        if (dist < bestDist) { bestDist = dist; best = i }
+      })
+      return best
+    }
+    // Top-right and bottom-left corners, in the same screen space as the ring.
+    let godStart = nearest(1, -1)
+    let adamStart = nearest(-1, 1)
+    if (godStart === adamStart) adamStart = (adamStart + 1) % nodes.length
+    const half = (start: number, stop: number) => {
+      const out: number[] = []
+      let i = start
+      while (i !== stop) {
+        out.push(nodes[i].idx)
+        i = (i + 1) % nodes.length
+      }
+      return out
+    }
+    return { god: half(godStart, adamStart), adam: half(adamStart, godStart) }
   }, [items, startAngle, angleStep, fxMenuOpen])
 
-  const touchedSatIdx = twitchEnabled && lightningStep >= 0 && lightningStep < chainOrder.length
-    ? chainOrder[lightningStep]
-    : -1
-
-  const allTouched = twitchEnabled && lightningStep >= chainOrder.length
+  const halfLen = Math.max(halves.god.length, halves.adam.length)
+  const touchedSats = new Set<number>()
+  if (twitchEnabled && lightningStep >= 0 && lightningStep < halfLen) {
+    if (lightningStep < halves.god.length) touchedSats.add(halves.god[lightningStep])
+    if (lightningStep < halves.adam.length) touchedSats.add(halves.adam[lightningStep])
+  }
+  const allTouched = twitchEnabled && lightningStep >= halfLen
 
   return (
     <section
@@ -468,7 +488,7 @@ export default function GearHero({
                     transition={{ type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSatIdx === i ? 25 : 0)} />
+                    <Cog size={satSize} cogSrc={cogSrc} innardSrc={item.innardSrc || innardSrc} innardWebp={item.innardWebp} innardPoster={item.innardPoster} innardSpin={item.innardSpin} innardPosition={item.innardPosition} rotation={satRotations[i] + (touchedSats.has(i) ? 25 : 0)} spinMs={touchedSats.has(i) ? 180 : 800} />
                   </motion.div>
                 </div>
               </motion.div>

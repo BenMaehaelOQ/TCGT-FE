@@ -113,12 +113,14 @@ export default function PepePair({
         art={ADAM}
         label="Adam"
         className="pepe-art pepe-art-lower"
+        data-pepe-adam=""
         style={{ width: layout.size, height: layout.size, left: layout.inset, bottom: layout.inset }}
       />
       <Medallion
         art={GOD}
         label="God"
         className="pepe-art pepe-art-upper"
+        data-pepe-god=""
         style={{ width: layout.size, height: layout.size, right: layout.inset, top: layout.inset }}
       />
     </>
