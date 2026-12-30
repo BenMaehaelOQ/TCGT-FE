@@ -7,432 +7,424 @@
     "index": 1,
     "slug": "slight-of-hand"
   },
-  "Aboleth": {
-    "index": 2,
-    "slug": "aboleth"
-  },
-  "Acolyte": {
-    "index": 3,
-    "slug": "acolyte"
-  },
   "Air Elemental": {
-    "index": 4,
+    "index": 2,
     "slug": "air-elemental"
   },
   "Ancient Black Dragon": {
-    "index": 5,
+    "index": 3,
     "slug": "ancient-black-dragon"
   },
   "Ancient Brass Dragon": {
-    "index": 6,
+    "index": 4,
     "slug": "ancient-brass-dragon"
   },
   "Ancient Copper Dragon": {
-    "index": 7,
+    "index": 5,
     "slug": "ancient-copper-dragon"
   },
   "Ancient Gold Dragon": {
-    "index": 8,
+    "index": 6,
     "slug": "ancient-gold-dragon"
   },
   "Ancient Green Dragon": {
-    "index": 9,
+    "index": 7,
     "slug": "ancient-green-dragon"
   },
   "Ancient Red Dragon": {
-    "index": 10,
+    "index": 8,
     "slug": "ancient-red-dragon"
   },
   "Androsphinx": {
-    "index": 11,
+    "index": 9,
     "slug": "androsphinx"
   },
   "Animated Armor": {
-    "index": 12,
+    "index": 10,
     "slug": "animated-armor"
   },
   "Awakened Shrub": {
-    "index": 13,
+    "index": 11,
     "slug": "awakened-shrub"
   },
   "Bandit Captain": {
-    "index": 14,
+    "index": 12,
     "slug": "bandit-captain"
   },
   "Bat": {
-    "index": 15,
+    "index": 13,
     "slug": "bat"
   },
   "Behir": {
-    "index": 16,
+    "index": 14,
     "slug": "behir"
   },
   "Berserker": {
-    "index": 17,
+    "index": 15,
     "slug": "berserker"
   },
   "Black Pudding": {
-    "index": 18,
+    "index": 16,
     "slug": "black-pudding"
   },
   "Blood Hawk": {
-    "index": 19,
+    "index": 17,
     "slug": "blood-hawk"
   },
   "Bugbear": {
-    "index": 20,
+    "index": 18,
     "slug": "bugbear"
   },
   "Chimera": {
-    "index": 21,
+    "index": 19,
     "slug": "chimera"
   },
   "Chuul": {
-    "index": 22,
+    "index": 20,
     "slug": "chuul"
   },
   "Cloud Giant": {
-    "index": 23,
+    "index": 21,
     "slug": "cloud-giant"
   },
   "Cockatrice": {
-    "index": 24,
+    "index": 22,
     "slug": "cockatrice"
   },
   "Cult Fanatic": {
-    "index": 25,
+    "index": 23,
     "slug": "cult-fanatic"
   },
   "Darkmantle": {
-    "index": 26,
+    "index": 24,
     "slug": "darkmantle"
   },
   "Drow": {
-    "index": 27,
+    "index": 25,
     "slug": "drow"
   },
   "Druid": {
-    "index": 28,
+    "index": 26,
     "slug": "druid"
   },
   "Dryad": {
-    "index": 29,
+    "index": 27,
     "slug": "dryad"
   },
   "Efreeti": {
-    "index": 30,
+    "index": 28,
     "slug": "efreeti"
   },
   "Gelatinous Cube": {
-    "index": 31,
+    "index": 29,
     "slug": "gelatinous-cube"
   },
   "Giant Ape": {
-    "index": 32,
+    "index": 30,
     "slug": "giant-ape"
   },
   "Gibbering Mouther": {
-    "index": 33,
+    "index": 31,
     "slug": "gibbering-mouther"
   },
   "Goat": {
-    "index": 34,
+    "index": 32,
     "slug": "goat"
   },
   "Hell Hound": {
-    "index": 35,
+    "index": 33,
     "slug": "hell-hound"
   },
   "Homunculus": {
-    "index": 36,
+    "index": 34,
     "slug": "homunculus"
   },
   "Hydra": {
-    "index": 37,
+    "index": 35,
     "slug": "hydra"
   },
   "Ice Devil": {
-    "index": 38,
+    "index": 36,
     "slug": "ice-devil"
   },
   "Knight": {
-    "index": 39,
+    "index": 37,
     "slug": "knight"
   },
   "Lich": {
-    "index": 40,
+    "index": 38,
     "slug": "lich"
   },
   "Mastiff": {
-    "index": 41,
+    "index": 39,
     "slug": "mastiff"
   },
   "Minotaur": {
-    "index": 42,
+    "index": 40,
     "slug": "minotaur"
   },
   "Minotaur Skeleton": {
-    "index": 43,
+    "index": 41,
     "slug": "minotaur-skeleton"
   },
   "Orc": {
-    "index": 44,
+    "index": 42,
     "slug": "orc"
   },
   "Rat": {
-    "index": 45,
+    "index": 43,
     "slug": "rat"
   },
   "Remorhaz": {
-    "index": 46,
+    "index": 44,
     "slug": "remorhaz"
   },
   "Shadow": {
-    "index": 47,
+    "index": 45,
     "slug": "shadow"
   },
   "40till5": {
-    "index": 48,
+    "index": 46,
     "slug": "40till5"
   },
   "Aetos": {
-    "index": 49,
+    "index": 47,
     "slug": "aetos"
   },
   "Archangel": {
-    "index": 50,
+    "index": 48,
     "slug": "archangel"
   },
   "Archmage": {
-    "index": 51,
+    "index": 49,
     "slug": "archmage"
   },
   "Assassin": {
-    "index": 52,
+    "index": 50,
     "slug": "assassin"
   },
   "Badass Skag": {
-    "index": 53,
+    "index": 51,
     "slug": "badass-skag"
   },
   "Basilisk": {
-    "index": 54,
+    "index": 52,
     "slug": "basilisk"
   },
   "Beach Bum": {
-    "index": 55,
+    "index": 53,
     "slug": "beach-bum"
   },
   "Bloudraad, Spawn of Kek": {
-    "index": 56,
+    "index": 54,
     "slug": "bloudraad-spawn-of-kek"
   },
   "Bulette": {
-    "index": 57,
+    "index": 55,
     "slug": "bulette"
   },
   "Capricorn Callsong": {
-    "index": 58,
+    "index": 56,
     "slug": "capricorn-callsong"
   },
   "Centaur": {
-    "index": 59,
+    "index": 57,
     "slug": "centaur"
   },
   "Chort": {
-    "index": 60,
+    "index": 58,
     "slug": "chort"
   },
   "Crystal Golem": {
-    "index": 61,
+    "index": 59,
     "slug": "crystal-golem"
   },
   "Cyborg Hound": {
-    "index": 62,
+    "index": 60,
     "slug": "cyborg-hound"
   },
   "Deep Gnome  Svirfneblin": {
-    "index": 63,
+    "index": 61,
     "slug": "deep-gnome-svirfneblin"
   },
   "Demiurge": {
-    "index": 64,
+    "index": 62,
     "slug": "demiurge"
   },
   "Doppelganger": {
-    "index": 65,
+    "index": 63,
     "slug": "doppelganger"
   },
   "Earth Elemental": {
-    "index": 66,
+    "index": 64,
     "slug": "earth-elemental"
   },
   "Ent": {
-    "index": 67,
+    "index": 65,
     "slug": "ent"
   },
   "Ettercap": {
-    "index": 68,
+    "index": 66,
     "slug": "ettercap"
   },
   "Feelsix": {
-    "index": 69,
+    "index": 67,
     "slug": "feelsix"
   },
   "Flying Sword": {
-    "index": 70,
+    "index": 68,
     "slug": "flying-sword"
   },
   "Forest Spirit": {
-    "index": 71,
+    "index": 69,
     "slug": "forest-spirit"
   },
   "Frost Thrall": {
-    "index": 72,
+    "index": 70,
     "slug": "frost-thrall"
   },
   "Giant Elk": {
-    "index": 73,
+    "index": 71,
     "slug": "giant-elk"
   },
   "Gribble": {
-    "index": 74,
+    "index": 72,
     "slug": "gribble"
   },
   "Guardian Naga": {
-    "index": 75,
+    "index": 73,
     "slug": "guardian-naga"
   },
   "Imp": {
-    "index": 76,
+    "index": 74,
     "slug": "imp"
   },
   "Juror": {
-    "index": 77,
+    "index": 75,
     "slug": "juror"
   },
   "LSD Tollmaster": {
-    "index": 78,
+    "index": 76,
     "slug": "lsd-tollmaster"
   },
   "Lightning Phoenix": {
-    "index": 79,
+    "index": 77,
     "slug": "lightning-phoenix"
   },
   "Lion": {
-    "index": 80,
+    "index": 78,
     "slug": "lion"
   },
   "Lionsnake Demiurge": {
-    "index": 81,
+    "index": 79,
     "slug": "lionsnake-demiurge"
   },
   "Maelstrom": {
-    "index": 82,
+    "index": 80,
     "slug": "maelstrom"
   },
   "Mastodon": {
-    "index": 83,
+    "index": 81,
     "slug": "mastodon"
   },
   "Mecha Wyvern": {
-    "index": 84,
+    "index": 82,
     "slug": "mecha-wyvern"
   },
   "Moonwraith": {
-    "index": 85,
+    "index": 83,
     "slug": "moonwraith"
   },
   "Mr. F": {
-    "index": 86,
+    "index": 84,
     "slug": "mr-f"
   },
   "Night Hag": {
-    "index": 87,
+    "index": 85,
     "slug": "night-hag"
   },
   "Oni": {
-    "index": 88,
+    "index": 86,
     "slug": "oni"
   },
   "Pit Fiend": {
-    "index": 89,
+    "index": 87,
     "slug": "pit-fiend"
   },
   "Rakshasa": {
-    "index": 90,
+    "index": 88,
     "slug": "rakshasa"
   },
   "Raven": {
-    "index": 91,
+    "index": 89,
     "slug": "raven"
   },
   "Roko the Basilisk": {
-    "index": 92,
+    "index": 90,
     "slug": "roko-the-basilisk"
   },
   "Sacred Geometric Seal": {
-    "index": 93,
+    "index": 91,
     "slug": "sacred-geometric-seal"
   },
   "Sasquepe": {
-    "index": 94,
+    "index": 92,
     "slug": "sasquepe"
   },
   "Sea Hag": {
-    "index": 95,
+    "index": 93,
     "slug": "sea-hag"
   },
   "Shadow Assassin": {
-    "index": 96,
+    "index": 94,
     "slug": "shadow-assassin"
   },
   "Shadow Dragon": {
-    "index": 97,
+    "index": 95,
     "slug": "shadow-dragon"
   },
   "Skeleton Archer": {
-    "index": 98,
+    "index": 96,
     "slug": "skeleton-archer"
   },
   "Spy": {
-    "index": 99,
+    "index": 97,
     "slug": "spy"
   },
   "Steam Mephit": {
-    "index": 100,
+    "index": 98,
     "slug": "steam-mephit"
   },
   "Tarrasque": {
-    "index": 101,
+    "index": 99,
     "slug": "tarrasque"
   },
   "Temple of the Demiurge": {
-    "index": 102,
+    "index": 100,
     "slug": "temple-of-the-demiurge"
   },
   "Void Assassin": {
-    "index": 103,
+    "index": 101,
     "slug": "void-assassin"
   },
   "Volcatoise": {
-    "index": 104,
+    "index": 102,
     "slug": "volcatoise"
   },
   "Vrock": {
-    "index": 105,
+    "index": 103,
     "slug": "vrock"
   },
   "Water Elemental": {
-    "index": 106,
+    "index": 104,
     "slug": "water-elemental"
   },
   "Yostari": {
-    "index": 107,
+    "index": 105,
     "slug": "yostari"
   },
   "https://chasetheace.online/pepejackpot": {
-    "index": 108,
+    "index": 106,
     "slug": "https-chasetheace-online-pepejackpot"
   }
 }
