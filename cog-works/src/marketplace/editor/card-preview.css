@@ -257,6 +257,10 @@
   width: min(78vw, 280px);
   max-width: 280px;
 }
+@media (max-width: 900px), (max-height: 620px) {
+  .cog-part-side-cog { display: none; }
+}
+
 .mint-shell.is-compact .snap-slide {
   overflow-x: hidden;
   overflow-y: auto;
