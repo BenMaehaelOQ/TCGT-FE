@@ -483,14 +483,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
 
       {/* ── Card grid: open layout, cards breathe ── */}
       <p className="stake-count">Showing {Math.min(visibleCount, cards.length)} of {cards.length}</p>
-      <div className="stake-card-row" style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, clamp(220px, 28vw, 320px)), 1fr))',
-        gap: 20,
-        justifyItems: 'stretch',
-        width: '100%',
-        padding: 0,
-      }}>
+      <div className="stake-card-row">
         {/* WETH Pool Card — always first */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
