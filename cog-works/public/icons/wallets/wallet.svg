@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Wallet">
+  <rect width="128" height="128" rx="64" fill="#1a1d2e"/>
+  <rect x="22" y="38" width="84" height="58" rx="12" fill="#c8a55a"/>
+  <rect x="22" y="30" width="70" height="22" rx="8" fill="#e8c56a"/>
+  <rect x="68" y="54" width="38" height="26" rx="8" fill="#8a6d2b"/>
+  <circle cx="88" cy="67" r="5" fill="#f0e6d0"/>
+</svg>

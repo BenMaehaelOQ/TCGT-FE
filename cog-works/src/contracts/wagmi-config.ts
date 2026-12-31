@@ -1,6 +1,6 @@
 import { http, createConfig } from 'wagmi';
 import { mainnet } from 'wagmi/chains';
-import { injected } from 'wagmi/connectors';
+import { coinbaseWallet, injected } from 'wagmi/connectors';
 import { getAnvilRpcUrl } from './anvil-rpc';
 import { getMainnetRpcUrl } from '../lib/mainnet';
 
@@ -22,8 +22,13 @@ export const anvilChain = {
 export const config = createConfig({
   chains: [anvilChain, mainnet],
   connectors: [
-    injected(), // Rabby, MetaMask, etc.
+    injected(), // Existing mint, stake, and swap prompts still use the injected connector.
+    coinbaseWallet({
+      appName: 'TCGT',
+      preference: { options: 'eoaOnly' },
+    }),
   ],
+  multiInjectedProviderDiscovery: true,
   transports: {
     [anvilChain.id]: http(anvilRpcUrl, { batch: true }),
     [mainnet.id]: http(getMainnetRpcUrl()),
