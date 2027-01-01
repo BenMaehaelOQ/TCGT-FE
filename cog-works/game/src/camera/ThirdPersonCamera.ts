@@ -44,7 +44,7 @@ export class ThirdPersonCamera {
     this.height = opts.height ?? 1.55;
     this.minPitch = opts.minPitch ?? 0.1;
     this.maxPitch = opts.maxPitch ?? 1.1;
-    this.sensitivity = opts.sensitivity ?? 0.002;
+    this.sensitivity = opts.sensitivity ?? 0.003;
     this.zoomMin = opts.zoomMin ?? 3.5;
     this.zoomMax = opts.zoomMax ?? 14;
   }
