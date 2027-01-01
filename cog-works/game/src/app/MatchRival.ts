@@ -73,8 +73,8 @@ export class MatchRival {
     sys.abilities.setLoadout(1, s.eClass);
     sys.rivalAbilities.setLoadout(0, s.rivalQClass);
     sys.rivalAbilities.setLoadout(1, s.rivalEClass);
-    sys.abilities.preloadProps();
-    sys.rivalAbilities.preloadProps();
+    void sys.abilities.preloadProps();
+    void sys.rivalAbilities.preloadProps();
     this.syncGearVisuals();
     if (this.enemy) this.applyRivalFromSelect();
   }

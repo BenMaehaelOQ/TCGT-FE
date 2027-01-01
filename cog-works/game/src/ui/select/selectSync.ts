@@ -66,17 +66,7 @@ export function syncSelectUi(opts: {
     el.classList.toggle('cs-field-nav-focus', on);
   });
 
-  // Fighter tabs
-  root.querySelectorAll('[data-model]').forEach((el) => {
-    const slug = (el as HTMLElement).dataset.model;
-    el.classList.toggle('selected', slug === state.model);
-  });
-  root.querySelectorAll('[data-rival-model]').forEach((el) => {
-    const slug = (el as HTMLElement).dataset.rivalModel;
-    el.classList.toggle('selected', slug === state.rivalModel);
-  });
-
-  // Class chips
+  // Spell medallions
   root.querySelectorAll('[data-slot][data-class]').forEach((el) => {
     const slot = (el as HTMLElement).dataset.slot;
     const cls = (el as HTMLElement).dataset.class as MageClass;
@@ -88,11 +78,10 @@ export function syncSelectUi(opts: {
           : slot === 'rivalQ'
             ? state.rivalQClass
             : state.rivalEClass;
-    el.classList.toggle('selected', cls === cur);
-    (el as HTMLElement).style.setProperty(
-      '--chip',
-      `#${Number(safeDef(cls).color).toString(16).padStart(6, '0')}`
-    );
+    const on = cls === cur;
+    el.classList.toggle('selected', on);
+    el.setAttribute('aria-pressed', String(on));
+    el.querySelector('.tc-name')!.textContent = safeDef(cls).ability;
   });
 
   // Labels

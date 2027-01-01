@@ -2,19 +2,16 @@
  * ARCH-015: one-shot char-select shell HTML + click/seed bindings.
  */
 import { allClasses, type MageClass } from '../../ability/AbilityCatalog';
-import {
-  FIGHTER_ORDER,
-  fighterLabel,
-  type FighterSlug,
-} from '../../model/fighterRegistry';
+import { ELEMENT_GLOW, touchIcon } from '../touchIcons';
 import { escapeAttr, escapeHtml, safeDef } from './selectHelpers';
+import type { NavSide } from './selectNav';
 import type { CharSelectState } from './types';
 
 export interface ShellActions {
-  setModel(slug: FighterSlug): void;
+  /** Previous / next fighter for one side. */
+  cycleModel(side: NavSide, delta: number): void;
   setQ(cls: MageClass): void;
   setE(cls: MageClass): void;
-  setRivalModel(slug: FighterSlug): void;
   setRivalQ(cls: MageClass): void;
   setRivalE(cls: MageClass): void;
   setMapSeed(raw: string, opts?: { silent?: boolean }): void;
@@ -39,26 +36,24 @@ export function buildShellHtml(
   bootNote: string
 ): string {
   const classes = allClasses();
-  const fighterTab = (owner: 'you' | 'rival', slug: FighterSlug) => {
-    const label = fighterLabel(slug);
-    const attr =
-      owner === 'you' ? `data-model="${slug}"` : `data-rival-model="${slug}"`;
-    return `<button type="button" class="cs-tab" tabindex="-1" ${attr} title="${label}">
-        <span class="cs-tab-name">${label}</span>
+  /** Arrows either side of the preview; the keycap is the matching key. */
+  const modelArrows = (side: NavSide) => {
+    const [prev, next] = side === 'you' ? ['A', 'D'] : ['←', '→'];
+    const who = side === 'you' ? 'Your' : 'Rival';
+    const arrow = (delta: -1 | 1, key: string) =>
+      `<button type="button" class="cs-model-arrow ${delta < 0 ? 'is-prev' : 'is-next'}" tabindex="-1" data-model-side="${side}" data-model-step="${delta}" aria-label="${who} ${delta < 0 ? 'previous' : 'next'} fighter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${delta < 0 ? 'M15 4l-8 8 8 8' : 'M9 4l8 8-8 8'}"/></svg>
+        <kbd>${key}</kbd>
       </button>`;
+    return arrow(-1, prev!) + arrow(1, next!);
   };
-  const modelBtns = FIGHTER_ORDER.map((s) => fighterTab('you', s)).join('');
-  const rivalModelBtns = FIGHTER_ORDER.map((s) =>
-    fighterTab('rival', s)
-  ).join('');
 
+  /** Same medallion as the in-game spell button. */
   const classChip = (slot: string, cls: MageClass) => {
-    const def = safeDef(cls);
-    const color = `#${Number(def.color).toString(16).padStart(6, '0')}`;
-    const short = String(def.name).replace(' Mage', '');
-    return `<button type="button" class="cs-chip" tabindex="-1" data-slot="${slot}" data-class="${cls}" style="--chip:${color}">
-        <span class="cs-chip-swatch" aria-hidden="true"></span>
-        <span class="cs-chip-text">${short}</span>
+    const ability = safeDef(cls).ability;
+    return `<button type="button" class="cs-med" tabindex="-1" data-slot="${slot}" data-class="${cls}" aria-pressed="false" style="--lo:${ELEMENT_GLOW[cls]}">
+        ${touchIcon(cls)}
+        <span class="tc-name">${ability}</span>
       </button>`;
   };
 
@@ -71,29 +66,26 @@ export function buildShellHtml(
       <div class="char-select" id="char-select-card">
         <div class="cs-duel">
           <section class="cs-dossier cs-dossier-you" aria-label="Your loadout">
-            <div class="cs-preview-stage" data-preview-host="you">
+            <div class="cs-preview-stage" data-preview-host="you" data-nav-side="you" data-nav-field="fighter">
               ${DECK_TAG_HTML}
+              ${modelArrows('you')}
               <div class="cs-preview-status">Summoning…</div>
             </div>
             <div class="cs-dossier-body">
               <p class="cs-nav-hint">WASD · W/S change row · A/D change pick</p>
-              <div class="cs-field cs-field-fighter" data-nav-side="you" data-nav-field="fighter">
-                <div class="cs-field-head"><span class="cs-field-title">Fighter</span></div>
-                <div class="cs-tabs">${modelBtns}</div>
-              </div>
               <div class="cs-field" data-nav-side="you" data-nav-field="q">
                 <div class="cs-field-head">
                   <span class="cs-field-title">Spell Q</span>
                   <span class="cs-field-value" data-you-q-val></span>
                 </div>
-                <div class="cs-row">${qRow}</div>
+                <div class="cs-meds">${qRow}</div>
               </div>
               <div class="cs-field" data-nav-side="you" data-nav-field="e">
                 <div class="cs-field-head">
                   <span class="cs-field-title">Spell E</span>
                   <span class="cs-field-value" data-you-e-val></span>
                 </div>
-                <div class="cs-row">${eRow}</div>
+                <div class="cs-meds">${eRow}</div>
               </div>
             </div>
           </section>
@@ -153,29 +145,26 @@ export function buildShellHtml(
           </aside>
 
           <section class="cs-dossier cs-dossier-rival" aria-label="Rival loadout">
-            <div class="cs-preview-stage" data-preview-host="rival">
+            <div class="cs-preview-stage" data-preview-host="rival" data-nav-side="rival" data-nav-field="fighter">
               ${DECK_TAG_HTML}
+              ${modelArrows('rival')}
               <div class="cs-preview-status">Summoning…</div>
             </div>
             <div class="cs-dossier-body">
               <p class="cs-nav-hint cs-nav-hint-rival">Arrows · ↑/↓ change row · ←/→ change pick</p>
-              <div class="cs-field cs-field-fighter" data-nav-side="rival" data-nav-field="fighter">
-                <div class="cs-field-head"><span class="cs-field-title">Fighter</span></div>
-                <div class="cs-tabs">${rivalModelBtns}</div>
-              </div>
               <div class="cs-field" data-nav-side="rival" data-nav-field="q">
                 <div class="cs-field-head">
                   <span class="cs-field-title">Spell Q</span>
                   <span class="cs-field-value" data-rival-q-val></span>
                 </div>
-                <div class="cs-row">${rivalQRow}</div>
+                <div class="cs-meds">${rivalQRow}</div>
               </div>
               <div class="cs-field" data-nav-side="rival" data-nav-field="e">
                 <div class="cs-field-head">
                   <span class="cs-field-title">Spell E</span>
                   <span class="cs-field-value" data-rival-e-val></span>
                 </div>
-                <div class="cs-row">${rivalERow}</div>
+                <div class="cs-meds">${rivalERow}</div>
               </div>
             </div>
           </section>
@@ -196,22 +185,17 @@ export function bindShellEvents(
   root: HTMLElement,
   actions: ShellActions
 ): void {
-  root.querySelectorAll('.cs-tab, .cs-chip').forEach((el) => {
+  root.querySelectorAll('.cs-model-arrow, .cs-med').forEach((el) => {
     el.addEventListener('mousedown', (ev) => ev.preventDefault());
   });
 
-  root.querySelectorAll('[data-model]').forEach((el) => {
+  root.querySelectorAll<HTMLElement>('[data-model-step]').forEach((el) => {
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      const slug = (el as HTMLElement).dataset.model as FighterSlug;
-      if (slug) actions.setModel(slug);
-    });
-  });
-  root.querySelectorAll('[data-rival-model]').forEach((el) => {
-    el.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      const slug = (el as HTMLElement).dataset.rivalModel as FighterSlug;
-      if (slug) actions.setRivalModel(slug);
+      actions.cycleModel(
+        el.dataset.modelSide as NavSide,
+        Number(el.dataset.modelStep)
+      );
     });
   });
   root.querySelectorAll('[data-class]').forEach((el) => {

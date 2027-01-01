@@ -220,12 +220,14 @@ export class ClassAbilitySystem {
   }
 
   /** Warm ability props (water basin etc.) so first cast isn't a hitch. */
-  preloadProps(): void {
+  async preloadProps(): Promise<void> {
+    const loads: Promise<unknown>[] = [];
     // electric raincloud is procedural storm cloud — no GLB prop
     for (const id of ['water', 'death', 'air'] as const) {
       const url = resolveSpellPropUrl(getClassDef(id).spell);
-      if (url) void this.rt.loadPropNormalized(url);
+      if (url) loads.push(this.rt.loadPropNormalized(url));
     }
+    await Promise.allSettled(loads);
   }
 
   get root(): THREE.Group {

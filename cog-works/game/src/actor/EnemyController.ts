@@ -69,6 +69,8 @@ export class EnemyController {
   private loadout: [MageClass, MageClass];
   private ritualRadiusMult = 1;
   private visualLoadGen = 0;
+  private visualLoading = false;
+  private visualReady: Promise<void> = Promise.resolve();
   private enemyRituals: RitualSystem;
   private summons: SummonSystem;
   private deck: SummonDef[];
@@ -166,12 +168,26 @@ export class EnemyController {
     this.ring.position.y = 0.04;
     this.root.add(this.ring);
 
-    void this.loadVisual();
+    this.visualReady = this.loadVisual();
+  }
+
+  /** Settles when the current rival model and its animations are in. */
+  whenVisualReady(): Promise<void> {
+    return this.visualReady;
   }
 
   /** Load playable rival mesh (capsule remains until ready). */
   private async loadVisual(): Promise<void> {
     const gen = ++this.visualLoadGen;
+    this.visualLoading = true;
+    try {
+      await this.loadVisualGen(gen);
+    } finally {
+      if (gen === this.visualLoadGen) this.visualLoading = false;
+    }
+  }
+
+  private async loadVisualGen(gen: number): Promise<void> {
     const slug = this.modelSlug;
     const def = getFighterDef(slug);
     if (!def) {
@@ -219,8 +235,10 @@ export class EnemyController {
   /** Swap rival mesh (char select / soft re-apply). */
   setModel(slug: FighterSlug): void {
     if (slug === this.modelSlug && this.visual?.isLoaded) return;
+    // Same model already on its way in: keep that load
+    if (slug === this.modelSlug && this.visualLoading) return;
     this.modelSlug = slug;
-    void this.loadVisual();
+    this.visualReady = this.loadVisual();
   }
 
   /** Char-select dual loadout — Q/E class abilities. */

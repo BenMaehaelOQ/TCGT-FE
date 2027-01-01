@@ -5,11 +5,11 @@
 
 import type { FighterSlug } from '../model/fighterRegistry';
 import { isCatalogLoaded } from '../ability/AbilityCatalog';
-import { warmSummonAssets } from '../summon/summonWarm';
 import { parseSeedInput } from '../world/rng';
 /** Char-select state — public via ui/CharSelect. */
 export type { CharSelectState } from '../ui/CharSelect';
 import type { CharSelectState } from '../ui/CharSelect';
+import { matchAssetUrls, preloadGlbs } from './matchPreload';
 
 export interface MatchEnterHost {
   getEntered: () => boolean;
@@ -29,6 +29,14 @@ export interface MatchEnterHost {
   setBootNote: (n: string) => void;
   toast: (msg: string) => void;
   dismissOverlay: () => void;
+  /** Resolves once the loading screen is on screen. */
+  showLoading: (note: string) => Promise<void>;
+  setLoading: (fraction: number, note: string) => void;
+  hideLoading: () => void;
+  /** Model slugs of every card that can be summoned. */
+  summonSlugs: () => string[];
+  rivalReady: () => Promise<void>;
+  spellPropsReady: () => Promise<unknown>;
   getCurrentFighterSlug: () => FighterSlug;
   prefetchOnChange: (slug: FighterSlug) => void;
 }
@@ -50,7 +58,7 @@ export function onCharSelectChange(
   }
 }
 
-/** Space/confirm enter — dual load timeout + catalog readiness. */
+/** Space/confirm enter: everything the match needs loads before it opens. */
 export function onCharSelectConfirm(
   host: MatchEnterHost,
   s: CharSelectState
@@ -66,53 +74,82 @@ export function onCharSelectConfirm(
   if (host.isEnteringMatch()) return;
   host.setEnteringMatch(true);
 
-  host.applyPreMatchLoadout(s);
+  void enterMatch(host, s).finally(() => host.setEnteringMatch(false));
+}
 
-  const nextSeed = parseSeedInput(s.mapSeed);
-  if (nextSeed !== host.getDungeonSeed()) {
-    const url = new URL(location.href);
-    url.searchParams.set('seed', s.mapSeed.trim() || String(nextSeed));
-    history.replaceState(null, '', url.toString());
-    host.rebuildDungeon(nextSeed);
-  }
-  host.ensureEnemy();
-  host.applyRivalFromSelect();
+/** Give up waiting on files when nothing has arrived for this long. */
+const STALL_MS = 15000;
 
-  host.setBootNote('Entering…');
-  const loadIdleWithTimeout = (): Promise<boolean> =>
-    Promise.race([
-      host.loadFighter(s.model, { idleOnly: true }),
-      new Promise<boolean>((resolve) => {
-        window.setTimeout(() => resolve(false), 8000);
-      }),
-    ]);
+async function enterMatch(
+  host: MatchEnterHost,
+  s: CharSelectState
+): Promise<void> {
+  const fail = (note: string, toast: string): void => {
+    host.hideLoading();
+    host.toast(toast);
+    host.setBootNote(note);
+  };
 
-  void (async () => {
-    try {
-      let ok = await loadIdleWithTimeout();
-      if (!ok || !host.playerReady()) {
-        host.setBootNote('Retrying fighter load…');
-        ok = await loadIdleWithTimeout();
-      }
-      if (!ok || !host.playerReady()) {
-        host.toast('Fighter failed to load — try another model');
-        host.setBootNote('Fighter load failed · pick another');
-        return;
-      }
-      host.dismissOverlay();
-      // Progressive boot: fighter full suite + minion warm (no magic delays)
-      void host.loadFighter(s.model, { idleOnly: false }).catch((err) => {
-        console.warn('full anim suite load failed', err);
-      });
-      void warmSummonAssets(['zombie']).catch((err) => {
-        console.warn('summon asset warm failed', err);
-      });
-    } catch (err) {
-      console.error(err);
-      host.toast('Fighter load error');
-      host.setBootNote(`Load error · ${String(err)}`);
-    } finally {
-      host.setEnteringMatch(false);
+  try {
+    // Painted before the map build, which blocks the page
+    await host.showLoading('Building the map…');
+    host.applyPreMatchLoadout(s);
+
+    const nextSeed = parseSeedInput(s.mapSeed);
+    if (nextSeed !== host.getDungeonSeed()) {
+      const url = new URL(location.href);
+      url.searchParams.set('seed', s.mapSeed.trim() || String(nextSeed));
+      history.replaceState(null, '', url.toString());
+      host.rebuildDungeon(nextSeed);
     }
-  })();
+    host.ensureEnemy();
+    host.applyRivalFromSelect();
+
+    const note = 'Loading fighters and animations…';
+    let lastProgress = performance.now();
+    const preload = preloadGlbs(
+      matchAssetUrls([s.model, s.rivalModel], host.summonSlugs()),
+      (f) => {
+        lastProgress = performance.now();
+        host.setLoading(0.05 + f * 0.85, note);
+      }
+    );
+    const ready = (async () => {
+      await preload;
+      host.setLoading(0.92, 'Waking the fighters…');
+      const ok =
+        (await host.loadFighter(s.model)) || (await host.loadFighter(s.model));
+      await Promise.all([host.rivalReady(), host.spellPropsReady()]);
+      return ok;
+    })();
+
+    const ok = await Promise.race([
+      ready,
+      stalled(() => lastProgress, STALL_MS),
+    ]);
+    if (!ok && !host.playerReady()) {
+      fail(
+        'Fighter load failed · pick another',
+        'Fighter failed to load — try another model'
+      );
+      return;
+    }
+    host.setLoading(1, 'Ready');
+    host.dismissOverlay();
+    host.hideLoading();
+  } catch (err) {
+    console.error(err);
+    fail(`Load error · ${String(err)}`, 'Fighter load error');
+  }
+}
+
+/** Resolves false once `last()` is older than `ms`. */
+function stalled(last: () => number, ms: number): Promise<false> {
+  return new Promise((resolve) => {
+    const t = window.setInterval(() => {
+      if (performance.now() - last() < ms) return;
+      window.clearInterval(t);
+      resolve(false);
+    }, 500);
+  });
 }

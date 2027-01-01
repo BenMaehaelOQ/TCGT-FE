@@ -787,127 +787,7 @@ kbd {
 }
 
 /* Fighter strip — one row, full width (4 equal cells) */
-.cs-field-fighter {
-  margin-bottom: 0.35rem;
-  padding-bottom: 0.35rem;
-}
-
-.cs-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.28rem;
-  width: 100%;
-}
-
-.cs-tab {
-  appearance: none;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 0.28rem;
-  min-width: 0;
-  padding: 0.38rem 0.3rem;
-  border: 1px solid rgba(196, 163, 90, 0.22);
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.28);
-  color: var(--cs-parchment);
-  cursor: pointer;
-  text-align: center;
-  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
-}
-
-.cs-tab:hover {
-  border-color: rgba(196, 163, 90, 0.5);
-  background: rgba(0, 0, 0, 0.4);
-}
-
-.cs-tab:focus-visible {
-  outline: 2px solid var(--cs-brass);
-  outline-offset: 2px;
-}
-
-.cs-tab.selected {
-  border-color: var(--cs-foam);
-  background: rgba(94, 200, 192, 0.14);
-  box-shadow: inset 0 -2px 0 var(--cs-foam);
-}
-
-.cs-dossier-rival .cs-tab.selected {
-  border-color: var(--cs-ember);
-  background: rgba(212, 106, 92, 0.14);
-  box-shadow: inset 0 -2px 0 var(--cs-ember);
-}
-
-.cs-tab-name {
-  min-width: 0;
-  font-family: Cinzel, serif;
-  font-size: clamp(0.62rem, 1.05vw, 0.78rem);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: capitalize;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cs-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
 /* Spell chips */
-.cs-chip {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.32rem 0.5rem;
-  border: 1px solid rgba(154, 145, 132, 0.28);
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.32);
-  color: var(--cs-parchment);
-  font-family: 'Crimson Text', serif;
-  font-size: 0.88rem;
-  cursor: pointer;
-  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
-}
-
-.cs-chip-swatch {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--chip, var(--cs-brass));
-  box-shadow: 0 0 6px color-mix(in srgb, var(--chip, var(--cs-brass)) 50%, transparent);
-  flex-shrink: 0;
-}
-
-.cs-chip-text {
-  line-height: 1.2;
-}
-
-.cs-chip:hover {
-  border-color: rgba(196, 163, 90, 0.55);
-  background: rgba(0, 0, 0, 0.45);
-}
-
-.cs-chip:focus-visible {
-  outline: 2px solid var(--cs-brass);
-  outline-offset: 2px;
-}
-
-.cs-chip.selected {
-  border-color: color-mix(in srgb, var(--chip, var(--cs-foam)) 80%, #fff 10%);
-  background: color-mix(in srgb, var(--chip, var(--cs-foam)) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip, var(--cs-foam)) 40%, transparent);
-}
-
-.cs-dossier-rival .cs-chip.selected{
-  border-color: color-mix(in srgb, var(--chip, var(--cs-ember)) 75%, #fff 10%);
-  background: color-mix(in srgb, var(--chip, var(--cs-ember)) 16%, transparent);
-}
-
 /* Seal / enter — stays centered under the five-up */
 .cs-seal-bar {
   flex: 0 0 auto;
@@ -984,15 +864,6 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .cs-tab {
-    flex-direction: column;
-    gap: 0.08rem;
-    padding: 0.32rem 0.2rem;
-  }
-
-  .cs-tab-name {
-    font-size: 0.58rem;
-  }
 }
 
 @media (max-width: 1100px) {
@@ -1059,9 +930,6 @@ kbd {
     overflow: visible;
   }
 
-  .cs-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 /* —— In-match mini chart (top-left; never under right hand rail) —— */
@@ -2218,6 +2086,25 @@ kbd {
   touch-action: none;
 }
 
+/* Camera stick: same thing, mirrored beside the hand */
+.tc-stick-zone.tc-look {
+  left: auto;
+  right: calc(var(--hand-rail-w, 110px) + var(--safe-r));
+  width: 26vw;
+}
+
+.tc-look .tc-stick {
+  left: calc(100% - 78px);
+}
+
+.tc-look .tc-icon {
+  display: block;
+  width: 60%;
+  height: 60%;
+  margin: 20%;
+  stroke: #3a2f16;
+}
+
 .tc-stick {
   position: absolute;
   left: calc(var(--safe-l) + 84px);
@@ -2266,7 +2153,8 @@ kbd {
 
 /* Engraved medallion: dark disc, brass rim, glowing symbol, nameplate */
 #touch-controls .tc-spell,
-#touch-controls .tc-btn {
+#touch-controls .tc-btn,
+.cs-med {
   --lo: #c4a35a;
   --charge: 0deg;
   position: relative;
@@ -2333,13 +2221,51 @@ kbd {
   mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 0);
 }
 
-#touch-controls .tc-ward {
-  --lo: #8fd0ff;
+/* Buttons fan around a stick: --a is the angle, 0 = right, 90deg = up */
+.tc-arc {
+  --arc-r: 104px;
+  --btn: 56px;
   position: absolute;
-  left: calc(160px + var(--safe-l));
   bottom: calc(84px + var(--safe-b));
-  width: 56px;
-  height: 56px;
+  width: 0;
+  height: 0;
+}
+
+.tc-arc-move {
+  left: calc(84px + var(--safe-l));
+}
+
+.tc-arc-look {
+  right: calc(var(--hand-rail-w, 110px) + 78px + var(--safe-r));
+}
+
+#touch-controls .tc-arc > button {
+  position: absolute;
+  left: calc(cos(var(--a)) * var(--arc-r) - var(--btn) / 2);
+  top: calc(sin(var(--a)) * var(--arc-r) * -1 - var(--btn) / 2);
+  width: var(--btn);
+  height: var(--btn);
+}
+
+#touch-controls [data-ward] {
+  --lo: #8fd0ff;
+  --a: 92deg;
+}
+
+#touch-controls [data-dodge] {
+  --a: 47deg;
+}
+
+#touch-controls [data-crouch] {
+  --a: 2deg;
+}
+
+#touch-controls [data-melee] {
+  --a: 92deg;
+}
+
+#touch-controls [data-jump] {
+  --a: 142deg;
 }
 
 .tc-spell.pressed,
@@ -2358,15 +2284,6 @@ kbd {
   display: grid;
   place-items: center;
   font-size: 24px;
-}
-
-.tc-actions {
-  position: absolute;
-  right: calc(var(--hand-rail-w, 110px) + 10px + var(--safe-r));
-  bottom: calc(24px + var(--safe-b));
-  display: grid;
-  grid-template-columns: 62px 62px;
-  gap: 16px;
 }
 
 #touch-controls .tc-pause {
@@ -2473,10 +2390,6 @@ kbd {
   display: none;
 }
 
-.touch .cs-tabs {
-  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
-}
-
 .touch .cs-seal-bar {
   position: sticky;
   bottom: 0;
@@ -2491,10 +2404,9 @@ kbd {
     height: 58px;
   }
 
-  #touch-controls .tc-ward,
-  #touch-controls .tc-btn {
-    width: 48px;
-    height: 48px;
+  .tc-arc {
+    --arc-r: 98px;
+    --btn: 48px;
   }
 
   #touch-controls .tc-spell,
@@ -2508,11 +2420,6 @@ kbd {
 
   .tc-spells {
     gap: 20px;
-  }
-
-  .tc-actions {
-    grid-template-columns: 48px 48px;
-    gap: 12px;
   }
 }
 
@@ -2552,4 +2459,179 @@ kbd {
 
 .touch .cs-dossier-rival .cs-deck-tag {
   left: 0.4rem;
+}
+
+/* Fighter arrows either side of the preview */
+.cs-model-arrow {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.9rem 0.45rem;
+  border: 0;
+  background: none;
+  color: var(--cs-brass-dim);
+  cursor: pointer;
+}
+
+.cs-model-arrow.is-prev {
+  left: 0;
+}
+
+.cs-model-arrow.is-next {
+  right: 0;
+}
+
+.cs-model-arrow svg {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 4px #000);
+}
+
+.cs-model-arrow kbd {
+  min-width: 1.3rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgba(7, 16, 24, 0.7);
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 0.62rem;
+}
+
+.cs-model-arrow:hover,
+.cs-field-nav-focus .cs-model-arrow {
+  color: #f0dc9a;
+}
+
+.cs-model-arrow:active svg {
+  transform: scale(0.88);
+}
+
+.touch .cs-model-arrow kbd {
+  display: none;
+}
+
+/* Spell medallions (disc shared with the in-game buttons) */
+.cs-meds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  gap: 1.05rem 0.3rem;
+  padding: 0.45rem 0 0.75rem;
+}
+
+.cs-med {
+  width: 52px;
+  height: 52px;
+  font-family: Cinzel, serif;
+  font-size: 9px;
+  color: #e8e0d0;
+  cursor: pointer;
+  filter: saturate(0.55) brightness(0.72);
+  transition: filter 0.12s;
+}
+
+.cs-med:hover {
+  filter: brightness(0.95);
+}
+
+.cs-med.selected {
+  filter: none;
+  box-shadow:
+    0 0 0 2px #14100a,
+    0 0 0 4px #f0dc9a,
+    0 0 0 5px #5c4a22,
+    0 0 16px 4px color-mix(in srgb, var(--lo) 70%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--lo) 65%, transparent);
+}
+
+.cs-med.selected .tc-name {
+  border-color: #f0dc9a;
+}
+
+.cs-med:focus-visible,
+.cs-model-arrow:focus-visible {
+  outline: 2px solid #f0dc9a;
+  outline-offset: 6px;
+}
+
+/* Loading screen between character select and the match */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  background: radial-gradient(circle at 50% 42%, #14202b, #060b11 72%);
+  color: #e8e0d0;
+  font-family: Cinzel, serif;
+}
+
+#loading-screen.hidden {
+  display: none;
+}
+
+.ls-rune {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #2b3340, #0a1119 72%);
+  box-shadow:
+    0 0 0 2px #14100a,
+    0 0 0 4px #c4a35a,
+    0 0 0 5px #5c4a22,
+    inset 0 0 18px rgba(196, 163, 90, 0.45);
+  color: #f0dc9a;
+  font-size: 2.3rem;
+}
+
+.ls-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.ls-track {
+  width: min(320px, 60vw);
+  height: 8px;
+  border: 1px solid #8a7340;
+  border-radius: 999px;
+  background: #0a1119;
+  overflow: hidden;
+}
+
+.ls-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #8a7340, #f0dc9a);
+  transition: width 0.15s linear;
+}
+
+.ls-note {
+  min-height: 1.4em;
+  margin: 0;
+  color: #9a9184;
+  font-family: 'Crimson Text', serif;
+  font-size: 1rem;
+}
+
+.touch .cs-med {
+  font-size: 8px;
+}
+
+.touch .cs-med .tc-name {
+  padding: 1px 4px;
 }

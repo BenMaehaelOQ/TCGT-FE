@@ -15,7 +15,13 @@ const PATHS = {
   melee:
     '<path d="M20 4h-4L8 12.5l3.5 3.5L20 8z"/><path d="M6 12l6 6M8.5 15.5l-4.5 4.5"/>',
   jump: '<path d="M6 12l6-6 6 6M6 18.5l6-6 6 6"/>',
-} satisfies Record<MageClass | 'ward' | 'melee' | 'jump', string>;
+  look: '<path d="M12 4.5v15M4.5 12h15"/><path d="M9.5 6.5L12 4l2.5 2.5M9.5 17.5L12 20l2.5-2.5M6.5 9.5L4 12l2.5 2.5M17.5 9.5L20 12l-2.5 2.5"/>',
+  crouch: '<path d="M6 5.5l6 6 6-6M6 12l6 6 6-6M5 21h14"/>',
+  dodge: '<path d="M10 6h8M4 12h9M10 18h8"/><path d="M15 7.5l4.5 4.5-4.5 4.5"/>',
+} satisfies Record<
+  MageClass | 'ward' | 'melee' | 'jump' | 'crouch' | 'dodge' | 'look',
+  string
+>;
 
 /** Rim glow per element — brighter than the class colours, which vanish on the dark disc. */
 export const ELEMENT_GLOW: Record<MageClass, string> = {

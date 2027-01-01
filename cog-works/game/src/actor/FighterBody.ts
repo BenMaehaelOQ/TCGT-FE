@@ -598,9 +598,21 @@ export class FighterBody {
   }
 
   /**
-   * ARCH-012: hard XZ place (event horizon clamp). Y unchanged.
+   * ARCH-012: XZ place (event horizon clamp), stopped by walls. Y unchanged.
    */
   placeXZ(x: number, z: number): void {
+    if (this.dungeon) {
+      const at = slideMove(
+        this.dungeon,
+        this.position.x,
+        this.position.z,
+        x - this.position.x,
+        z - this.position.z,
+        { grounded: false, bodyY: this.position.y }
+      );
+      x = at.x;
+      z = at.z;
+    }
     this.position.x = x;
     this.position.z = z;
   }

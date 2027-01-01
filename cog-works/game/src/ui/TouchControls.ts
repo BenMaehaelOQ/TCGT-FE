@@ -1,5 +1,5 @@
 import type { AbilitySlot } from '../ability/abilityTypes';
-import { BINDINGS } from '../input/bindings';
+import { BINDINGS, type BindKey } from '../input/bindings';
 import type { GameIntent } from '../input/GameIntent';
 import type { InputMap } from '../input/InputMap';
 import { stickAxis } from '../input/joystick';
@@ -17,8 +17,9 @@ export interface TouchControlsModel {
 }
 
 /**
- * On-screen controls for touch devices: joystick + ward (left), spells
- * (bottom centre), melee + jump (right). Look is a drag on the canvas itself.
+ * On-screen controls for touch devices: movement stick with ward,
+ * dodge and crouch around it (left), spells (bottom centre), camera stick with
+ * melee and jump (right). Dragging the open canvas also looks around.
  * Elements are built once — a held button must survive HUD repaints.
  */
 export class TouchControls {
@@ -40,17 +41,24 @@ export class TouchControls {
     this.root = document.createElement('div');
     this.root.id = 'touch-controls';
     this.root.innerHTML = `
-      <div class="tc-stick-zone" data-stick>
+      <div class="tc-stick-zone" data-stick="move">
         <div class="tc-stick"><div class="tc-knob"></div></div>
+      </div>
+      <div class="tc-stick-zone tc-look" data-stick="look">
+        <div class="tc-stick"><div class="tc-knob">${touchIcon('look')}</div></div>
       </div>
       <div class="tc-spells">
         <button type="button" class="tc-spell" data-spell="0"><span class="tc-sym"></span><span class="tc-name"></span><span class="tc-cd"></span></button>
         <button type="button" class="tc-spell" data-spell="1"><span class="tc-sym"></span><span class="tc-name"></span><span class="tc-cd"></span></button>
       </div>
-      <button type="button" class="tc-spell tc-ward" data-ward>${touchIcon('ward')}<span class="tc-name">Ward</span></button>
-      <div class="tc-actions">
+      <div class="tc-arc tc-arc-move">
+        <button type="button" class="tc-spell tc-ward" data-ward>${touchIcon('ward')}<span class="tc-name">Ward</span></button>
+        <button type="button" class="tc-btn" data-dodge>${touchIcon('dodge')}<span class="tc-name">Dodge</span></button>
+        <button type="button" class="tc-btn" data-crouch>${touchIcon('crouch')}<span class="tc-name">Crouch</span></button>
+      </div>
+      <div class="tc-arc tc-arc-look">
         <button type="button" class="tc-btn" data-melee>${touchIcon('melee')}<span class="tc-name">Melee</span></button>
-        <button type="button" class="tc-btn tc-jump" data-jump>${touchIcon('jump')}<span class="tc-name">Jump</span></button>
+        <button type="button" class="tc-btn" data-jump>${touchIcon('jump')}<span class="tc-name">Jump</span></button>
       </div>
       <button type="button" class="tc-pause" data-pause aria-label="Pause">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -65,7 +73,12 @@ export class TouchControls {
     this.ward = q('[data-ward]');
     this.rematch = q('[data-rematch]');
 
-    this.bindStick(q('[data-stick]'));
+    bindStick(q('[data-stick="move"]'), (x, z) =>
+      this.input.setTouchAxis(x, z)
+    );
+    bindStick(q('[data-stick="look"]'), (x, y) =>
+      this.input.setTouchLook(x, y)
+    );
     this.spells.forEach((el, i) => {
       const slot = i as AbilitySlot;
       hold(
@@ -79,16 +92,9 @@ export class TouchControls {
       () => this.send({ type: 'ward_begin' }),
       () => this.send({ type: 'ward_release' })
     );
-    // Same path as the keyboard, so rebinding keys can't break the button.
-    let jumpCode = '';
-    hold(
-      q('[data-jump]'),
-      () => {
-        jumpCode = BINDINGS.jump;
-        this.input.handleKeyDown(jumpCode);
-      },
-      () => this.input.handleKeyUp(jumpCode)
-    );
+    this.holdKey(q('[data-jump]'), 'jump');
+    this.holdKey(q('[data-dodge]'), 'sprint');
+    this.holdKey(q('[data-crouch]'), 'crouch');
     hold(q('[data-melee]'), () => this.send({ type: 'melee' }));
     q('[data-pause]').addEventListener('click', () =>
       this.send({ type: 'pause_toggle' })
@@ -101,7 +107,10 @@ export class TouchControls {
 
   setVisible(v: boolean): void {
     this.root.style.display = v ? '' : 'none';
-    if (!v) this.input.setTouchAxis(0, 0);
+    if (!v) {
+      this.input.setTouchAxis(0, 0);
+      this.input.setTouchLook(0, 0);
+    }
   }
 
   render(m: TouchControlsModel): void {
@@ -138,47 +147,17 @@ export class TouchControls {
     this.rematch.classList.toggle('hidden', !m.matchEnded);
   }
 
-  /** Floating stick: re-centres under the thumb, rests bottom-left. */
-  private bindStick(zone: HTMLElement): void {
-    const stick = zone.querySelector<HTMLElement>('.tc-stick')!;
-    const knob = zone.querySelector<HTMLElement>('.tc-knob')!;
-    let id: number | null = null;
-    let cx = 0;
-    let cy = 0;
-
-    zone.addEventListener('pointerdown', (e) => {
-      if (id != null) return;
-      e.preventDefault();
-      id = e.pointerId;
-      zone.setPointerCapture(id);
-      const r = zone.getBoundingClientRect();
-      cx = e.clientX;
-      cy = e.clientY;
-      stick.style.left = `${cx - r.left}px`;
-      stick.style.top = `${cy - r.top}px`;
-      stick.classList.add('on');
-    });
-    zone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== id) return;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const axis = stickAxis(dx, dy, STICK_RADIUS);
-      this.input.setTouchAxis(axis.x, axis.z);
-      const k = Math.min(1, STICK_RADIUS / Math.max(1, Math.hypot(dx, dy)));
-      knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-    });
-    const end = (e: PointerEvent): void => {
-      if (e.pointerId !== id) return;
-      id = null;
-      this.input.setTouchAxis(0, 0);
-      knob.style.transform = '';
-      stick.style.left = '';
-      stick.style.top = '';
-      stick.classList.remove('on');
-    };
-    zone.addEventListener('pointerup', end);
-    zone.addEventListener('pointercancel', end);
-    zone.addEventListener('lostpointercapture', end);
+  /** Same path as the keyboard, so rebinding keys can't break the button. */
+  private holdKey(el: HTMLElement, key: BindKey): void {
+    let code = '';
+    hold(
+      el,
+      () => {
+        code = BINDINGS[key];
+        this.input.handleKeyDown(code);
+      },
+      () => this.input.handleKeyUp(code)
+    );
   }
 }
 
@@ -202,4 +181,50 @@ function hold(el: HTMLElement, down: () => void, up?: () => void): void {
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
   el.addEventListener('lostpointercapture', end);
+}
+
+/** Floating stick: re-centres under the thumb, rests where the CSS puts it. */
+function bindStick(
+  zone: HTMLElement,
+  onAxis: (x: number, y: number) => void
+): void {
+  const stick = zone.querySelector<HTMLElement>('.tc-stick')!;
+  const knob = zone.querySelector<HTMLElement>('.tc-knob')!;
+  let id: number | null = null;
+  let cx = 0;
+  let cy = 0;
+
+  zone.addEventListener('pointerdown', (e) => {
+    if (id != null) return;
+    e.preventDefault();
+    id = e.pointerId;
+    zone.setPointerCapture(id);
+    const r = zone.getBoundingClientRect();
+    cx = e.clientX;
+    cy = e.clientY;
+    stick.style.left = `${cx - r.left}px`;
+    stick.style.top = `${cy - r.top}px`;
+    stick.classList.add('on');
+  });
+  zone.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const axis = stickAxis(dx, dy, STICK_RADIUS);
+    onAxis(axis.x, axis.z);
+    const k = Math.min(1, STICK_RADIUS / Math.max(1, Math.hypot(dx, dy)));
+    knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+  });
+  const end = (e: PointerEvent): void => {
+    if (e.pointerId !== id) return;
+    id = null;
+    onAxis(0, 0);
+    knob.style.transform = '';
+    stick.style.left = '';
+    stick.style.top = '';
+    stick.classList.remove('on');
+  };
+  zone.addEventListener('pointerup', end);
+  zone.addEventListener('pointercancel', end);
+  zone.addEventListener('lostpointercapture', end);
 }

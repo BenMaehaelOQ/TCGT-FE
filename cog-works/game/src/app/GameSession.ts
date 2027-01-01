@@ -15,6 +15,8 @@ import {
   BINDINGS,
   LOOK_PITCH_SPEED,
   LOOK_YAW_SPEED,
+  TOUCH_PITCH_SPEED,
+  TOUCH_YAW_SPEED,
   loadBindingsFromCookie,
 } from '../input/bindings';
 import type { InputMap } from '../input/InputMap';
@@ -40,6 +42,7 @@ import { MatchLifecycle } from './MatchLifecycle';
 import { softResetMatch, type SoftResetDeps } from './MatchReset';
 import { MatchRival } from './MatchRival';
 import { MatchUiBundle } from './MatchUiBundle';
+import { LoadingScreen } from '../ui/LoadingScreen';
 import {
   onCharSelectChange,
   onCharSelectConfirm,
@@ -70,6 +73,7 @@ export class GameSession {
 
   private readonly sys: MatchSystems;
   private readonly ui: MatchUiBundle;
+  private readonly loading = new LoadingScreen();
   private readonly life: MatchLifecycle;
   private readonly matchEpoch = new MatchEpoch();
   private readonly melee = new MeleeSystem();
@@ -336,6 +340,11 @@ export class GameSession {
       if (this.input.isDown(BINDINGS.lookRight)) yawRate += LOOK_YAW_SPEED;
       if (this.input.isDown(BINDINGS.lookUp)) pitchRate -= LOOK_PITCH_SPEED;
       if (this.input.isDown(BINDINGS.lookDown)) pitchRate += LOOK_PITCH_SPEED;
+      // Camera stick: squared, so small pushes aim finely
+      const look = this.input.touchLook;
+      const push = Math.hypot(look.x, look.y);
+      yawRate += look.x * push * TOUCH_YAW_SPEED;
+      pitchRate += look.y * push * TOUCH_PITCH_SPEED;
       this.chase.applyTurnInput(yawRate, pitchRate, dt);
     }
 
@@ -466,6 +475,23 @@ export class GameSession {
       setBootNote: (n) => this.ui.charSelect.setBootNote(n),
       toast: (msg) => this.ui.feedback.toast(msg),
       dismissOverlay: () => this.life.dismissOverlay(),
+      showLoading: (note) => {
+        this.ui.charSelect.setListening(false);
+        return this.loading.show(note);
+      },
+      setLoading: (f, note) => this.loading.set(f, note),
+      hideLoading: () => {
+        this.loading.hide();
+        if (!this.life.entered) this.ui.charSelect.setListening(true);
+      },
+      summonSlugs: () => this.rival.getDemoDeck().map((c) => c.slug),
+      rivalReady: () =>
+        this.rival.getEnemy()?.whenVisualReady() ?? Promise.resolve(),
+      spellPropsReady: () =>
+        Promise.all([
+          this.sys.abilities.preloadProps(),
+          this.sys.rivalAbilities.preloadProps(),
+        ]),
       getCurrentFighterSlug: () => this.fighters.getSlug(),
       prefetchOnChange: (slug) => {
         void this.loadFighter(slug, { idleOnly: true });

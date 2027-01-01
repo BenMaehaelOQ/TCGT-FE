@@ -16,6 +16,8 @@ export class InputMap {
   readonly down = new Set<string>();
   /** On-screen joystick, unit disk. Zero when untouched. */
   private touchAxis = { x: 0, z: 0 };
+  /** On-screen camera stick, unit disk: x turns right, y looks down. */
+  readonly touchLook = { x: 0, y: 0 };
   private lastTapCode: string | null = null;
   private lastTapAt = 0;
   /** Must release move key before second tap counts. */
@@ -117,6 +119,11 @@ export class InputMap {
     this.touchAxis.z = z;
   }
 
+  setTouchLook(x: number, y: number): void {
+    this.touchLook.x = x;
+    this.touchLook.y = y;
+  }
+
   /** Move wish from the joystick if it is held, else the keys. */
   moveAxis(): { x: number; z: number } {
     const t = this.touchAxis;
@@ -176,6 +183,7 @@ export class InputMap {
   clearStuck(): void {
     this.down.clear();
     this.setTouchAxis(0, 0);
+    this.setTouchLook(0, 0);
     this.pendingDoubleTap = null;
     this.pendingDodgeTap = false;
     this.pendingJumpTap = false;

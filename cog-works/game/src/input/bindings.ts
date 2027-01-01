@@ -62,6 +62,9 @@ export const DEFAULT_BINDINGS: Bindings = {
 /** Arrow / held look (rad/s). +15% vs prior 2.1 / 1.4. */
 export const LOOK_YAW_SPEED = 2.415;
 export const LOOK_PITCH_SPEED = 1.61;
+/** Camera stick at full push (rad/s). */
+export const TOUCH_YAW_SPEED = 3.4;
+export const TOUCH_PITCH_SPEED = 1.8;
 
 /** Mutable live map (settings can overwrite later). */
 export const BINDINGS: Bindings = { ...DEFAULT_BINDINGS };

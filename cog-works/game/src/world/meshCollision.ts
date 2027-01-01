@@ -678,6 +678,48 @@ export function meshSampleCeilingY(
 }
 
 /**
+ * Longest step checked in one go. Walls are hollow shells, so a step must be
+ * shorter than the keep-out ring (radius + skin): then it always lands where
+ * the ring still sees the near face, and can't skip into or past the wall.
+ */
+function maxSlideStep(radius: number): number {
+  return lateralKeep(radius) * 0.9;
+}
+
+/**
+ * Mesh move, split into short steps when one frame covers a lot of ground
+ * (blasts, low frame rates). Normal running at 60 fps is a single step.
+ */
+export function meshSlideMove(
+  cw: MeshCollisionWorld,
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  bodyY: number,
+  radius = 0.4,
+  grounded = true
+): { x: number; z: number } {
+  const steps = Math.ceil(Math.hypot(dx, dz) / maxSlideStep(radius));
+  let at = { x, z };
+  for (let i = 0; i < steps; i++) {
+    const next = slideStep(
+      cw,
+      at.x,
+      at.z,
+      dx / steps,
+      dz / steps,
+      bodyY,
+      radius,
+      grounded
+    );
+    if (next.x === at.x && next.z === at.z) break;
+    at = next;
+  }
+  return at;
+}
+
+/**
  * Mesh-only move: accept/reject XZ against keep-out. Never rewrites position
  * to a face. Blocked axes stay put; free axis still applies (tangent slide).
  *
@@ -685,7 +727,7 @@ export function meshSampleCeilingY(
  * disk). Rejects step-off onto a story-below pad that used to count as “any
  * floor in maxDrop”.
  */
-export function meshSlideMove(
+function slideStep(
   cw: MeshCollisionWorld,
   x: number,
   z: number,

@@ -14,6 +14,7 @@ import {
 } from './selectChart';
 import { keyToCode } from './selectHelpers';
 import {
+  cycleOption,
   handleSelectKey,
   type NavFocus,
   type SelectNavActions,
@@ -116,6 +117,11 @@ export class CharSelect {
     const el = this.root.querySelector('#boot-progress');
     if (el) el.textContent = note;
     if (this.ready) patchEnterSeal(this.root, this.ready, this.bootNote);
+  }
+
+  /** Ignore select keys while the loading screen is up. */
+  setListening(on: boolean): void {
+    this.listening = on;
   }
 
   isReady(): boolean {
@@ -306,10 +312,10 @@ export class CharSelect {
     this.previews.lastRivalModel = null;
     this.chart.lastSeedPainted = '';
     bindShellEvents(this.root, {
-      setModel: (s) => this.setModel(s),
+      cycleModel: (side, delta) =>
+        cycleOption(side, 'fighter', delta, this.state, this.navActions()),
       setQ: (c) => this.setQ(c),
       setE: (c) => this.setE(c),
-      setRivalModel: (s) => this.setRivalModel(s),
       setRivalQ: (c) => this.setRivalQ(c),
       setRivalE: (c) => this.setRivalE(c),
       setMapSeed: (raw, o) => this.setMapSeed(raw, o),

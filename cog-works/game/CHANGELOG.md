@@ -4,7 +4,10 @@
 
 - **Arena:** gear is out of character select and arena matches; the gear engine (`src/combat/Gear*`) stays for a separate mode.
 - **HUD:** removed the text readouts (YOU/CPU action logs, debug line, status line, key hints, chart status, "ready" note). A refused card or spell shakes instead; dev builds log the messages to the console.
-- **Touch:** landscape only (locked where the browser allows, otherwise a rotate screen), joystick, drag to look, spells bottom centre, ward by the joystick, melee and jump on the right, tap a card to summon. Buttons are engraved medallions with a symbol per element. `?touch=1` forces the touch UI on desktop.
+- **Character select:** spells are picked with the in-game medallions; arrows beside each preview change the fighter.
+- **Loading:** a loading screen after character select brings in both fighters, every animation, the deck's summons and the spell props before the match opens.
+- **Walls:** fast moves are checked in short steps, so a blast can't carry a fighter into a wall at low frame rates.
+- **Touch:** landscape only (locked where the browser allows, otherwise a rotate screen), movement stick with ward, dodge and crouch around it, camera stick with melee and jump, spells bottom centre, tap a card to summon. Buttons are engraved medallions with a symbol per element. `?touch=1` forces the touch UI on desktop.
 - **Plant:** `sampleFloorHeight` without `bodyY` no longer rejects decks more than 14m below a synthesized body Y.
 - **Y store:** grounded walk steps inside `MESH_STEP_BUDGET` stay grounded and seat; tight stick remains for continuous contact.
 - **Typecheck:** ship `tsc` is green (hy4 toy THREE surface, unused locals, test fixtures).
