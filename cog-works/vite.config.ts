@@ -203,4 +203,13 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // Two pages: Cog Works at / and the game at /game/ (source in game/, assets in public/game/).
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        game: path.resolve(__dirname, 'game/index.html'),
+      },
+    },
+  },
 })

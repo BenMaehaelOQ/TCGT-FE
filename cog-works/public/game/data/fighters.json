@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "playable": [
+    {
+      "id": "pepe",
+      "label": "pepe",
+      "modelUrl": "/game/models/fighters/pepe/model_lite.glb"
+    },
+    {
+      "id": "mumu",
+      "label": "mumu",
+      "modelUrl": "/game/models/fighters/mumu/model.glb"
+    },
+    {
+      "id": "dark_mage",
+      "label": "dark mage",
+      "modelUrl": "/game/models/fighters/dark_mage/model.glb"
+    },
+    {
+      "id": "water_wizard",
+      "label": "water wizard",
+      "modelUrl": "/game/models/fighters/water_wizard/model.glb"
+    }
+  ]
+}

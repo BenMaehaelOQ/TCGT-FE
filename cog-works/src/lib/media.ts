@@ -1,4 +1,4 @@
-/** Display-size image helpers. Masters stay available for modals and marketplace metadata. */
+/** Display image helpers. mumuFrens v2 PNG masters live in masters/mumuFrensv2/ and are not deployed. */
 
 export function cardArtFile(imagePath?: string): string {
   if (!imagePath) return ''
@@ -27,5 +27,6 @@ export function mumuThumbUrl(file: string): string {
 }
 
 export function mumuFullUrl(file: string): string {
-  return `/images/mumuFrensv2Images/${file}`
+  const base = file.replace(/\.[^.]+$/, '')
+  return `/images/mumuFrensv2Images/full/${base}.webp`
 }

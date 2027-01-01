@@ -106,10 +106,9 @@ const heroItems: GearNavItem[] = [
     { id: 'whirlpool-stake', label: 'stake', icon: '🔄', innardSrc: '/images/stakeLogo.png' },
     { id: 'whirlpool-swap', label: 'swap', icon: '🔀', innardSrc: '/images/surfSwap.png' },
   ]},
-  { label: 'Generic-1', icon: '⚙️', subItems: [
-    { id: 'g1-sub1', label: 'Sub 1', icon: '○' },
-    { id: 'g1-sub2', label: 'Sub 2', icon: '○' },
-    { id: 'g1-sub3', label: 'Sub 3', icon: '○' },
+  { label: 'Game', icon: '🎮', innardSrc: '/icons/game/game.svg', subItems: [
+    // Separate page (game/index.html), so it opens like the other outbound links.
+    { id: 'game-launch', label: 'ᛉ', icon: 'ᛉ', innardSrc: '/icons/game/algiz.svg', href: '/game/' },
   ]},
   { label: 'Connect Wallet', icon: '👛', innardSrc: '/icons/wallets/wallet.svg', subItems: [
     { id: 'wallet-metamask', label: 'MetaMask', icon: '🦊', innardSrc: '/icons/wallets/metamask.svg', innardBg: '#ffffff', keepMenu: true },

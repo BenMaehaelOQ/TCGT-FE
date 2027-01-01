@@ -394,7 +394,7 @@ export default function GearHero({
             return item.subItems.slice(0, 3).map((sub, si) => {
               const subAngleBase = angle
               const subSpread = Math.PI * 0.35
-              const subAngle = subAngleBase + (si - 1) * subSpread
+              const subAngle = subAngleBase + (si - ((item.subItems?.length ?? 1) - 1) / 2) * subSpread
               const sx = satCenterX + Math.cos(subAngle) * subRadius
               const sy = satCenterY + Math.sin(subAngle) * subRadius
               const subSize = 85 * scale
@@ -430,12 +430,12 @@ export default function GearHero({
                       } : {}),
                       ...(sub.highlighted ? { filter: 'drop-shadow(0 0 8px #e8c56a)' } : {}),
                     }}
-                    role={item.label === 'Effects' ? 'button' : undefined}
-                    tabIndex={item.label === 'Effects' ? 0 : undefined}
+                    role={item.label === 'Effects' ? 'button' : item.label === 'Game' ? 'link' : undefined}
+                    tabIndex={item.label === 'Effects' || item.label === 'Game' ? 0 : undefined}
                     aria-pressed={item.label === 'Effects' ? !sub.label.endsWith(' off') : undefined}
-                    aria-label={item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
+                    aria-label={item.label === 'Game' ? 'Launch game' : item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
                     data-wallet-sub={item.label === 'Connect Wallet' ? sub.id : undefined}
-                    onKeyDown={item.label === 'Effects' ? (e) => {
+                    onKeyDown={item.label === 'Effects' || item.label === 'Game' ? (e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault()
                         handleSubClick(sub, si)
