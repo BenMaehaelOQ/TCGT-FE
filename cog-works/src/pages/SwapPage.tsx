@@ -11,11 +11,10 @@
  */
 
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { parseEther } from 'viem'
+import { formatEther, parseEther } from 'viem'
 import { useToast } from '../components/Toast'
-import { useWhirlpool } from '../hooks/useWhirlpool'
+import { useWhirlpool, readCardPool, readWethPool, readTokenBalance, type PoolReserves } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
-import { isCulledCard } from '../lib/culledCards'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
 import SnapCarousel from '../components/SnapCarousel'
 import { cardCategory, type CardCategory } from '../lib/cardCategory'
@@ -47,15 +46,16 @@ interface CardPool {
 const SWAP_FEE_BPS = 30 // 0.3%
 const BPS = 10000
 
-/** Estimate output from constant product swap: (x+Δx)(y-Δy) = xy, with 0.3% fee on both sides */
-function quoteAmmSwap(amountIn: number, reserveIn: number, reserveOut: number): { amountOut: number; priceImpact: number } {
+/**
+ * Estimate output from a constant product swap, matching SurfSwap: 0.3% fee on the input,
+ * plus 0.3% on the output when a card or WETH is sold for WAVES (`outputFee`).
+ */
+function quoteAmmSwap(amountIn: number, reserveIn: number, reserveOut: number, outputFee = false): { amountOut: number; priceImpact: number } {
   if (reserveIn <= 0 || reserveOut <= 0 || amountIn <= 0) return { amountOut: 0, priceImpact: 0 }
-  const fee = amountIn * SWAP_FEE_BPS / BPS
-  const amtAfterFee = amountIn - fee
-  const newReserveIn = reserveIn + amtAfterFee
-  const grossOut = reserveOut - (reserveIn * reserveOut) / newReserveIn
-  const outFee = grossOut * SWAP_FEE_BPS / BPS
-  const amountOut = grossOut - outFee
+  const amtAfterFee = amountIn * (1 - SWAP_FEE_BPS / BPS)
+  // Same as reserveOut - k / newReserveIn, without losing precision on small amounts
+  const grossOut = reserveOut * amtAfterFee / (reserveIn + amtAfterFee)
+  const amountOut = outputFee ? grossOut * (1 - SWAP_FEE_BPS / BPS) : grossOut
   // Price impact: compare effective price vs mid-market
   const midPrice = reserveOut / reserveIn
   const effectivePrice = amountOut / amountIn
@@ -65,7 +65,7 @@ function quoteAmmSwap(amountIn: number, reserveIn: number, reserveOut: number): 
 
 /** Quote card→WETH: card→WAVES (card pool) → WAVES→WETH (weth pool) */
 function quoteCardToEth(tokenAmount: number, cardWavesR: number, cardCardsR: number, wethPoolWavesR: number, wethPoolWethR: number) {
-  const hop1 = quoteAmmSwap(tokenAmount, cardCardsR, cardWavesR) // card→WAVES
+  const hop1 = quoteAmmSwap(tokenAmount, cardCardsR, cardWavesR, true) // card→WAVES
   const hop2 = quoteAmmSwap(hop1.amountOut, wethPoolWavesR, wethPoolWethR) // WAVES→WETH
   const midWaves = tokenAmount * (cardWavesR / cardCardsR)
   const midWeth = midWaves * (wethPoolWethR / wethPoolWavesR)
@@ -77,6 +77,20 @@ function quoteCardToEth(tokenAmount: number, cardWavesR: number, cardCardsR: num
 function quoteWavesToEth(wavesAmount: number, wethPoolWavesR: number, wethPoolWethR: number) {
   const result = quoteAmmSwap(wavesAmount, wethPoolWavesR, wethPoolWethR)
   return { wethOut: result.amountOut, priceImpact: result.priceImpact }
+}
+
+/** Quote card→card: card→WAVES (source pool) → WAVES→card (target pool) */
+function quoteCardToCard(tokenAmount: number, from: PoolReserves, to: PoolReserves) {
+  const wavesOut = quoteAmmSwap(tokenAmount, from.other, from.waves, true).amountOut
+  return { wavesOut, tokensOut: quoteAmmSwap(wavesOut, to.waves, to.other).amountOut }
+}
+
+/** Minimum to accept for one swap, in wei: its quote less the slippage tolerance */
+function minReceived(quotedOut: number, slippageBps: number): bigint {
+  const min = quotedOut > 0 ? parseEther((quotedOut * (1 - slippageBps / BPS)).toFixed(18)) : 0n
+  // A zero minimum would accept any price, so refuse to swap without a usable quote
+  if (min === 0n) throw new Error('No price available for this swap')
+  return min
 }
 
 
@@ -156,7 +170,10 @@ export default function SwapPage() {
     myShares: '0',
     myBalance: '0',
   })), [allCardData])
-  const sourceCards = whirlpool.cards.length > 0 ? whirlpool.cards : catalogCards
+  // cardData.json is the deck: a card on the chain that is not in it is not shown.
+  const sourceCards = useMemo(() => whirlpool.cards.length > 0
+    ? whirlpool.cards.filter(c => cardDataByName.has(c.name.toLowerCase()))
+    : catalogCards, [whirlpool.cards, catalogCards, cardDataByName])
 
   // Build on-chain lookup by name
   const onChainByName = useMemo(() => {
@@ -217,15 +234,8 @@ export default function SwapPage() {
     return myCards.filter(c => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
   }, [inventorySearch, myCards])
 
-  // The market sells the current deck only. Culled cards someone still holds
-  // stay in their inventory, so those tokens can be swapped or cashed out.
-  const marketPools = useMemo(
-    () => allPools.filter(c => !isCulledCard(c.name, cardDataByName)),
-    [allPools, cardDataByName],
-  )
-
   const filteredMarket = useMemo(() => {
-    let cards = marketPools
+    let cards = allPools
     if (marketSearch) {
       const q = marketSearch.toLowerCase()
       cards = cards.filter(c => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
@@ -241,7 +251,7 @@ export default function SwapPage() {
       return a.name.localeCompare(b.name)
     })
     return cards
-  }, [marketSearch, marketCategory, marketSort, marketPools])
+  }, [marketSearch, marketCategory, marketSort, allPools])
 
   const [marketVisible, setMarketVisible] = useState(12)
   const marketMoreRef = useRef<HTMLDivElement | null>(null)
@@ -275,32 +285,74 @@ export default function SwapPage() {
 
   const swapEstimate = useMemo(() => {
     if ((!hasCardSelection && !hasWavesInput) || !targetPool) return null
-    const cardWavesOut = selectedCards.reduce((sum, p) => sum + (p.userShares || 0) * p.priceWaves, 0)
-    const totalWavesOut = cardWavesOut + (hasWavesInput ? parsedWaves : 0)
-    const tokensOutMid = targetPool.priceWaves > 0 ? totalWavesOut / targetPool.priceWaves : 0
-    // Slippage estimate: WAVES → target card via AMM
+    const midWaves = selectedCards.reduce((sum, p) => sum + (p.userShares || 0) * p.priceWaves, 0) + (hasWavesInput ? parsedWaves : 0)
+    const tokensOutMid = targetPool.priceWaves > 0 ? midWaves / targetPool.priceWaves : 0
+
+    // Walk through the same legs, in the same order, as handleSwap. Each one moves the target pool's price.
     const targetChain = whirlpool.cards.find(c => c.id === targetPool.id)
-    const tWavesR = parseFloat(targetChain?.wavesReserve || '0')
-    const tCardsR = parseFloat(targetChain?.cardReserve || '0')
-    const ammQuote = quoteAmmSwap(totalWavesOut, tWavesR, tCardsR)
-    const tokensOut = ammQuote.amountOut > 0 ? ammQuote.amountOut : tokensOutMid
-    const priceImpact = ammQuote.priceImpact
+    const target: PoolReserves = {
+      waves: parseFloat(targetChain?.wavesReserve || '0'), other: parseFloat(targetChain?.cardReserve || '0'),
+    }
+    const feeKept = 1 - SWAP_FEE_BPS / BPS
+    let totalWavesOut = 0
+    let quotedOut = 0
+    let walletOut = 0 // part that goes through swapExact, which takes a minimum (swapStake does not)
+    let hasStakedLeg = false
+
+    if (hasWavesInput) {
+      const out = quoteAmmSwap(parsedWaves, target.waves, target.other).amountOut
+      totalWavesOut += parsedWaves
+      quotedOut += out
+      walletOut += out
+      target.waves += parsedWaves * feeKept
+      target.other -= out
+    }
+    for (const card of selectedCards) {
+      const c = whirlpool.cards.find(cc => cc.id === card.id)
+      if (!c) continue
+      const staked = parseFloat(c.myStake) || 0
+      const wallet = parseFloat(c.myBalance) || 0
+      const from: PoolReserves = { waves: parseFloat(c.wavesReserve), other: parseFloat(c.cardReserve) }
+      if (staked > 0) {
+        // swapStake takes the tokens out of the source pool before selling them back to it,
+        // and the tokens it buys stay in the target pool
+        const leg = quoteCardToCard(staked, { waves: from.waves, other: from.other - staked }, target)
+        hasStakedLeg = true
+        totalWavesOut += leg.wavesOut
+        quotedOut += leg.tokensOut
+        from.waves -= leg.wavesOut / feeKept
+        target.waves += leg.wavesOut * feeKept
+      }
+      if (wallet > 0) {
+        const leg = quoteCardToCard(wallet, from, target)
+        totalWavesOut += leg.wavesOut
+        quotedOut += leg.tokensOut
+        walletOut += leg.tokensOut
+        target.waves += leg.wavesOut * feeKept
+        target.other -= leg.tokensOut
+      }
+    }
+    const tokensOut = quotedOut > 0 ? quotedOut : tokensOutMid
+    const priceImpact = quotedOut > 0 && tokensOutMid > 0 ? (1 - quotedOut / tokensOutMid) * 100 : 0
     const wouldSteal = tokensOut > targetPool.ownerShares
 
-    // Compute protected minOut (impressive new feature)
-    const minOut = tokensOut > 0 ? Math.floor(tokensOut * (1 - slippageBps / 10000)) : 0
+    // Sum of the per-leg minimums handleSwap sends
+    const minOut = walletOut * (1 - slippageBps / BPS)
 
-    return { wavesOut: totalWavesOut, tokensOut, tokensOutMid, priceImpact, wouldSteal, sourceCount: selectedCards.length, wavesAdded: hasWavesInput ? parsedWaves : 0, minOut }
+    return { wavesOut: totalWavesOut, tokensOut, tokensOutMid, priceImpact, wouldSteal, sourceCount: selectedCards.length, wavesAdded: hasWavesInput ? parsedWaves : 0, minOut, hasStakedLeg }
   }, [selectedCards, targetPool, hasCardSelection, hasWavesInput, parsedWaves, whirlpool.cards, slippageBps])
 
   const handleSwap = async () => {
     if (!canSwap || targetId === null) return
     try {
-      const minOutWei = swapEstimate?.minOut ? parseEther(swapEstimate.minOut.toFixed(18)) : 0n
+      // Every leg moves the pools the next one trades against, so each minimum comes from
+      // a quote on reserves read right before that leg.
 
-      // 1. WAVES → card token swap (separate tx via SurfSwap AMM) — now with slippage protection
+      // 1. WAVES → card token swap (separate tx via SurfSwap AMM)
       if (hasWavesInput && parsedWaves > 0) {
-        await whirlpool.swap('waves', `card-${targetId}`, wavesAmount, 'wallet', minOutWei)
+        const target = await readCardPool(targetId)
+        const quote = quoteAmmSwap(parsedWaves, target.waves, target.other)
+        await whirlpool.swap('waves', `card-${targetId}`, wavesAmount, 'wallet', minReceived(quote.amountOut, slippageBps))
       }
 
       // 2. Card → card swaps
@@ -311,13 +363,15 @@ export default function SwapPage() {
           const staked = parseFloat(c.myStake) || 0
           const wallet = parseFloat(c.myBalance) || 0
 
-          // Staked shares → swapStake (direct, no AMM) — internal math, less slippage risk
+          // Staked shares → swapStake (the contract takes no minimum here)
           if (staked > 0) {
             await whirlpool.swapStake(card.id, targetId, c.myShares)
           }
-          // Wallet balance → sell to WAVES via AMM, then buy target card — with protection
+          // Wallet balance → sell to WAVES via AMM, then buy target card
           if (wallet > 0) {
-            await whirlpool.swap(`card-${card.id}`, `card-${targetId}`, c.myBalance, 'wallet', minOutWei)
+            const [from, target] = await Promise.all([readCardPool(card.id), readCardPool(targetId)])
+            const quote = quoteCardToCard(wallet, from, target)
+            await whirlpool.swap(`card-${card.id}`, `card-${targetId}`, c.myBalance, 'wallet', minReceived(quote.tokensOut, slippageBps))
           }
         }
       }
@@ -348,10 +402,10 @@ export default function SwapPage() {
     const amt = parseFloat(buyWavesAmount)
     if (!amt || amt <= 0 || !whirlpool.isConnected) return
     try {
-      // Wrap ETH → WETH first
+      // Quote before wrapping, so a pool without a price fails before any ETH is wrapped
+      const pool = await readWethPool()
+      const buyMin = minReceived(quoteAmmSwap(amt, pool.other, pool.waves, true).amountOut, slippageBps)
       await whirlpool.wrapEth(buyWavesAmount)
-      // Swap WETH → WAVES with slippage tolerance
-      const buyMin = parseEther((parseFloat(buyWavesAmount) * 0.99).toFixed(18)) // conservative 1%
       await whirlpool.swap('weth', 'waves', buyWavesAmount, 'wallet', buyMin)
       toast.success(`Bought WAVES with ${buyWavesAmount} ETH`)
       setBuyWavesMode(false)
@@ -379,30 +433,32 @@ export default function SwapPage() {
     setCashingOut(true)
     try {
       if (cashOutMode === 'waves') {
-        const minWeth = parseEther((amt * 0.99).toFixed(18))
+        const pool = await readWethPool()
+        const minWeth = minReceived(quoteWavesToEth(amt, pool.waves, pool.other).wethOut, slippageBps)
         await whirlpool.swap('waves', 'weth', cashOutAmount, 'wallet', minWeth)
         toast.success(`Swapped ${cashOutAmount} WAVES → ETH`)
       } else {
         const chain = whirlpool.cards.find(c => c.id === cashOutCardId)
-        if (!chain) { toast.error('Card not found'); setCashingOut(false); return }
-        
+        if (!chain || !whirlpool.address) { toast.error('Card not found'); setCashingOut(false); return }
+        const requested = parseEther(cashOutAmount)
+
         // If user has staked shares, unstake ALL first to get real tokens
         const stakedShares = parseFloat(chain.myShares || '0')
         if (stakedShares > 0) {
           toast.info(`Unstaking ${stakedShares.toFixed(2)} shares...`)
           await whirlpool.unstake(cashOutCardId!, chain.myShares)
-          // Reload to get updated wallet balance
-          await whirlpool.loadCards()
         }
         
-        // Now read actual wallet balance and swap ALL of it (or user amount, whichever is less)
-        const updatedCard = whirlpool.cards.find(c => c.id === cashOutCardId)
-        const actualWalletBal = parseFloat(updatedCard?.myBalance || chain.myBalance || '0')
-        const swapAmount = Math.min(parseFloat(cashOutAmount), actualWalletBal)
-        if (swapAmount <= 0) { toast.error('No tokens available to swap'); setCashingOut(false); return }
-        
-        const cardMin = parseEther((swapAmount * 0.99).toFixed(18))
-        await whirlpool.swap(`card-${cashOutCardId}`, 'weth', swapAmount.toString(), 'wallet', cardMin)
+        // Swap the requested amount, or the whole wallet balance if that is less. Balance and reserves come
+        // from the chain: unstaking changed both, and `whirlpool.cards` here is still the list from before it.
+        const walletBal = await readTokenBalance(chain.address, whirlpool.address)
+        const swapWei = requested < walletBal ? requested : walletBal
+        if (swapWei <= 0n) { toast.error('No tokens available to swap'); setCashingOut(false); return }
+
+        const swapAmount = parseFloat(formatEther(swapWei))
+        const [cardPool, wethPool] = await Promise.all([readCardPool(chain.id), readWethPool()])
+        const quote = quoteCardToEth(swapAmount, cardPool.waves, cardPool.other, wethPool.waves, wethPool.other)
+        await whirlpool.swap(`card-${chain.id}`, 'weth', formatEther(swapWei), 'wallet', minReceived(quote.wethOut, slippageBps))
         toast.success(`Swapped ${swapAmount.toFixed(2)} $${chain.symbol || '?'} → ETH`)
       }
       setCashOutOpen(false)
@@ -411,6 +467,7 @@ export default function SwapPage() {
     } catch (err: any) {
       console.error('[CashOut] error', err)
       toast.error(err?.shortMessage || err?.message || 'Cash out failed')
+      whirlpool.loadCards().catch(() => {})
     }
     setCashingOut(false)
   }
@@ -995,7 +1052,7 @@ export default function SwapPage() {
               {swapEstimate.minOut > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                   <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: '#6b7280' }}>
-                    Guaranteed min (after { (slippageBps/100).toFixed(2) }%)
+                    Guaranteed min{swapEstimate.hasStakedLeg ? ', unstaked part' : ''} (after { (slippageBps/100).toFixed(2) }%)
                   </span>
                   <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: '#4ade80', fontWeight: 600 }}>
                     {swapEstimate.minOut.toFixed(4)}
@@ -1166,7 +1223,7 @@ export default function SwapPage() {
             </h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: '#4a4d5a' }}>
-                ({marketPools.length})
+                ({allPools.length})
               </span>
               {/* Cash Out to ETH button */}
               <div style={{ position: 'relative' }}>
@@ -1266,7 +1323,8 @@ export default function SwapPage() {
                       // Slippage estimate for current input amount
                       const inputAmt = parseFloat(cashOutAmount) || 0
                       const cardWavesR = parseFloat(ch?.wavesReserve || '0')
-                      const cardCardsR = parseFloat(ch?.cardReserve || '0')
+                      // Cashing out unstakes first, which takes the staked tokens out of the pool
+                      const cardCardsR = parseFloat(ch?.cardReserve || '0') - stk
                       const wpWaves = parseFloat(whirlpool.wethPoolWaves || '0')
                       const wpWeth = parseFloat(whirlpool.wethPoolWeth || '0')
                       const estimate = inputAmt > 0 ? quoteCardToEth(inputAmt, cardWavesR, cardCardsR, wpWaves, wpWeth) : null

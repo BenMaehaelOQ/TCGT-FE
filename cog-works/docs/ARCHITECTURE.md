@@ -22,8 +22,7 @@ src/
 ├── pages/              Factory, staking, swap, Mumu v1 and v2
 ├── hooks/              useWhirlpool, useCardData, usePaletteExtractor
 ├── contracts/          Addresses, ABIs, wagmi setup, local RPC
-├── lib/                Wallets, Scatter mints, mainnet, categories, culled cards
-├── data/               culledCards.json
+├── lib/                Wallets, Scatter mints, mainnet, categories
 └── marketplace/editor/ Card editor fields and preview
 ```
 
@@ -44,15 +43,14 @@ src/
 
 | Page | Lists | Without a chain |
 |---|---|---|
-| Staking | Cards on the chain | `cardData.json` |
-| Swap | Cards on the chain, minus culled ones | `cardData.json` |
+| Staking | Cards on the chain that are in `cardData.json` | `cardData.json` |
+| Swap | Cards on the chain that are in `cardData.json` | `cardData.json` |
 | Factory | The card being edited | The same |
 
-Art, text and colors always come from `cardData.json`, matched by name. A card forged a moment ago shows before that file
-has been read again.
+Art, text and colors always come from `cardData.json`, matched by name. Forging adds the card to that file
+first, then makes every page read it again.
 
-`lib/culledCards.ts` decides what to hide from the market: a card is hidden if its name is in `culledCards.json` and it is
-not in `cardData.json`.
+`cardData.json` is the deck. The staking and swap pages leave out any card on the chain that is not in it.
 
 ## Reading the chain
 
