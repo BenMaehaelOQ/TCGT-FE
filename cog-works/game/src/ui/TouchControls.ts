@@ -6,7 +6,7 @@ import { stickAxis } from '../input/joystick';
 import type { HudLoadoutSlot } from './GameHUD';
 import { ELEMENT_GLOW, touchIcon } from './touchIcons';
 
-const STICK_RADIUS = 39;
+const STICK_RADIUS = 51;
 
 export interface TouchControlsModel {
   loadout: [HudLoadoutSlot, HudLoadoutSlot];
@@ -17,10 +17,10 @@ export interface TouchControlsModel {
 }
 
 /**
- * On-screen controls for touch devices: movement stick with ward and the
- * hand's card medallions around it (left),
- * spells (bottom centre), camera stick with melee, jump, dodge and crouch
- * around it (right). Dragging the open canvas also looks around.
+ * On-screen controls for touch devices: two mirrored button wheels. Left:
+ * movement stick with ward and the hand's card medallions. Right: camera stick
+ * with crouch, melee, dodge and jump. One spell sits on the inner side of each.
+ * Dragging the open canvas also looks around.
  * Elements are built once — a held button must survive HUD repaints.
  */
 export class TouchControls {
@@ -48,14 +48,12 @@ export class TouchControls {
       <div class="tc-stick-zone tc-look" data-stick="look">
         <div class="tc-stick"><div class="tc-knob">${touchIcon('look')}</div></div>
       </div>
-      <div class="tc-spells">
-        <button type="button" class="tc-spell" data-spell="0"><span class="tc-sym"></span><span class="tc-name"></span><span class="tc-cd"></span></button>
-        <button type="button" class="tc-spell" data-spell="1"><span class="tc-sym"></span><span class="tc-name"></span><span class="tc-cd"></span></button>
-      </div>
       <div class="tc-arc tc-arc-move">
+        <button type="button" class="tc-spell" data-spell="0"><span class="tc-sym"></span><span class="tc-name"></span><span class="tc-cd"></span></button>
         <button type="button" class="tc-spell tc-ward" data-ward>${touchIcon('ward')}<span class="tc-name">Ward</span></button>
       </div>
       <div class="tc-arc tc-arc-look">
+        <button type="button" class="tc-spell" data-spell="1"><span class="tc-sym"></span><span class="tc-name"></span><span class="tc-cd"></span></button>
         <button type="button" class="tc-btn" data-melee>${touchIcon('melee')}<span class="tc-name">Melee</span></button>
         <button type="button" class="tc-btn" data-jump>${touchIcon('jump')}<span class="tc-name">Jump</span></button>
         <button type="button" class="tc-btn" data-dodge>${touchIcon('dodge')}<span class="tc-name">Dodge</span></button>
@@ -80,6 +78,14 @@ export class TouchControls {
     bindStick(q('[data-stick="look"]'), (x, y) =>
       this.input.setTouchLook(x, y)
     );
+    // Dragging the open view turns the camera itself; its stick just shows it
+    const canvas = document.getElementById('game-canvas');
+    if (canvas) {
+      followDrag(canvas, q('[data-stick="look"] .tc-stick'), (e) => [
+        e.clientX,
+        e.clientY,
+      ]);
+    }
     this.spells.forEach((el, i) => {
       const slot = i as AbilitySlot;
       hold(
@@ -184,48 +190,64 @@ function hold(el: HTMLElement, down: () => void, up?: () => void): void {
   el.addEventListener('lostpointercapture', end);
 }
 
-/** Floating stick: re-centres under the thumb, rests where the CSS puts it. */
+/**
+ * Fixed stick. A touch on it steers from its centre; a touch elsewhere in the
+ * zone steers from where it landed. Only the knob moves, never the stick.
+ */
 function bindStick(
   zone: HTMLElement,
   onAxis: (x: number, y: number) => void
 ): void {
   const stick = zone.querySelector<HTMLElement>('.tc-stick')!;
-  const knob = zone.querySelector<HTMLElement>('.tc-knob')!;
-  let id: number | null = null;
-  let cx = 0;
-  let cy = 0;
+  followDrag(zone, stick, (e) => {
+    const r = stick.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const onStick = Math.hypot(e.clientX - cx, e.clientY - cy) <= r.width / 2;
+    return onStick ? [cx, cy] : [e.clientX, e.clientY];
+  }, onAxis);
+}
 
-  zone.addEventListener('pointerdown', (e) => {
-    if (id != null) return;
-    e.preventDefault();
-    id = e.pointerId;
-    zone.setPointerCapture(id);
-    const r = zone.getBoundingClientRect();
-    cx = e.clientX;
-    cy = e.clientY;
-    stick.style.left = `${cx - r.left}px`;
-    stick.style.top = `${cy - r.top}px`;
-    stick.classList.add('on');
-  });
-  zone.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== id) return;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
+/** Move the stick's knob with a one-finger drag on `surface`. */
+function followDrag(
+  surface: HTMLElement,
+  stick: HTMLElement,
+  originOf: (e: PointerEvent) => [number, number],
+  onAxis?: (x: number, y: number) => void
+): void {
+  const knob = stick.querySelector<HTMLElement>('.tc-knob')!;
+  let id: number | null = null;
+  let ox = 0;
+  let oy = 0;
+
+  const steer = (e: PointerEvent): void => {
+    const dx = e.clientX - ox;
+    const dy = e.clientY - oy;
     const axis = stickAxis(dx, dy, STICK_RADIUS);
-    onAxis(axis.x, axis.z);
+    onAxis?.(axis.x, axis.z);
     const k = Math.min(1, STICK_RADIUS / Math.max(1, Math.hypot(dx, dy)));
     knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+  };
+  surface.addEventListener('pointerdown', (e) => {
+    if (id != null || (!onAxis && e.pointerType === 'mouse')) return;
+    e.preventDefault();
+    id = e.pointerId;
+    surface.setPointerCapture(id);
+    [ox, oy] = originOf(e);
+    stick.classList.add('on');
+    steer(e);
+  });
+  surface.addEventListener('pointermove', (e) => {
+    if (e.pointerId === id) steer(e);
   });
   const end = (e: PointerEvent): void => {
     if (e.pointerId !== id) return;
     id = null;
-    onAxis(0, 0);
+    onAxis?.(0, 0);
     knob.style.transform = '';
-    stick.style.left = '';
-    stick.style.top = '';
     stick.classList.remove('on');
   };
-  zone.addEventListener('pointerup', end);
-  zone.addEventListener('pointercancel', end);
-  zone.addEventListener('lostpointercapture', end);
+  surface.addEventListener('pointerup', end);
+  surface.addEventListener('pointercancel', end);
+  surface.addEventListener('lostpointercapture', end);
 }

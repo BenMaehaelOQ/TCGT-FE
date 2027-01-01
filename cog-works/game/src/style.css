@@ -2037,6 +2037,8 @@ kbd {
 .touch {
   /* Stick centre, measured in from its corner */
   --stick-in: 72px;
+  /* Stick centre to button centre, both wheels */
+  --arc-r: 104px;
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -2045,6 +2047,26 @@ kbd {
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Phones with a camera cutout: black bar behind it, UI starts right beside it */
+.touch::before,
+.touch::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 110;
+  width: var(--safe-l);
+  background: #000;
+  pointer-events: none;
+}
+
+.touch::after {
+  left: auto;
+  right: 0;
+  width: var(--safe-r);
 }
 
 .touch input {
@@ -2111,16 +2133,17 @@ kbd {
   position: absolute;
   left: calc(var(--safe-l) + var(--stick-in));
   top: calc(100% - var(--stick-in) - var(--safe-b));
-  width: 90px;
-  height: 90px;
-  margin: -45px 0 0 -45px;
+  width: 117px;
+  height: 117px;
+  margin: -58.5px 0 0 -58.5px;
   border-radius: 50%;
   background: radial-gradient(rgba(10, 17, 25, 0.67), rgba(10, 17, 25, 0.87));
   box-shadow:
     0 0 0 2px #c4a35a,
     0 0 0 5px #14100a,
     0 0 0 6px #5c4a22;
-  opacity: 0.85;
+  opacity: 0.45;
+  transition: opacity 0.15s;
 }
 
 .tc-stick::before {
@@ -2132,25 +2155,15 @@ kbd {
 }
 
 .tc-stick.on {
-  opacity: 1;
+  opacity: 0.65;
 }
 
 .tc-knob {
   position: absolute;
-  inset: 27px;
+  inset: 35px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 32%, #f0dc9a, #8a7340);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
-}
-
-.tc-spells {
-  position: absolute;
-  left: 50%;
-  bottom: calc(24px + var(--safe-b));
-  transform: translateX(-50%);
-  display: flex;
-  align-items: flex-end;
-  gap: 18px;
 }
 
 /* Engraved medallion: dark disc, brass rim, glowing symbol, nameplate */
@@ -2177,11 +2190,6 @@ kbd {
   font-size: 10px;
   font-weight: 700;
   line-height: 1.3;
-}
-
-#touch-controls .tc-spell {
-  width: 49px;
-  height: 49px;
 }
 
 #touch-controls .tc-spell,
@@ -2243,10 +2251,12 @@ kbd {
   mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 0);
 }
 
-/* Buttons fan around a stick: --a is the angle, 0 = right, 90deg = up */
+/*
+ * Buttons fan around a stick: --a is the angle, 0 = right, 90deg = up.
+ * The right wheel uses 180deg - a, so both sides mirror each other.
+ */
 .tc-arc {
-  --arc-r: 86px;
-  --btn: 39px;
+  --btn: var(--card-med, 47px); /* same as the cards */
   position: absolute;
   bottom: calc(var(--stick-in) + var(--safe-b));
   width: 0;
@@ -2254,7 +2264,6 @@ kbd {
 }
 
 .tc-arc-move {
-  --arc-r: 92px;
   left: calc(var(--stick-in) + var(--safe-l));
 }
 
@@ -2270,25 +2279,39 @@ kbd {
   height: var(--btn);
 }
 
-#touch-controls [data-ward] {
-  --lo: #8fd0ff;
-  --a: 102deg;
+/* Spells: a second ring, in the gap between the two lowest buttons */
+#touch-controls [data-spell] {
+  --btn: 49px;
+  --arc-r: 160px;
 }
 
-#touch-controls [data-dodge] {
-  --a: 134deg;
+#touch-controls [data-spell='0'] {
+  --a: 5deg;
+}
+
+#touch-controls [data-spell='1'] {
+  --a: 175deg;
+}
+
+#touch-controls [data-ward] {
+  --lo: #8fd0ff;
+  --a: 110deg;
 }
 
 #touch-controls [data-crouch] {
-  --a: 62deg;
+  --a: 70deg;
 }
 
 #touch-controls [data-melee] {
-  --a: 98deg;
+  --a: 112deg;
+}
+
+#touch-controls [data-dodge] {
+  --a: 154deg;
 }
 
 #touch-controls [data-jump] {
-  --a: 170deg;
+  --a: 196deg;
 }
 
 .tc-spell.pressed,
@@ -2355,14 +2378,13 @@ kbd {
 }
 
 .touch .hand-slot {
-  --arc-r: 96px;
   position: absolute;
   left: calc(cos(var(--a)) * var(--arc-r) - var(--hand-card-w) / 2);
   top: calc(sin(var(--a)) * var(--arc-r) * -1 - var(--hand-card-w) / 2);
 }
 
 .touch .hand-slot:nth-child(1) {
-  --a: 64deg;
+  --a: 68deg;
 }
 
 .touch .hand-slot:nth-child(2) {
@@ -2370,7 +2392,7 @@ kbd {
 }
 
 .touch .hand-slot:nth-child(3) {
-  --a: -12deg;
+  --a: -16deg;
 }
 
 .hand-slot-body.hand-med {
@@ -2582,22 +2604,6 @@ kbd {
   bottom: 0;
   z-index: 3;
   padding-bottom: calc(0.5rem + var(--safe-b));
-}
-
-/* Small phones: keep spells and actions from touching */
-@media (max-width: 760px) {
-  #touch-controls .tc-spell {
-    width: 41px;
-    height: 41px;
-  }
-
-  .tc-arc {
-    --btn: 34px;
-  }
-
-  .tc-spells {
-    gap: 26px;
-  }
 }
 
 /* Just the label, outside the preview on the side facing the map */

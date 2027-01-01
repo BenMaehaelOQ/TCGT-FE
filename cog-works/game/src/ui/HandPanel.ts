@@ -100,6 +100,8 @@ export class HandPanel {
     this.width = width;
     document.body.style.setProperty('--hand-rail-w', `${rail}px`);
     this.root.style.setProperty('--hand-card-w', `${this.width}px`);
+    // The touch buttons match the cards' size
+    document.body.style.setProperty('--card-med', `${this.width}px`);
     this.root.style.setProperty('--hand-gap', `${GAP_PX}px`);
   }
 
