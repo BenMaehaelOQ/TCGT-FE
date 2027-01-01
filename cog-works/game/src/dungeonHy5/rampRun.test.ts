@@ -1,5 +1,6 @@
 /**
- * Runs the real fighter body up and down every ramp. Checking the map's shape is
+ * Runs the real fighter body both ways through every corridor and ramp, close to
+ * the walls as well as down the middle. Checking the map's shape is
  * not enough: a ramp can be open and solid while the movement code sinks into it
  * or catches on a wall below.
  */
@@ -62,21 +63,19 @@ function run(
   return null;
 }
 
-it('a fighter can run every ramp without sinking or sticking', () => {
+it('a fighter can run every corridor and ramp without sinking or sticking', () => {
   const problems: string[] = [];
   // 2185027118 was reported from play; the next four each caught a separate bug
   for (const seed of [2185027118, 6, 20, 34, 43, 1, 2, 3]) {
     const map = generateDungeon(seed) as Hy5ShipMap;
     const arena = buildArenaMesh(map);
     for (const [id, path] of map.hy5.paths!) {
-      const first = path.stations[0]!.y;
-      if (path.stations.every((s) => Math.abs(s.y - first) < 0.1)) continue;
       for (const forward of [true, false]) {
-        for (const lane of [-0.5, 0, 0.5]) {
+        for (const lane of [-0.75, -0.5, 0, 0.5, 0.75]) {
           for (const fps of [60, 20]) {
             const problem = run(map, path, forward, lane, 1 / fps);
             if (!problem) continue;
-            problems.push(`seed ${seed} ramp ${id} lane ${lane} ${fps} fps: ${problem}`);
+            problems.push(`seed ${seed} corridor ${id} lane ${lane} ${fps} fps: ${problem}`);
           }
         }
       }

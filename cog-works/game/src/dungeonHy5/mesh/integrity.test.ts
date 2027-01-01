@@ -4,75 +4,24 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { generateHy5Dungeon } from '../generate';
-import { buildFloorDeck, deckEdgeTouchesVoid } from '../floorDeck';
+import { buildFloorDeck } from '../floorDeck';
 import {
   COPLANAR_JOIN_M,
   CORRIDOR_Y_HW_SLACK,
-  CORRIDOR_Y_INFLATE_M,
-  CORRIDOR_Y_SAMPLE_HW,
   HY5_LOFT_WIDTH_SAMPLES,
-  HY5_WALL_T,
-  HY5_WORLD_SCALE,
-  VOID_PROBE_M,
 } from '../config';
-import { corridorFloorYAt } from '../path';
 import { buildHy5Walls } from './walls';
 import { buildUnifiedHy5Mesh } from './build';
-import { isCorridor, isOpen } from '../types';
+import { isCorridor } from '../types';
 import { buildHy5Floors } from './floors';
 import { selectLiveWalls } from './liveWalls';
 import { mergeGeometries } from './three';
 
-function freeRunArcS(
-  path: {
-    stations: readonly {
-      s: number;
-      L: { x: number; z: number };
-      R: { x: number; z: number };
-    }[];
-    gradeT0: number;
-    gradeT1: number;
-  },
-  e: { ax: number; az: number; bx: number; bz: number }
-): number {
-  const mx = (e.ax + e.bx) * 0.5;
-  const mz = (e.az + e.bz) * 0.5;
-  let bestS = 0.5;
-  let bestD = Infinity;
-  for (let i = 0; i < path.stations.length - 1; i++) {
-    const a = path.stations[i]!;
-    const b = path.stations[i + 1]!;
-    for (const side of ['L', 'R'] as const) {
-      const A = side === 'L' ? a.L : a.R;
-      const B = side === 'L' ? b.L : b.R;
-      const dx = B.x - A.x;
-      const dz = B.z - A.z;
-      const L2 = dx * dx + dz * dz || 1;
-      let t = ((mx - A.x) * dx + (mz - A.z) * dz) / L2;
-      t = Math.max(0, Math.min(1, t));
-      const dist = Math.hypot(mx - (A.x + dx * t), mz - (A.z + dz * t));
-      if (dist < bestD) {
-        bestD = dist;
-        bestS = a.s + (b.s - a.s) * t;
-      }
-    }
-  }
-  return bestS;
-}
-
-function planLen(e: { ax: number; az: number; bx: number; bz: number }): number {
-  return Math.hypot(e.bx - e.ax, e.bz - e.az);
-}
-
 describe('hy5 map integrity (void gate keeps walls)', () => {
   it('void contract is unitless hw + tight coplanar (not meters-as-slack)', () => {
     expect(CORRIDOR_Y_HW_SLACK).toBe(1);
-    expect(CORRIDOR_Y_SAMPLE_HW).toBe(1);
-    expect(CORRIDOR_Y_INFLATE_M).toBeCloseTo(0.06 * HY5_WORLD_SCALE, 5);
     // Coplanar is a ΔY band — tracks vertical scale, not plan
     expect(COPLANAR_JOIN_M).toBeCloseTo(0.22 * 1.25, 5);
-    // Must not look like the old 1.08×scale meter-as-multiplier
-    expect(CORRIDOR_Y_SAMPLE_HW).toBeLessThan(1.05);
   });
 
   it('visual walls are upright shells (no free-end cylinders, no 5u join)', () => {
@@ -114,138 +63,12 @@ describe('hy5 map integrity (void gate keeps walls)', () => {
 
   it('seed 42 live wall segment count is frozen (void/select must not drift)', () => {
     // Baseline after cut-off-lobe void fix (exterior-only bury). ±1 = regression.
-    // Includes walls cut into pieces where they would stand in a corridor
-    const SEED42_LIVE = 798;
+    // Counts the pieces left after rims are cut at doorways and under corridors
+    const SEED42_LIVE = 682;
     const d = generateHy5Dungeon(42, { levels: 3 });
     const walls = buildHy5Walls(THREE as never, d);
     expect(walls.stats.liveWalls).toBe(SEED42_LIVE);
     expect(walls.geos.length).toBe(SEED42_LIVE);
-  });
-
-  it('pad lobes cut off by corridor tails keep exterior walls', () => {
-    // Corridor through a pad must not strip walls on the cut-off pocket rim.
-    // Mid-on-ribbon bury + fat path.outline poly caused 0% wall on cut-offs.
-    for (const seed of [7, 99, 123, 3635542151]) {
-      const d = generateHy5Dungeon(seed, { levels: 3 });
-      const deck = buildFloorDeck(d);
-      const walls = buildHy5Walls(THREE as never, d, deck);
-      // By length: a wall standing in a corridor is cut and partly dropped
-      const liveLen = (ownerId: number) =>
-        walls.live.walls
-          .filter((w) => w.e.ownerId === ownerId && w.h >= 0.15)
-          .reduce((sum, w) => sum + planLen(w.e), 0);
-      for (const room of d.rooms.filter(isOpen)) {
-        if (room.outline.length < 3) continue;
-        // Open edges with exterior void: must mostly live
-        let extVoid = 0;
-        for (const e of deck.edges) {
-          if (e.ownerId !== room.id) continue;
-          if (!deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths))
-            continue;
-          extVoid += planLen(e);
-        }
-        if (extVoid < 8) continue;
-        const extLive = liveLen(room.id);
-        expect(
-          extLive / extVoid,
-          `seed ${seed} room ${room.id} open exterior live ${extLive.toFixed(1)}/${extVoid.toFixed(1)} m`
-        ).toBeGreaterThan(0.85);
-      }
-    }
-  });
-
-  it('void-neighbor edges still become walls (seed 42)', () => {
-    const d = generateHy5Dungeon(42, { levels: 3 });
-    const deck = buildFloorDeck(d);
-    let voidEdges = 0;
-    let voidLen = 0;
-    let edgeLen = 0;
-    for (const e of deck.edges) {
-      edgeLen += Math.hypot(e.bx - e.ax, e.bz - e.az);
-      if (deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths)) {
-        voidEdges++;
-        voidLen += planLen(e);
-      }
-    }
-    const walls = buildHy5Walls(THREE as never, d, deck);
-    // Doorway carve can drop a few; not half the void set
-    const liveLen = walls.live.walls
-      .filter((w) => w.h >= 0.15)
-      .reduce((sum, w) => sum + planLen(w.e), 0);
-    expect(liveLen).toBeGreaterThanOrEqual(voidLen * 0.95);
-    expect(liveLen).toBeLessThanOrEqual(voidLen + 0.01);
-    expect(HY5_WALL_T).toBeCloseTo(1.875, 5); // 1.0 × HY5_XZ_SCALE
-    expect(edgeLen).toBeGreaterThan(100);
-    // Absolute floor — void+live must not both collapse under fat bury
-    expect(voidEdges).toBeGreaterThan(450);
-    expect(walls.stats.liveWalls).toBeGreaterThan(400);
-  });
-
-  it('corridor free-run rails mostly void (walls kept)', () => {
-    for (const seed of [42, 1, 7, 99]) {
-      const d = generateHy5Dungeon(seed, { levels: 3 });
-      const deck = buildFloorDeck(d);
-      let freeE = 0;
-      let freeV = 0;
-      for (const e of deck.edges) {
-        const path = deck.paths.get(e.ownerId);
-        if (!path) continue;
-        const s = freeRunArcS(path, e);
-        if (s < path.gradeT0 || s > path.gradeT1) continue;
-        freeE++;
-        if (deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths)) {
-          freeV++;
-        }
-      }
-      expect(freeE, `seed ${seed} free-run edges`).toBeGreaterThan(20);
-      expect(
-        freeV / freeE,
-        `seed ${seed} free-run void ${freeV}/${freeE}`
-      ).toBeGreaterThan(0.88);
-    }
-  });
-
-  it('open exterior (not on corridor ribbon) mostly walls', () => {
-    for (const seed of [42, 1, 7, 99]) {
-      const d = generateHy5Dungeon(seed, { levels: 3 });
-      const deck = buildFloorDeck(d);
-      let farE = 0;
-      let farV = 0;
-      for (const e of deck.edges) {
-        const own = deck.surfaces.find((s) => s.id === e.ownerId);
-        if (own?.kind !== 'open') continue;
-        const mx = (e.ax + e.bx) * 0.5;
-        const mz = (e.az + e.bz) * 0.5;
-        const y = (e.y0 + e.y1) * 0.5;
-        let onRibbon = false;
-        for (const [id, path] of deck.paths) {
-          if (id === e.ownerId) continue;
-          const fy = corridorFloorYAt(
-            path,
-            mx,
-            mz,
-            CORRIDOR_Y_HW_SLACK,
-            false,
-            CORRIDOR_Y_INFLATE_M
-          );
-          if (fy != null && Math.abs(fy - y) < COPLANAR_JOIN_M) {
-            onRibbon = true;
-            break;
-          }
-        }
-        if (onRibbon) continue; // real mouth — no wall by design
-        farE++;
-        if (deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths)) {
-          farV++;
-        }
-      }
-      expect(farE, `seed ${seed} exterior open edges`).toBeGreaterThan(40);
-      // Organic pad-pad joins still bury some; fat bury used to wreck these
-      expect(
-        farV / farE,
-        `seed ${seed} exterior open void ${farV}/${farE}`
-      ).toBeGreaterThan(0.6);
-    }
   });
 
   it('corridor paths keep full station runs (no loft clip in mesh)', () => {

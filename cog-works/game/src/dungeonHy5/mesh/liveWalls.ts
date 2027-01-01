@@ -1,35 +1,26 @@
 /**
- * Live wall selection — sacred topology.
+ * The one list of walls that both the visible and the collision mesh use.
  *
- * Void gate → hang/up drop → doorway carve → miter → endcap marks.
- * Visual and collision skins both consume this; neither re-runs densify/void.
+ * Merged outline (wallOutline.ts) → hang doorways → corner joins → depth that
+ * fits the space outside → exposed ends.
  */
 import {
   DOOR_HEIGHT_M,
   DOOR_WIDTH_M,
-  FLOOR_H,
-  HY5_WALL_T,
   MAX_SEAL_ARC_M,
-  STORY_RISE,
-  VOID_PROBE_M,
   WALL_DEFAULT_H,
-  WALL_VERT_EPS_M,
 } from '../config';
-import {
-  buildFloorDeck,
-  deckEdgeTouchesVoid,
-  wallDropFromDeck,
-  type DeckEdge,
-  type FloorDeck,
-} from '../floorDeck';
-import { CONNECTOR_HEADROOM_M } from '../mapIntegrity';
-import { corridorFloorYAt, type CorridorPath } from '../path';
+import { buildFloorDeck, type DeckEdge, type FloorDeck } from '../floorDeck';
 import type { Hy5Dungeon } from '../types';
 import { miterInto } from './extrude';
 import type { BufferGeo } from './three';
-
-/** Hard cap when hanging past multi-story voids. */
-const WALL_MAX_H = STORY_RISE * 3;
+import {
+  buildFootprints,
+  cornerKey,
+  cutRims,
+  fitDepths,
+  wallHeights,
+} from './wallOutline';
 
 export type UnionWallStats = {
   deckEdges: number;
@@ -59,6 +50,10 @@ export type LiveWall = {
   /** Free height under hang (DOOR_HEIGHT_M at doorways). */
   bottomGap: number;
   kind: string | undefined;
+  /**
+   * Corner vectors at A and B, toward the floor. Their length is how far the
+   * wall reaches outside it there, in units of `HY5_WALL_T`.
+   */
   intoAX: number;
   intoAZ: number;
   intoBX: number;
@@ -69,8 +64,6 @@ export type LiveWall = {
    */
   hA?: number;
   hB?: number;
-  /** How far the wall reaches outside its floor. Thinned beside a corridor. */
-  thickness?: number;
 };
 
 export type LiveWallEndcaps = { capA: boolean; capB: boolean };
@@ -81,10 +74,6 @@ export type LiveWallSet = {
   endcaps: LiveWallEndcaps[];
   stats: UnionWallStats;
 };
-
-function vertKey(x: number, z: number): string {
-  return `${Math.round(x / WALL_VERT_EPS_M)},${Math.round(z / WALL_VERT_EPS_M)}`;
-}
 
 function unit(x: number, z: number): { x: number; z: number } {
   const L = Math.hypot(x, z) || 1;
@@ -124,8 +113,8 @@ function applyMiterIntos(live: LiveWall[]): void {
   };
   for (let i = 0; i < live.length; i++) {
     const e = live[i]!.e;
-    add(vertKey(e.ax, e.az), { i, end: 'A' });
-    add(vertKey(e.bx, e.bz), { i, end: 'B' });
+    add(cornerKey(e.ax, e.y0, e.az), { i, end: 'A' });
+    add(cornerKey(e.bx, e.y1, e.bz), { i, end: 'B' });
   }
 
   for (const hits of at.values()) {
@@ -191,46 +180,40 @@ export const ENDCAP_HEIGHT_MISMATCH_EPS_M = 0.2;
 export function markExposedEndcaps(
   live: readonly LiveWall[]
 ): LiveWallEndcaps[] {
-  type VertHit = { i: number; h: number; t: number };
-  const thick = (w: LiveWall) => w.thickness ?? HY5_WALL_T;
-  const at = new Map<string, VertHit[]>();
-  const add = (k: string, hit: VertHit) => {
+  type End = { i: number; h: number; down: boolean };
+  const ends = live.map((w, i) => ({
+    a: { i, h: w.hA ?? w.h, down: w.down },
+    b: { i, h: w.hB ?? w.h, down: w.down },
+    keyA: cornerKey(w.e.ax, w.e.y0, w.e.az),
+    keyB: cornerKey(w.e.bx, w.e.y1, w.e.bz),
+  }));
+  const at = new Map<string, End[]>();
+  const add = (k: string, end: End) => {
     const arr = at.get(k);
-    if (arr) arr.push(hit);
-    else at.set(k, [hit]);
+    if (arr) arr.push(end);
+    else at.set(k, [end]);
   };
-  for (let i = 0; i < live.length; i++) {
-    const w = live[i]!;
-    if (w.h < 0.15) continue;
-    add(vertKey(w.e.ax, w.e.az), { i, h: w.h, t: thick(w) });
-    add(vertKey(w.e.bx, w.e.bz), { i, h: w.h, t: thick(w) });
-  }
-
-  const endNeedsCap = (wIndex: number, h: number, k: string): boolean => {
-    const own = thick(live[wIndex]!);
-    const hits = at.get(k) ?? [];
-    let maxOther = 0;
-    let others = 0;
-    for (const hit of hits) {
-      if (hit.i === wIndex) continue;
-      // A thinner neighbor leaves the outer part of this end open
-      if (hit.t < own - 1e-6) continue;
-      others++;
-      if (hit.h > maxOther) maxOther = hit.h;
-    }
-    // Plan-free end (no other live wall at this vertex)
-    if (others === 0) return true;
-    // Neighbor(s) exist but shorter — upper side is exposed
-    return h > maxOther + ENDCAP_HEIGHT_MISMATCH_EPS_M;
-  };
-
-  return live.map((w, i) => {
-    if (w.h < 0.15) return { capA: false, capB: false };
-    return {
-      capA: endNeedsCap(i, w.h, vertKey(w.e.ax, w.e.az)),
-      capB: endNeedsCap(i, w.h, vertKey(w.e.bx, w.e.bz)),
-    };
+  ends.forEach(({ a, b, keyA, keyB }, i) => {
+    if (live[i]!.h < 0.15) return;
+    add(keyA, a);
+    add(keyB, b);
   });
+
+  const exposed = (end: End, k: string): boolean => {
+    let tallest = -Infinity;
+    for (const other of at.get(k) ?? []) {
+      // A wall going up does not cover one hanging down, and the reverse
+      if (other.i === end.i || other.down !== end.down) continue;
+      tallest = Math.max(tallest, other.h);
+    }
+    return end.h > tallest + ENDCAP_HEIGHT_MISMATCH_EPS_M;
+  };
+
+  return ends.map(({ a, b, keyA, keyB }, i) =>
+    live[i]!.h < 0.15
+      ? { capA: false, capB: false }
+      : { capA: exposed(a, keyA), capB: exposed(b, keyB) }
+  );
 }
 
 function edgeLen(w: LiveWall): number {
@@ -254,7 +237,9 @@ function carveHangDoorways(live: LiveWall[]): {
   if (hangIdx.length === 0) return { maxBottomGap: 0, doorwayEdges: 0 };
 
   const vertOf = (w: LiveWall, end: 'A' | 'B') =>
-    end === 'A' ? vertKey(w.e.ax, w.e.az) : vertKey(w.e.bx, w.e.bz);
+    end === 'A'
+      ? cornerKey(w.e.ax, w.e.y0, w.e.az)
+      : cornerKey(w.e.bx, w.e.y1, w.e.bz);
 
   const at = new Map<string, number[]>();
   for (const i of hangIdx) {
@@ -363,60 +348,6 @@ function carveHangDoorways(live: LiveWall[]): {
   return { maxBottomGap, doorwayEdges };
 }
 
-/** Walls below a corridor end this far under its surface, inside the slab. */
-const WALL_TUCK_M = 0.25;
-/** Corner walls reach out by up to this much more than their thickness. */
-const MITER_REACH = 1.8;
-/** A wall that enters a corridor is cut into pieces about this long. */
-const WALL_PIECE_M = 0.5;
-/**
- * Shapes to try, in order, for a piece that would enter a corridor. `overlap`
- * is how far it may reach over the corridor's outer edge. The last one is a thin
- * rail that leaves the middle 4.2 m of a 5.6 m corridor clear.
- */
-const WALL_FITS = [
-  { thickness: HY5_WALL_T, overlap: 0.35 },
-  { thickness: 0.8, overlap: 0.35 },
-  { thickness: 0.2, overlap: 0.35 },
-  { thickness: 0.2, overlap: 0.7 },
-] as const;
-
-/** True when the wall stands beneath the climbing part of another corridor. */
-function isUnderRamp(
-  w: LiveWall,
-  paths: readonly CorridorPath[],
-  own: CorridorPath | undefined
-): boolean {
-  if (w.down) return false;
-  const { e } = w;
-  const n = unit(e.intoX, e.intoZ);
-  const mid = edgeMid(w);
-  const y = (e.y0 + e.y1) * 0.5;
-  for (const path of paths) {
-    if (path === own) continue;
-    const st = path.stations;
-    const a = st[0]!.y;
-    const b = st[st.length - 1]!.y;
-    for (const out of [0, 0.25]) {
-      const floor = corridorFloorYAt(path, mid.x - n.x * out, mid.z - n.z * out);
-      if (floor == null || floor < y + 0.1) continue;
-      if (floor > Math.min(a, b) + 0.05 && floor < Math.max(a, b) - 0.05) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-/** Heights of the part of `w` between `t0` and `t1`. */
-function endHeights(w: LiveWall, t0: number, t1: number): Partial<LiveWall> {
-  if (w.hA == null || w.hB == null) return {};
-  const at = (t: number) => w.hA! + (w.hB! - w.hA!) * t;
-  const hA = at(t0);
-  const hB = at(t1);
-  return { h: Math.max(hA, hB), hA, hB };
-}
-
 /** Shape a built wall's top to its two end heights. */
 export function slopeWallTop(geo: BufferGeo, w: LiveWall): void {
   const pos = geo.getAttribute('position');
@@ -434,164 +365,6 @@ export function slopeWallTop(geo: BufferGeo, w: LiveWall): void {
     pos.setXYZ(i, x, base + w.hA + (w.hB - w.hA) * t, z);
   }
   geo.computeVertexNormals?.();
-}
-
-function corridorsNear(
-  w: LiveWall,
-  paths: ReadonlyMap<number, CorridorPath>
-): CorridorPath[] {
-  const reach = edgeLen(w) * 0.5 + HY5_WALL_T * MITER_REACH;
-  const mid = edgeMid(w);
-  const near: CorridorPath[] = [];
-  for (const path of paths.values()) {
-    if (corridorFloorYAt(path, mid.x, mid.z, 1, false, reach) != null) {
-      near.push(path);
-    }
-  }
-  return near;
-}
-
-/**
- * Same rule as `tuckUnderCorridors`, on the built geometry: corner joins push
- * vertices out past the wall's own footprint.
- */
-export function tuckGeometryUnderCorridors(
-  geo: BufferGeo,
-  w: LiveWall,
-  paths: ReadonlyMap<number, CorridorPath>
-): void {
-  const pos = geo.getAttribute('position');
-  if (!pos || w.down) return;
-  const near = corridorsNear(w, paths);
-  if (near.length === 0) return;
-  const base = Math.max(w.e.y0, w.e.y1);
-  let moved = false;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    for (const path of near) {
-      const floor = corridorFloorYAt(path, x, z, 1, false, 0);
-      if (floor == null || floor < base + FLOOR_H) continue;
-      if (pos.getY(i) <= floor - WALL_TUCK_M) continue;
-      pos.setXYZ(i, x, floor - WALL_TUCK_M, z);
-      moved = true;
-    }
-  }
-  if (moved) geo.computeVertexNormals?.();
-}
-
-/**
- * Lower a wall that stands under a corridor so its top ends inside the slab. On
- * a ramp the top would otherwise come through the floor as a row of steps.
- */
-function tuckUnderCorridors(w: LiveWall, paths: readonly CorridorPath[]): LiveWall {
-  if (w.down) return w;
-  const { e } = w;
-  const n = unit(e.intoX, e.intoZ);
-  let h = w.h;
-  for (const along of [0, 0.5, 1]) {
-    const y = e.y0 + (e.y1 - e.y0) * along;
-    for (const deep of [0, 0.25, 0.5, 0.75, 1]) {
-      const x = e.ax + (e.bx - e.ax) * along - n.x * HY5_WALL_T * deep;
-      const z = e.az + (e.bz - e.az) * along - n.z * HY5_WALL_T * deep;
-      for (const path of paths) {
-        const floor = corridorFloorYAt(path, x, z, 1, false, 0);
-        if (floor == null || floor < y + FLOOR_H) continue;
-        h = Math.min(h, floor - WALL_TUCK_M - y);
-      }
-    }
-  }
-  if (h >= w.h) return w;
-  return w.hA == null || w.hB == null
-    ? { ...w, h }
-    : { ...w, h, hA: Math.min(w.hA, h), hB: Math.min(w.hB, h) };
-}
-
-/** True when the wall's solid footprint stands in a corridor at body height. */
-function standsInCorridor(
-  w: LiveWall,
-  paths: readonly CorridorPath[],
-  { thickness, overlap }: (typeof WALL_FITS)[number]
-): boolean {
-  const { e } = w;
-  const n = unit(e.intoX, e.intoZ);
-  for (const along of [0, 0.5, 1]) {
-    const y = e.y0 + (e.y1 - e.y0) * along;
-    // A standing wall is skirted down to the underside of its floor
-    const bottom = w.down ? y - w.h : y - FLOOR_H;
-    const top = w.down ? y : y + w.h;
-    for (const deep of [0, 0.25, 0.5, 0.75, 1]) {
-      const x = e.ax + (e.bx - e.ax) * along - n.x * thickness * deep;
-      const z = e.az + (e.bz - e.az) * along - n.z * thickness * deep;
-      for (const path of paths) {
-        const floor = corridorFloorYAt(path, x, z, 1, false, -overlap);
-        if (floor == null) continue;
-        if (
-          top > floor - WALL_TUCK_M + 1e-6 &&
-          bottom < floor + CONNECTOR_HEADROOM_M
-        ) {
-          return true;
-        }
-      }
-    }
-  }
-  return false;
-}
-
-/**
- * Walls stand outside their own floor, so one floor's wall can land inside
- * another corridor at a slightly different height. Cut those walls into short
- * pieces and thin each one until it leaves the corridor open, so the edge stays
- * closed. A piece goes only when its face itself stands in the walkway.
- */
-function clearCorridors(
-  walls: readonly LiveWall[],
-  paths: ReadonlyMap<number, CorridorPath>
-): LiveWall[] {
-  const out: LiveWall[] = [];
-  for (const w of walls) {
-    const { e } = w;
-    // The owner counts too: on a tight bend its rail can reach back into it
-    const near = corridorsNear(w, paths);
-    if (near.length === 0) {
-      out.push(w);
-      continue;
-    }
-    const count = Math.max(1, Math.round(edgeLen(w) / WALL_PIECE_M));
-    const pieces: LiveWall[] = [];
-    for (let i = 0; i < count; i++) {
-      const at = (t: number) => ({
-        x: e.ax + (e.bx - e.ax) * t,
-        z: e.az + (e.bz - e.az) * t,
-        y: e.y0 + (e.y1 - e.y0) * t,
-      });
-      const a = at(i / count);
-      const b = at((i + 1) / count);
-      const piece = tuckUnderCorridors(
-        {
-          ...w,
-          e: { ...e, ax: a.x, az: a.z, bx: b.x, bz: b.z, y0: a.y, y1: b.y },
-          ...endHeights(w, i / count, (i + 1) / count),
-        },
-        near
-      );
-      if (piece.h < 0.15 || isUnderRamp(piece, near, paths.get(e.ownerId))) {
-        continue;
-      }
-      const fit = WALL_FITS.find((f) => !standsInCorridor(piece, near, f));
-      if (!fit) continue;
-      pieces.push(
-        fit.thickness === HY5_WALL_T
-          ? piece
-          : { ...piece, thickness: fit.thickness }
-      );
-    }
-    const whole =
-      pieces.length === count && pieces.every((p) => p.thickness == null && p.h === w.h);
-    if (whole) out.push(w);
-    else out.push(...pieces);
-  }
-  return out;
 }
 
 function statsFromLive(
@@ -654,51 +427,29 @@ export function selectLiveWalls(
 ): LiveWallSet {
   const deckUse = deck ?? buildFloorDeck(d);
   const surfById = new Map(deckUse.surfaces.map((s) => [s.id, s]));
-  let walls: LiveWall[] = [];
-
-  for (const e of deckUse.edges) {
-    const kind = surfById.get(e.ownerId)?.kind;
-    if (!deckEdgeTouchesVoid(e, deckUse.surfaces, VOID_PROBE_M, deckUse.paths))
-      continue;
-    const drop = wallDropFromDeck(
-      e,
-      deckUse.surfaces,
-      WALL_MAX_H,
-      WALL_DEFAULT_H,
-      deckUse.paths
-    );
-    // Under a level deck the top stays level, so a ramp's rail gets a height at
-    // each end. Everywhere else the top runs along with the floor.
-    const climbs = Math.abs(e.y1 - e.y0) > 0.01;
-    const ends =
-      climbs && drop.topY != null
-        ? {
-            hA: Math.max(0.02, Math.min(WALL_MAX_H, drop.topY - e.y0)),
-            hB: Math.max(0.02, Math.min(WALL_MAX_H, drop.topY - e.y1)),
-          }
-        : null;
-    const h = ends ? Math.max(ends.hA, ends.hB) : drop.h;
-    if (h < 0.15) continue;
+  const floors = buildFootprints(d, deckUse);
+  const all: LiveWall[] = cutRims(deckUse, floors).map(({ e, rule }) => {
     const n = unit(e.intoX, e.intoZ);
-    walls.push({
+    const heights = wallHeights(e, rule);
+    return {
       e,
-      h,
-      ...ends,
-      fullH: h,
-      floorBelowY: drop.floorBelowY,
-      down: drop.down,
+      ...heights,
+      fullH: heights.h,
+      floorBelowY: rule.kind === 'down' ? rule.floorY : null,
+      down: rule.kind === 'down',
       bottomGap: 0,
-      kind,
+      kind: surfById.get(e.ownerId)?.kind,
       intoAX: n.x,
       intoAZ: n.z,
       intoBX: n.x,
       intoBZ: n.z,
-    });
-  }
+    };
+  });
 
-  const { maxBottomGap, doorwayEdges } = carveHangDoorways(walls);
-  walls = clearCorridors(walls, deckUse.paths);
+  const { maxBottomGap, doorwayEdges } = carveHangDoorways(all);
+  const walls = all.filter((w) => w.h >= 0.15);
   applyMiterIntos(walls);
+  fitDepths(walls, floors);
   const endcaps = markExposedEndcaps(walls);
   const stats = statsFromLive(
     deckUse,

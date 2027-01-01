@@ -6,7 +6,7 @@
  * keep-out). Crowns = wide +Y strips merged into **floor** plant group so
  * jumping on parapets is reliable (slab tops alone are thin and miss ~50%).
  */
-import { HY5_FLOOR_WALL_JOIN } from '../config';
+import { HY5_FLOOR_WALL_JOIN, HY5_WALL_T } from '../config';
 import { buildFloorDeck, type FloorDeck } from '../floorDeck';
 import type { Hy5Dungeon } from '../types';
 import {
@@ -18,11 +18,9 @@ import {
 import {
   selectLiveWalls,
   slopeWallTop,
-  tuckGeometryUnderCorridors,
   type LiveWallSet,
   type UnionWallStats,
 } from './liveWalls';
-import { clipWallGeometryToMask, type InteriorMask } from './interiorMask';
 import type { BufferGeo, THREE_NS } from './three';
 
 export type { UnionWallStats, LiveWall, LiveWallSet } from './liveWalls';
@@ -35,9 +33,7 @@ export function buildHy5Walls(
   THREE: THREE_NS,
   d: Hy5Dungeon,
   deck?: FloorDeck,
-  liveSet?: LiveWallSet,
-  /** Trims each wall to its own floor's rim. */
-  mask?: InteriorMask
+  liveSet?: LiveWallSet
 ): {
   geos: BufferGeo[];
   /** Solid free-end plugs — also merged into collisionSlabs. */
@@ -62,12 +58,8 @@ export function buildHy5Walls(
     const w = live.walls[i]!;
     if (w.h < 0.15) continue;
     const caps = live.endcaps[i]!;
-    const clip = (geo: BufferGeo): BufferGeo => {
+    const shape = (geo: BufferGeo): BufferGeo => {
       slopeWallTop(geo, w);
-      if (mask) {
-        clipWallGeometryToMask(geo, mask, (w.e.y0 + w.e.y1) * 0.5, w.thickness);
-      }
-      tuckGeometryUnderCorridors(geo, w, live.deck.paths);
       return geo;
     };
 
@@ -90,10 +82,9 @@ export function buildHy5Walls(
       w.intoBZ,
       w.down,
       caps.capA,
-      caps.capB,
-      w.thickness
+      caps.capB
     );
-    if (g) geos.push(clip(g));
+    if (g) geos.push(shape(g));
 
     const slab = extrudeWallSlab(
       THREE,
@@ -112,10 +103,9 @@ export function buildHy5Walls(
       w.intoBX,
       w.intoBZ,
       caps.capA,
-      caps.capB,
-      w.thickness
+      caps.capB
     );
-    if (slab) collisionSlabs.push(clip(slab));
+    if (slab) collisionSlabs.push(shape(slab));
 
     // Solid plugs seal free ends for Trimesh lateral (paper faces slip)
     if (caps.capA || caps.capB) {
@@ -144,10 +134,11 @@ export function buildHy5Walls(
             w.h,
             w.down,
             HY5_FLOOR_WALL_JOIN,
-            w.thickness
+            HY5_WALL_T * Math.hypot(intoA.x, intoA.z),
+            len
           );
           if (p) {
-            clip(p);
+            shape(p);
             endcapPlugs.push(p);
             collisionSlabs.push(p);
           }
@@ -165,10 +156,11 @@ export function buildHy5Walls(
             w.h,
             w.down,
             HY5_FLOOR_WALL_JOIN,
-            w.thickness
+            HY5_WALL_T * Math.hypot(intoB.x, intoB.z),
+            len
           );
           if (p) {
-            clip(p);
+            shape(p);
             endcapPlugs.push(p);
             collisionSlabs.push(p);
           }
@@ -191,14 +183,9 @@ export function buildHy5Walls(
       w.intoAX,
       w.intoAZ,
       w.intoBX,
-      w.intoBZ,
-      w.thickness
+      w.intoBZ
     );
-    if (crown) {
-      slopeWallTop(crown, w);
-      tuckGeometryUnderCorridors(crown, w, live.deck.paths);
-      collisionCrowns.push(crown);
-    }
+    if (crown) collisionCrowns.push(shape(crown));
   }
 
   return {

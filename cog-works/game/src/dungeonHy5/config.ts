@@ -87,15 +87,6 @@ export const HY5_WALL_T = 1.0 * HY5_XZ_SCALE;
 export const WALL_T = HY5_WALL_T;
 
 /**
- * Occupancy grid cell (meters) for experiments/union.ts only.
- * Live walls use floorDeck void, not grid union.
- */
-export const UNION_CELL_M = 0.18 * HY5_XZ_SCALE;
-
-/** Look-up above edge Y for ramp overhead mask (story − 0.01). */
-export const VOID_LOOK_UP_M = STORY_RISE - 0.01 * HY5_Y_SCALE;
-
-/**
  * Uniform plan segment length (meters) during path densify (pre-scale).
  * Densify runs in unit hy4 space before applyHy5WorldScale.
  */
@@ -131,9 +122,6 @@ export const HY5_LOFT_WIDTH_SAMPLES = 7;
 // ── Post-scale live constants (plan × HY5_XZ_SCALE, height × HY5_Y_SCALE) ──
 // One meter space for deck void, walls, doors, probes, miters after scale.
 
-/** Void-neighbor probe distance for deckEdgeTouchesVoid (meters, post-scale). */
-export const VOID_PROBE_M = 0.18 * HY5_XZ_SCALE;
-
 /**
  * |ΔY| under this → coplanar join (mouth / organic bury). Post-scale.
  * Hard 0.45 over-buried freeRim rails next to pads; stay tight.
@@ -145,18 +133,6 @@ export const COPLANAR_JOIN_M = 0.22 * HY5_Y_SCALE;
  * Unitless. Passing meters here multiplies path.hw (fat bury / missing walls).
  */
 export const CORRIDOR_Y_HW_SLACK = 1.0;
-
-/** Extra meters beyond path.hw for void/height probes (post-scale). */
-export const CORRIDOR_Y_INFLATE_M = 0.06 * HY5_XZ_SCALE;
-
-/**
- * @deprecated Misused as hwSlack (× path.hw). Prefer CORRIDOR_Y_HW_SLACK +
- * CORRIDOR_Y_INFLATE_M. Alias kept for external callers — unitless 1, not meters.
- */
-export const CORRIDOR_Y_SAMPLE_HW = CORRIDOR_Y_HW_SLACK;
-
-/** Endpoint snap for chaining live walls into miter corners (meters, post-scale). */
-export const WALL_VERT_EPS_M = 0.06 * HY5_XZ_SCALE;
 
 /** Max continuous full hang between doorways (meters, post-scale). */
 export const MAX_SEAL_ARC_M = 12 * HY5_XZ_SCALE;

@@ -8,18 +8,13 @@ import {
   SEGMENT_M,
   SEGMENT_WORLD_M,
   STORY_RISE,
-  VOID_PROBE_M,
   WALL_DEFAULT_H,
 } from './config';
-import {
-  buildFloorDeck,
-  deckEdgeTouchesVoid,
-  wallDropFromDeck,
-  wallHeightUnderDeck,
-} from './floorDeck';
+import { buildFloorDeck } from './floorDeck';
 import { generateHy5Dungeon } from './generate';
 import { buildCorridorPath } from './path';
 import { ownedOpenFloorRings } from './mesh/floors';
+import { selectLiveWalls } from './mesh/liveWalls';
 import { hy5WallStats } from './mesh/walls';
 import { isCorridor, isOpen, isSloped } from './types';
 
@@ -111,92 +106,22 @@ describe('dungeonHy5 single-deck walls', () => {
     );
   });
 
-  it('deck void: room edge into corridor floor is not void (organic join)', () => {
-    const h = generateHy5Dungeon(42, { levels: 3 });
-    const deck = buildFloorDeck(h);
-    // Find an open edge that is dropped (join) — at least some edges drop
-    let kept = 0;
-    let dropped = 0;
-    for (const e of deck.edges) {
-      if (deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths))
-        kept++;
-      else dropped++;
-    }
-    expect(kept).toBeGreaterThan(20);
-    expect(dropped).toBeGreaterThan(5);
-  });
-
-  it('wall drop clamps to max hang (no infinite tower)', () => {
-    const h = generateHy5Dungeon(42, { levels: 3 });
-    const deck = buildFloorDeck(h);
-    const slopes = deck.surfaces.filter((s) => s.kind === 'slope');
-    if (slopes.length === 0) return;
-    const ramp = slopes[0]!;
-    const p = ramp.poly[0]!;
-    const e = {
-      ownerId: 99999,
-      ax: p.x,
-      az: p.z,
-      bx: p.x + 0.3,
-      bz: p.z,
-      y0: ramp.yHi,
-      y1: ramp.yHi,
-      intoX: 0,
-      intoZ: 1,
-    };
-    if (ramp.yHi > ramp.yLo + 0.5) {
-      const hWall = wallHeightUnderDeck(
-        e,
-        deck.surfaces,
-        STORY_RISE * 3,
-        WALL_DEFAULT_H,
-        deck.paths
-      );
-      expect(hWall).toBeLessThanOrEqual(STORY_RISE * 3);
-      expect(hWall).toBeGreaterThan(0);
-    }
-  });
-
-  it('hang only from open rooms onto rooms below; else up', () => {
+  it('only rooms hang walls, and only down to a room', () => {
     expect(WALL_DEFAULT_H).toBe(3 * 1.25); // HY5_Y_SCALE
     expect(DOOR_HEIGHT_M).toBe(2.5 * 1.25); // HY5_Y_SCALE
     expect(DOOR_WIDTH_M).toBe(2.5 * HY5_WORLD_SCALE); // plan (XZ)
     const h = generateHy5Dungeon(42, { levels: 3 });
-    const deck = buildFloorDeck(h);
-    const surfById = new Map(deck.surfaces.map((s) => [s.id, s]));
-    let parapets = 0;
-    let ceilingUps = 0;
-    let hangs = 0;
-    for (const e of deck.edges) {
-      if (!deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths))
-        continue;
-      const drop = wallDropFromDeck(
-        e,
-        deck.surfaces,
-        STORY_RISE * 3,
-        WALL_DEFAULT_H,
-        deck.paths
-      );
-      if (drop.h < 0.15) continue;
-      if (drop.down) {
-        // Owner must be an open room; target is a room floor Y
-        expect(surfById.get(e.ownerId)?.kind).toBe('open');
-        expect(drop.floorBelowY).not.toBeNull();
-        expect(drop.h).toBeGreaterThanOrEqual(0.15);
-        hangs++;
-      } else {
-        // Corridors / slopes never hang
-        if (surfById.get(e.ownerId)?.kind !== 'open') {
-          expect(drop.down).toBe(false);
-        }
-        if (Math.abs(drop.h - WALL_DEFAULT_H) < 0.05) parapets++;
-        if (drop.h > WALL_DEFAULT_H + 0.5) ceilingUps++;
-      }
+    const { walls } = selectLiveWalls(h);
+    const roomYs = h.rooms.filter(isOpen).map((r) => r.y);
+    const hangs = walls.filter((w) => w.down);
+    expect(hangs.length).toBeGreaterThan(0);
+    for (const w of hangs) {
+      expect(w.kind).toBe('open');
+      expect(roomYs).toContain(w.floorBelowY);
     }
-    expect(parapets).toBeGreaterThan(10);
-    expect(ceilingUps).toBeGreaterThan(5);
-    // Multi-story seed should still produce some room-over-room hangs
-    expect(hangs).toBeGreaterThan(0);
+    const up = walls.filter((w) => !w.down);
+    expect(up.filter((w) => w.h === WALL_DEFAULT_H).length).toBeGreaterThan(10);
+    expect(up.filter((w) => w.h > WALL_DEFAULT_H + 0.5).length).toBeGreaterThan(5);
   });
 
   it('hy5 wall stats: up ceiling contact + hang doorways 2.5m×2.5m', () => {
@@ -371,15 +296,5 @@ describe('dungeonHy5 single-deck walls', () => {
       const openEdges = deck.edges.filter((e) => e.ownerId === o.id);
       expect(openEdges.length).toBeGreaterThan(8);
     }
-    // Organic mouth: some open edges drop into corridor
-    let kept = 0;
-    let dropped = 0;
-    for (const e of deck.edges) {
-      if (deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths))
-        kept++;
-      else dropped++;
-    }
-    expect(kept).toBeGreaterThan(20);
-    expect(dropped).toBeGreaterThan(5);
   });
 });

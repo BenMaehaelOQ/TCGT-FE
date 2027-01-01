@@ -3,9 +3,10 @@
 ## Unreleased
 
 - **Map check:** every map is tested before it is used: no connector may be blocked by a floor at a slightly different height, be too steep, or leave a room unreachable. A connector that fails is rerouted, then the layout is rerolled; the same seed still always gives the same map, but most seeds now give a different map than before. Generation takes about 0.3 s instead of 0.05 s.
-- **Walls:** a wall that would stand in another connector is thinned or cut so the way stays open, and walls are trimmed only against floors at their own height.
+- **Walls:** walls follow the outside of all floors merged together, instead of each floor's own edge. Doorways are exactly as wide as their corridor, no wall stands under a corridor or ramp, and a wall gets thinner where another floor is close.
 - **Ramps:** running uphill no longer sinks a fighter into the ramp and freezes them there. The feet follow the floor under the body's center, not whichever nearby sample is closest in height.
-- **Ramp walls:** rails run in one straight line beside a ramp, and no wall stands beneath a ramp. Their tops used to form steps that came through the floor.
+- **Ramp walls:** rails run in one straight line beside a ramp. The floor patch at a ramp's top follows the slope; it used to stick out as a ledge.
+- **Stuck fighters:** a fighter who ends a roll or landing too close to a wall can walk away from it. Before, every move was refused. Fighters also slide along walls at any angle.
 - **Floors:** trees, shrubs, rocks, crates and ruins are gone, with their models and textures (about 11 MB). Shrine beacons and spawn rings stay.
 - **Map textures:** floors mix three textures in patches and walls mix two, placed by world position, so they no longer smear or visibly repeat. Added surface relief and sharper floors at a distance. Before this, floors showed one repeating texture on a first visit.
 - **Arena:** gear is out of character select and arena matches; the gear engine (`src/combat/Gear*`) stays for a separate mode.
