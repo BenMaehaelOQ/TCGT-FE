@@ -17,6 +17,8 @@ import {
 } from './extrude';
 import {
   selectLiveWalls,
+  slopeWallTop,
+  tuckGeometryUnderCorridors,
   type LiveWallSet,
   type UnionWallStats,
 } from './liveWalls';
@@ -61,9 +63,11 @@ export function buildHy5Walls(
     if (w.h < 0.15) continue;
     const caps = live.endcaps[i]!;
     const clip = (geo: BufferGeo): BufferGeo => {
+      slopeWallTop(geo, w);
       if (mask) {
         clipWallGeometryToMask(geo, mask, (w.e.y0 + w.e.y1) * 0.5, w.thickness);
       }
+      tuckGeometryUnderCorridors(geo, w, live.deck.paths);
       return geo;
     };
 
@@ -190,7 +194,11 @@ export function buildHy5Walls(
       w.intoBZ,
       w.thickness
     );
-    if (crown) collisionCrowns.push(crown);
+    if (crown) {
+      slopeWallTop(crown, w);
+      tuckGeometryUnderCorridors(crown, w, live.deck.paths);
+      collisionCrowns.push(crown);
+    }
   }
 
   return {

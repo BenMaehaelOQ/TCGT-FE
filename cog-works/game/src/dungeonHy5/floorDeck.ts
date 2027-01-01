@@ -392,7 +392,14 @@ export type WallDrop = {
   floorBelowY: number | null;
   /** true only when hanging down to a lower room/floor. */
   down: boolean;
+  /** Set when a level deck caps the wall: the height its top must stay at. */
+  topY?: number;
 };
+
+/** Rooms and level corridors sit on whole stories; ramps lie between them. */
+function isStoryLevel(y: number): boolean {
+  return Math.abs(y / STORY_RISE - Math.round(y / STORY_RISE)) < 0.01;
+}
 
 type SampleCtx = {
   yBase: number;
@@ -542,6 +549,7 @@ export function wallDropFromDeck(
       h: Math.max(0.12, Math.min(maxH, h)),
       floorBelowY: null,
       down: false,
+      ...(isStoryLevel(above.y) ? { topY } : {}),
     };
   }
   return {

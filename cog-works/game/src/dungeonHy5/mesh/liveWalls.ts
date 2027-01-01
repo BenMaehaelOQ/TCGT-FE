@@ -26,6 +26,7 @@ import { CONNECTOR_HEADROOM_M } from '../mapIntegrity';
 import { corridorFloorYAt, type CorridorPath } from '../path';
 import type { Hy5Dungeon } from '../types';
 import { miterInto } from './extrude';
+import type { BufferGeo } from './three';
 
 /** Hard cap when hanging past multi-story voids. */
 const WALL_MAX_H = STORY_RISE * 3;
@@ -62,6 +63,12 @@ export type LiveWall = {
   intoAZ: number;
   intoBX: number;
   intoBZ: number;
+  /**
+   * Heights at ends A and B when they differ (`h` is then the taller one).
+   * Keeps the top level where a ramp's rail runs up under a deck.
+   */
+  hA?: number;
+  hB?: number;
   /** How far the wall reaches outside its floor. Thinned beside a corridor. */
   thickness?: number;
 };
@@ -356,21 +363,149 @@ function carveHangDoorways(live: LiveWall[]): {
   return { maxBottomGap, doorwayEdges };
 }
 
-/** A wall this low over the walk surface is a curb, not an obstacle. */
-const WALL_CURB_M = 0.25;
+/** Walls below a corridor end this far under its surface, inside the slab. */
+const WALL_TUCK_M = 0.25;
+/** Corner walls reach out by up to this much more than their thickness. */
+const MITER_REACH = 1.8;
 /** A wall that enters a corridor is cut into pieces about this long. */
 const WALL_PIECE_M = 0.5;
 /**
  * Shapes to try, in order, for a piece that would enter a corridor. `overlap`
  * is how far it may reach over the corridor's outer edge. The last one is a thin
- * rail that leaves the middle 3.8 m of a 5.6 m corridor clear.
+ * rail that leaves the middle 4.2 m of a 5.6 m corridor clear.
  */
 const WALL_FITS = [
   { thickness: HY5_WALL_T, overlap: 0.35 },
   { thickness: 0.8, overlap: 0.35 },
   { thickness: 0.2, overlap: 0.35 },
-  { thickness: 0.2, overlap: 0.9 },
+  { thickness: 0.2, overlap: 0.7 },
 ] as const;
+
+/** True when the wall stands beneath the climbing part of another corridor. */
+function isUnderRamp(
+  w: LiveWall,
+  paths: readonly CorridorPath[],
+  own: CorridorPath | undefined
+): boolean {
+  if (w.down) return false;
+  const { e } = w;
+  const n = unit(e.intoX, e.intoZ);
+  const mid = edgeMid(w);
+  const y = (e.y0 + e.y1) * 0.5;
+  for (const path of paths) {
+    if (path === own) continue;
+    const st = path.stations;
+    const a = st[0]!.y;
+    const b = st[st.length - 1]!.y;
+    for (const out of [0, 0.25]) {
+      const floor = corridorFloorYAt(path, mid.x - n.x * out, mid.z - n.z * out);
+      if (floor == null || floor < y + 0.1) continue;
+      if (floor > Math.min(a, b) + 0.05 && floor < Math.max(a, b) - 0.05) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Heights of the part of `w` between `t0` and `t1`. */
+function endHeights(w: LiveWall, t0: number, t1: number): Partial<LiveWall> {
+  if (w.hA == null || w.hB == null) return {};
+  const at = (t: number) => w.hA! + (w.hB! - w.hA!) * t;
+  const hA = at(t0);
+  const hB = at(t1);
+  return { h: Math.max(hA, hB), hA, hB };
+}
+
+/** Shape a built wall's top to its two end heights. */
+export function slopeWallTop(geo: BufferGeo, w: LiveWall): void {
+  const pos = geo.getAttribute('position');
+  if (!pos || w.hA == null || w.hB == null) return;
+  const { e } = w;
+  const dx = e.bx - e.ax;
+  const dz = e.bz - e.az;
+  const len2 = dx * dx + dz * dz || 1e-12;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / len2));
+    const base = e.y0 + (e.y1 - e.y0) * t;
+    if (pos.getY(i) - base < w.h * 0.5) continue;
+    pos.setXYZ(i, x, base + w.hA + (w.hB - w.hA) * t, z);
+  }
+  geo.computeVertexNormals?.();
+}
+
+function corridorsNear(
+  w: LiveWall,
+  paths: ReadonlyMap<number, CorridorPath>
+): CorridorPath[] {
+  const reach = edgeLen(w) * 0.5 + HY5_WALL_T * MITER_REACH;
+  const mid = edgeMid(w);
+  const near: CorridorPath[] = [];
+  for (const path of paths.values()) {
+    if (corridorFloorYAt(path, mid.x, mid.z, 1, false, reach) != null) {
+      near.push(path);
+    }
+  }
+  return near;
+}
+
+/**
+ * Same rule as `tuckUnderCorridors`, on the built geometry: corner joins push
+ * vertices out past the wall's own footprint.
+ */
+export function tuckGeometryUnderCorridors(
+  geo: BufferGeo,
+  w: LiveWall,
+  paths: ReadonlyMap<number, CorridorPath>
+): void {
+  const pos = geo.getAttribute('position');
+  if (!pos || w.down) return;
+  const near = corridorsNear(w, paths);
+  if (near.length === 0) return;
+  const base = Math.max(w.e.y0, w.e.y1);
+  let moved = false;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    for (const path of near) {
+      const floor = corridorFloorYAt(path, x, z, 1, false, 0);
+      if (floor == null || floor < base + FLOOR_H) continue;
+      if (pos.getY(i) <= floor - WALL_TUCK_M) continue;
+      pos.setXYZ(i, x, floor - WALL_TUCK_M, z);
+      moved = true;
+    }
+  }
+  if (moved) geo.computeVertexNormals?.();
+}
+
+/**
+ * Lower a wall that stands under a corridor so its top ends inside the slab. On
+ * a ramp the top would otherwise come through the floor as a row of steps.
+ */
+function tuckUnderCorridors(w: LiveWall, paths: readonly CorridorPath[]): LiveWall {
+  if (w.down) return w;
+  const { e } = w;
+  const n = unit(e.intoX, e.intoZ);
+  let h = w.h;
+  for (const along of [0, 0.5, 1]) {
+    const y = e.y0 + (e.y1 - e.y0) * along;
+    for (const deep of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = e.ax + (e.bx - e.ax) * along - n.x * HY5_WALL_T * deep;
+      const z = e.az + (e.bz - e.az) * along - n.z * HY5_WALL_T * deep;
+      for (const path of paths) {
+        const floor = corridorFloorYAt(path, x, z, 1, false, 0);
+        if (floor == null || floor < y + FLOOR_H) continue;
+        h = Math.min(h, floor - WALL_TUCK_M - y);
+      }
+    }
+  }
+  if (h >= w.h) return w;
+  return w.hA == null || w.hB == null
+    ? { ...w, h }
+    : { ...w, h, hA: Math.min(w.hA, h), hB: Math.min(w.hB, h) };
+}
 
 /** True when the wall's solid footprint stands in a corridor at body height. */
 function standsInCorridor(
@@ -392,7 +527,7 @@ function standsInCorridor(
         const floor = corridorFloorYAt(path, x, z, 1, false, -overlap);
         if (floor == null) continue;
         if (
-          top > floor + WALL_CURB_M &&
+          top > floor - WALL_TUCK_M + 1e-6 &&
           bottom < floor + CONNECTOR_HEADROOM_M
         ) {
           return true;
@@ -416,15 +551,8 @@ function clearCorridors(
   const out: LiveWall[] = [];
   for (const w of walls) {
     const { e } = w;
-    const reach = edgeLen(w) * 0.5 + HY5_WALL_T;
-    const mid = edgeMid(w);
-    const near: CorridorPath[] = [];
     // The owner counts too: on a tight bend its rail can reach back into it
-    for (const path of paths.values()) {
-      if (corridorFloorYAt(path, mid.x, mid.z, 1, false, reach) != null) {
-        near.push(path);
-      }
-    }
+    const near = corridorsNear(w, paths);
     if (near.length === 0) {
       out.push(w);
       continue;
@@ -439,10 +567,17 @@ function clearCorridors(
       });
       const a = at(i / count);
       const b = at((i + 1) / count);
-      const piece: LiveWall = {
-        ...w,
-        e: { ...e, ax: a.x, az: a.z, bx: b.x, bz: b.z, y0: a.y, y1: b.y },
-      };
+      const piece = tuckUnderCorridors(
+        {
+          ...w,
+          e: { ...e, ax: a.x, az: a.z, bx: b.x, bz: b.z, y0: a.y, y1: b.y },
+          ...endHeights(w, i / count, (i + 1) / count),
+        },
+        near
+      );
+      if (piece.h < 0.15 || isUnderRamp(piece, near, paths.get(e.ownerId))) {
+        continue;
+      }
       const fit = WALL_FITS.find((f) => !standsInCorridor(piece, near, f));
       if (!fit) continue;
       pieces.push(
@@ -452,7 +587,7 @@ function clearCorridors(
       );
     }
     const whole =
-      pieces.length === count && pieces.every((p) => p.thickness == null);
+      pieces.length === count && pieces.every((p) => p.thickness == null && p.h === w.h);
     if (whole) out.push(w);
     else out.push(...pieces);
   }
@@ -532,12 +667,24 @@ export function selectLiveWalls(
       WALL_DEFAULT_H,
       deckUse.paths
     );
-    if (drop.h < 0.15) continue;
+    // Under a level deck the top stays level, so a ramp's rail gets a height at
+    // each end. Everywhere else the top runs along with the floor.
+    const climbs = Math.abs(e.y1 - e.y0) > 0.01;
+    const ends =
+      climbs && drop.topY != null
+        ? {
+            hA: Math.max(0.02, Math.min(WALL_MAX_H, drop.topY - e.y0)),
+            hB: Math.max(0.02, Math.min(WALL_MAX_H, drop.topY - e.y1)),
+          }
+        : null;
+    const h = ends ? Math.max(ends.hA, ends.hB) : drop.h;
+    if (h < 0.15) continue;
     const n = unit(e.intoX, e.intoZ);
     walls.push({
       e,
-      h: drop.h,
-      fullH: drop.h,
+      h,
+      ...ends,
+      fullH: h,
       floorBelowY: drop.floorBelowY,
       down: drop.down,
       bottomGap: 0,

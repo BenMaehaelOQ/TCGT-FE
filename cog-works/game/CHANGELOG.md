@@ -4,6 +4,8 @@
 
 - **Map check:** every map is tested before it is used: no connector may be blocked by a floor at a slightly different height, be too steep, or leave a room unreachable. A connector that fails is rerouted, then the layout is rerolled; the same seed still always gives the same map, but most seeds now give a different map than before. Generation takes about 0.3 s instead of 0.05 s.
 - **Walls:** a wall that would stand in another connector is thinned or cut so the way stays open, and walls are trimmed only against floors at their own height.
+- **Ramps:** running uphill no longer sinks a fighter into the ramp and freezes them there. The feet follow the floor under the body's center, not whichever nearby sample is closest in height.
+- **Ramp walls:** rails run in one straight line beside a ramp, and no wall stands beneath a ramp. Their tops used to form steps that came through the floor.
 - **Floors:** trees, shrubs, rocks, crates and ruins are gone, with their models and textures (about 11 MB). Shrine beacons and spawn rings stay.
 - **Map textures:** floors mix three textures in patches and walls mix two, placed by world position, so they no longer smear or visibly repeat. Added surface relief and sharper floors at a distance. Before this, floors showed one repeating texture on a first visit.
 - **Arena:** gear is out of character select and arena matches; the gear engine (`src/combat/Gear*`) stays for a separate mode.

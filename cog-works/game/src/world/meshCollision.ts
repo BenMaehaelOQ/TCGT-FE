@@ -292,6 +292,12 @@ const PLANT_CHAIN_MAX = 6;
 const PLANT_CHAIN_GROUNDED = 2;
 const PLANT_MAX_DROP_DEFAULT = 12;
 /**
+ * How far above the feet a grounded body looks for its floor. Must cover the
+ * climb of the fastest step (a roll at 20 fps) up the steepest ramp. If the
+ * floor's top is missed, its underside half a meter down counts as ground.
+ */
+const GROUNDED_ABOVE_M = 0.75;
+/**
  * Max (bodyY − ledgeY) to accept a wall-top land.
  * ~1.15m ≈ jump land window; apex 3–5m above crown is rejected.
  */
@@ -338,10 +344,8 @@ function sampleSupportY(
   bodyY?: number,
   chainMax: number = PLANT_CHAIN_MAX,
   /**
-   * Grounded contact: only accept support slightly above feet (slope stick).
+   * Grounded contact: only accept support up to GROUNDED_ABOVE_M above the feet.
    * Air / wall-top land: allow PLANT_MAX_ABOVE_BODY_M so crowns work.
-   * Using the full 1.15m window while grounded made slope-wall climbs
-   * plant onto the face 1m uphill → unground / snap thrash (hold-jump).
    */
   groundedContact = false,
   /**
@@ -351,13 +355,13 @@ function sampleSupportY(
   rejectDeep = false
 ): number | null {
   const bottomY = fromY - maxDrop;
-  let castFromY = fromY;
-  // Grounded: only slightly above feet (slopes). Air: full wall-top land window.
-  const aboveBand = groundedContact ? 0.45 : PLANT_MAX_ABOVE_BODY_M;
+  const aboveBand = groundedContact ? GROUNDED_ABOVE_M : PLANT_MAX_ABOVE_BODY_M;
   const maxAbove =
     bodyY != null && Number.isFinite(bodyY)
       ? bodyY + aboveBand
       : Infinity;
+  // Grounded rays are few: start below any deck overhead, or it uses them up
+  let castFromY = groundedContact ? Math.min(fromY, maxAbove + 0.05) : fromY;
 
   /**
    * Prefer the **highest** walkable hit within the above band.
@@ -383,7 +387,7 @@ function sampleSupportY(
       !rejectDeep ||
       bodyY == null ||
       !Number.isFinite(bodyY) ||
-      hit.y >= bodyY - (groundedContact ? 0.5 : 14);
+      hit.y >= bodyY - (groundedContact ? 0.5 : 14) - 1e-3;
     if (walkable && nearBody && notDeep) {
       if (bestY == null || hit.y > bestY) bestY = hit.y;
     }
@@ -702,6 +706,7 @@ export function meshSlideMove(
 ): { x: number; z: number } {
   const steps = Math.ceil(Math.hypot(dx, dz) / maxSlideStep(radius));
   let at = { x, z };
+  let feetY = bodyY;
   for (let i = 0; i < steps; i++) {
     const next = slideStep(
       cw,
@@ -709,12 +714,21 @@ export function meshSlideMove(
       at.z,
       dx / steps,
       dz / steps,
-      bodyY,
+      feetY,
       radius,
       grounded
     );
     if (next.x === at.x && next.z === at.z) break;
     at = next;
+    // On a ramp the next part starts higher or lower; testing it at the old
+    // height would look for walls inside the floor
+    if (grounded && i < steps - 1) {
+      const floor = meshSampleFloorY(cw, at.x, at.z, feetY + 1, 2, {
+        bodyY: feetY,
+        grounded: true,
+      });
+      if (floor != null) feetY = floor;
+    }
   }
   return at;
 }
@@ -752,8 +766,23 @@ function slideStep(
     return plantMemoOk;
   };
 
+  // Test for walls at the height of the ramp there, not here: uphill, the old
+  // height is already inside the floor. A rise steeper than a ramp is a ledge.
+  const feetAt = (px: number, pz: number): number => {
+    if (!grounded) return bodyY;
+    const floor = meshSampleFloorY(cw, px, pz, bodyY + 1, 2, {
+      bodyY,
+      grounded: true,
+      floorOnly: true,
+    });
+    const rise = floor == null ? 0 : floor - bodyY;
+    const run = Math.hypot(px - x, pz - z);
+    return Math.abs(rise) <= run + 0.02 ? bodyY + rise : bodyY;
+  };
+
   const tryMove = (px: number, pz: number): boolean =>
-    meshCanOccupy(cw, px, pz, bodyY, radius, grounded) && tryPlant(px, pz);
+    meshCanOccupy(cw, px, pz, feetAt(px, pz), radius, grounded) &&
+    tryPlant(px, pz);
 
   if (dz === 0) {
     return tryMove(x + dx, z) ? { x: x + dx, z } : { x, z };

@@ -115,7 +115,7 @@ describe('hy5 map integrity (void gate keeps walls)', () => {
   it('seed 42 live wall segment count is frozen (void/select must not drift)', () => {
     // Baseline after cut-off-lobe void fix (exterior-only bury). ±1 = regression.
     // Includes walls cut into pieces where they would stand in a corridor
-    const SEED42_LIVE = 753;
+    const SEED42_LIVE = 798;
     const d = generateHy5Dungeon(42, { levels: 3 });
     const walls = buildHy5Walls(THREE as never, d);
     expect(walls.stats.liveWalls).toBe(SEED42_LIVE);
