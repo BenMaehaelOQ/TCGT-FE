@@ -109,7 +109,6 @@ Takes colors from uploaded art for the card's theme.
 | `scatterMint.ts` | Mint lists, prices, checks and simulation for Mumu Frens |
 | `mainnet.ts` | Which mainnet RPC to use |
 | `cardCategory.ts` | Combat, Consumable or Counter |
-| `culledCards.ts` | Which removed cards the market hides |
 | `media.ts` | Image paths |
 
 ## Not used by the site

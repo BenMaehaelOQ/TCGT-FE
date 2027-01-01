@@ -47,7 +47,7 @@ function baseInput(over: Partial<EnemyBrainInput> = {}): EnemyBrainInput {
     enemyRitualBusy: false,
     enemyRitualChanneling: false,
     canManifest: true,
-    deck: [{ id: 'c1', name: 'Imp', cost: 3 } as never],
+    deck: [{ id: 'c1', name: 'Oni', cost: 3 } as never],
     hasAbilitySystem: true,
     abilityChanneling: false,
     channelFrac: 0,

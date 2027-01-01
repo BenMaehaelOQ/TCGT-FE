@@ -33,6 +33,38 @@ const publicClient = createPublicClient({
 })
 
 // ═══════════════════════════════════════════════════════════
+//  Direct chain reads for pricing a swap
+//  The shared cache can lag: a handler keeps the `cards` of the render it
+//  started in, and loadCards() returns early while another load is running.
+// ═══════════════════════════════════════════════════════════
+export interface PoolReserves { waves: number; other: number }
+
+const toReserves = ([waves, other]: readonly [bigint, bigint]): PoolReserves => ({
+  waves: parseFloat(formatEther(waves)), other: parseFloat(formatEther(other)),
+})
+
+/** Current WAVES and card-token reserves of a card's pool */
+export async function readCardPool(cardId: number): Promise<PoolReserves> {
+  return toReserves(await publicClient.readContract({
+    address: SURFSWAP_ADDRESS, abi: SURFSWAP_ABI, functionName: 'getReserves', args: [BigInt(cardId)],
+  }) as [bigint, bigint])
+}
+
+/** Current WAVES and WETH reserves of the WETH pool */
+export async function readWethPool(): Promise<PoolReserves> {
+  return toReserves(await publicClient.readContract({
+    address: SURFSWAP_ADDRESS, abi: SURFSWAP_ABI, functionName: 'getWethReserves',
+  }) as [bigint, bigint])
+}
+
+/** Current wallet balance of a token, in wei */
+export async function readTokenBalance(token: `0x${string}`, owner: `0x${string}`): Promise<bigint> {
+  return await publicClient.readContract({
+    address: token, abi: CARD_TOKEN_ABI, functionName: 'balanceOf', args: [owner],
+  }) as bigint
+}
+
+// ═══════════════════════════════════════════════════════════
 //  Shared module-level cache — survives page navigation
 //  Cards stay hot for CACHE_TTL_MS after last consumer unmounts
 // ═══════════════════════════════════════════════════════════
@@ -409,6 +441,10 @@ export function useWhirlpool() {
           args: [addrIn, addrOut, amt, minAmountOut],
         })
         const receipt = await publicClient.waitForTransactionReceipt({ hash })
+        // A swap that misses its minimum is still mined, as a reverted transaction
+        if (receipt.status !== 'success') {
+          throw new Error('Swap reverted. The price may have moved past your slippage tolerance.')
+        }
         addLog(`✓ Swap confirmed · block #${receipt.blockNumber}`, 'success')
       }
       await loadCards()

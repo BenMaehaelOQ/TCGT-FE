@@ -43,7 +43,7 @@ npm run dev
 
 Open <http://localhost:5173>. The game is at <http://localhost:5173/game/>.
 
-**Everything, with a local chain and all 104 cards minted:**
+**Everything, with a local chain and all 69 cards minted:**
 
 ```bash
 (cd cog-works && npm install)

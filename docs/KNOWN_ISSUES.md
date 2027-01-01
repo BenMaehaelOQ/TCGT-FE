@@ -4,19 +4,17 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 ## Whirlpool pages
 
-- **Cash Out fails.** It asks for at least 0.99 WETH per WAVES (or per card token), whatever the real price is. At normal
-  prices the contract refuses with `SlippageExceeded`. The fix is to base the minimum on the quote already shown on the
-  page (`handleCashOut` in `cog-works/src/pages/SwapPage.tsx`).
-- **Buy WAVES is barely protected from price moves.** It uses the same formula, which here gives a minimum far below the
-  real price.
-- **Swaps from several sources can fail.** The minimum for the whole swap is applied to each part separately.
+- **Staked cards swap without a minimum.** Swapping a staked position uses `swapStake`, which takes no minimum-received
+  value, so the slippage tolerance covers only the WAVES and unstaked parts of a swap.
+- **Other failed transactions can look successful.** A swap that reverts after it is sent now shows an error. Staking,
+  unstaking, wrapping ETH and claiming do not check for this yet (`cog-works/src/hooks/useWhirlpool.ts`).
 - **The "takes ownership" hint is unreliable.** It compares tokens with the owner's shares, which are different units after
   any trade. Card tokens bought with WAVES also land in your wallet, and count only once you stake them.
 - **The price chart is made up.** The card window's Chart tab draws random points that end at the current price.
 - **The rewards breakdown is made up.** The staking page splits pending rewards 70 / 20 / 10, including "Ownership
   Bonuses". The contracts have no such split and no owner bonus.
-- **Removed cards on an old chain.** The swap market hides the 188 cards cut from the deck. The staking page does not, so a
-  chain seeded before the cut still shows them there. A freshly seeded chain has only current cards.
+- **Cards outside the deck are out of reach on the site.** The staking and swap pages show only cards in `cardData.json`. On
+  an older chain you can't unstake or sell a removed card there. The contracts still allow both.
 
 ## Card factory
 
@@ -25,9 +23,10 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 ## Game
 
-- Zombie is the only card with a 3D model, so it is the only one that can be summoned.
+- Zombie is the only card with a 3D model, so it is the only one that can be summoned. It was cut from
+  the site's deck, but the game does not start without it.
 - Test keys still work in matches: J and K drain health, N rebuilds the map.
-- The game has its own copy of the older 292-card list in `public/game/data/`.
+- The game has its own copy of the card list, plus Zombie, in `public/game/data/`.
 
 ## Hub
 

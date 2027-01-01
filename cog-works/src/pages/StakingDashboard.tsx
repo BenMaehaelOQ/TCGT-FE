@@ -65,9 +65,6 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
   const [modalSourceRect, setModalSourceRect] = useState<DOMRect | null>(null)
   const [visibleCount, setVisibleCount] = useState(12)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
-  // Derive modal card from live on-chain data so it updates on events
-  const modalCard = modalCardId !== null ? whirlpool.cards.find(c => c.id === modalCardId) || null : null
-
   // Build a lookup from cardData.json by name (for enrichment: art, themes, flavor text)
   const cardDataByName = useMemo(() => {
     const map = new Map<string, typeof allCardData[0]>()
@@ -97,7 +94,12 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
     myShares: '0',
     myBalance: '0',
   })), [allCardData])
-  const sourceCards = whirlpool.cards.length > 0 ? whirlpool.cards : catalogCards
+  // cardData.json is the deck: a card on the chain that is not in it is not shown.
+  const sourceCards = useMemo(() => whirlpool.cards.length > 0
+    ? whirlpool.cards.filter(c => cardDataByName.has(c.name.toLowerCase()))
+    : catalogCards, [whirlpool.cards, catalogCards, cardDataByName])
+  // Derive modal card from live on-chain data so it updates on events
+  const modalCard = modalCardId !== null && whirlpool.cards.length > 0 ? sourceCards.find(c => c.id === modalCardId) || null : null
 
   // Derived data — source of truth is ON-CHAIN data, enrich with cardData.json
   const cardData = useMemo(() => sourceCards.map((chain) => {
@@ -134,7 +136,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
     }
   }), [sourceCards, cardDataByName, whirlpool.address])
 
-  // Auto-open card modal from URL hash param (e.g. #whirlpool-stake?card=aboleth)
+  // Auto-open card modal from URL hash param (e.g. #whirlpool-stake?card=oni)
   useEffect(() => {
     if (whirlpool.cards.length === 0) return
     const hash = window.location.hash
@@ -259,7 +261,7 @@ export default function StakingDashboard(_props: { onNavigateSwap?: () => void }
       {/* ── Stats: floating chips, not boxes ── */}
       <div style={{ display: 'flex', gap: 32, marginBottom: 28, flexWrap: 'wrap' }}>
         {[
-          { label: 'Cards', value: (whirlpool.cards.length || allCardData.length).toString(), accent: false },
+          { label: 'Cards', value: sourceCards.length.toString(), accent: false },
           { label: 'Total Staked', value: totalStaked.toFixed(2), accent: false },
           { label: 'Your Stakes', value: yourStakes.toFixed(2), accent: true },
           { label: 'Pending Rewards', value: parseFloat(pendingRewards).toFixed(4), accent: true },

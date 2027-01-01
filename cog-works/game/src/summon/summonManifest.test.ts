@@ -14,13 +14,13 @@ const SAMPLE = {
     undead: 'zombie',
   },
   models: {
-    acolyte: {
-      glb: '/game/models/fighters/acolyte/model.glb',
-      animFiles: { idle: '/game/models/fighters/acolyte/anims/idle.glb' },
+    knight: {
+      glb: '/game/models/fighters/knight/model.glb',
+      animFiles: { idle: '/game/models/fighters/knight/anims/idle.glb' },
     },
-    imp: {
-      glb: '/game/models/fighters/imp/model.glb',
-      animFiles: { idle: '/game/models/fighters/imp/anims/idle.glb' },
+    oni: {
+      glb: '/game/models/fighters/oni/model.glb',
+      animFiles: { idle: '/game/models/fighters/oni/anims/idle.glb' },
     },
     air_elemental: {
       glb: '/game/models/fighters/air_elemental/model.glb',
@@ -42,13 +42,13 @@ describe('summonManifest (Phase I+)', () => {
     expect(resolveSummonSlug('zombie')).toBe('zombie');
     expect(resolveSummonSlug('risen')).toBe('zombie');
     expect(resolveSummonSlug('undead')).toBe('zombie');
-    expect(resolveSummonSlug('acolyte')).toBe('acolyte');
+    expect(resolveSummonSlug('knight')).toBe('knight');
   });
 
   it('hasSummonModel follows aliases', () => {
     expect(hasSummonModel('zombie')).toBe(true);
     expect(hasSummonModel('risen')).toBe(true);
-    expect(hasSummonModel('imp')).toBe(true);
+    expect(hasSummonModel('oni')).toBe(true);
     expect(hasSummonModel('nope')).toBe(false);
   });
 
@@ -67,7 +67,7 @@ describe('summonManifest (Phase I+)', () => {
     setSummonManifestForTests({
       version: 1,
       models: {
-        acolyte: SAMPLE.models.acolyte,
+        knight: SAMPLE.models.knight,
         // zombie missing
       },
     });

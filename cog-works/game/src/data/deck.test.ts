@@ -12,8 +12,8 @@ import {
 const MANIFEST = {
   version: 1,
   models: {
-    acolyte: { glb: '/m/acolyte.glb' },
-    imp: { glb: '/m/imp.glb' },
+    knight: { glb: '/m/knight.glb' },
+    oni: { glb: '/m/oni.glb' },
     air_elemental: { glb: '/m/air.glb' },
     zombie: { glb: '/m/zombie.glb' },
   },
@@ -21,23 +21,23 @@ const MANIFEST = {
 
 const SAMPLE_CARDS = [
   {
-    name: 'Acolyte',
+    name: 'Knight',
     type: 'Creature — Lightsworn',
-    image: '/images/card-images/arts/acolyte.png',
+    image: '/images/card-images/arts/knight.png',
     flavorText: 'Devotion.',
     token_id: 1,
-    _modelSlug: 'acolyte',
+    _modelSlug: 'knight',
     stats: { attack: '3', defense: '3' },
     hp: { value: '5', color: '#f00', textColor: '#fff' },
     manaCost: { value: '2', color: '#00f', textColor: '#fff' },
   },
   {
-    name: 'Imp',
+    name: 'Oni',
     type: 'Creature — Pyropex',
-    image: '/images/card-images/arts/imp.png',
+    image: '/images/card-images/arts/oni.png',
     flavorText: 'Mean.',
     token_id: 2,
-    _modelSlug: 'imp',
+    _modelSlug: 'oni',
     stats: { attack: '3', defense: '2' },
     hp: { value: '4', color: '#f00', textColor: '#fff' },
     manaCost: { value: '2', color: '#00f', textColor: '#fff' },
@@ -97,7 +97,7 @@ describe('demo deck (Phase I)', () => {
     expect(DEMO_ROSTER.map((r) => r.slug)).toEqual(['zombie']);
     expect(isDemoSummonSlug('water_wizard')).toBe(false);
     expect(isDemoSummonSlug('pepe')).toBe(false);
-    expect(isDemoSummonSlug('acolyte')).toBe(false);
+    expect(isDemoSummonSlug('knight')).toBe(false);
     expect(isDemoSummonSlug('zombie')).toBe(true);
   });
 
@@ -107,21 +107,21 @@ describe('demo deck (Phase I)', () => {
     // roster first, then any other catalog card that has a model
     expect(defs.map((d) => d.slug)).toEqual([
       'zombie',
-      'acolyte',
-      'imp',
+      'knight',
+      'oni',
       'air_elemental',
     ]);
     expect(defs.every((d) => d.waves?.name)).toBe(true);
-    expect(isPlayableSummonSlug('acolyte')).toBe(true);
+    expect(isPlayableSummonSlug('knight')).toBe(true);
     expect(isPlayableSummonSlug('nope')).toBe(false);
   });
 
   it('sets SummonDef.cost from cardData manaCost values', async () => {
     const defs = await loadDemoDeck();
     const bySlug = Object.fromEntries(defs.map((d) => [d.slug, d]));
-    // SAMPLE_CARDS: acolyte 2, imp 2, air 3, zombie 1
-    expect(bySlug.acolyte?.cost).toBe(2);
-    expect(bySlug.imp?.cost).toBe(2);
+    // SAMPLE_CARDS: knight 2, oni 2, air 3, zombie 1
+    expect(bySlug.knight?.cost).toBe(2);
+    expect(bySlug.oni?.cost).toBe(2);
     expect(bySlug.air_elemental?.cost).toBe(3);
     expect(bySlug.zombie?.cost).toBe(1);
     for (const d of defs) {
@@ -135,7 +135,7 @@ describe('demo deck (Phase I)', () => {
     setSummonManifestForTests({
       version: 1,
       models: {
-        acolyte: { glb: '/m/a.glb' },
+        knight: { glb: '/m/a.glb' },
         zombie: { glb: '/m/z.glb' },
         // future slug only on catalog
         future_slug: { glb: '/m/f.glb' },
@@ -161,10 +161,10 @@ describe('demo deck (Phase I)', () => {
       }))
     );
     const defs = await loadDemoDeck();
-    // imp + air skipped (no model); future appended
+    // oni + air skipped (no model); future appended
     expect(defs.map((d) => d.slug)).toEqual([
       'zombie',
-      'acolyte',
+      'knight',
       'future_slug',
     ]);
   });
@@ -172,7 +172,7 @@ describe('demo deck (Phase I)', () => {
   it('indexes full catalog for lookup, not just demo deck', async () => {
     const { lookupWavesCard } = await import('./deck');
     await loadDemoDeck();
-    expect(lookupWavesCard('Acolyte')?.name).toBe('Acolyte');
+    expect(lookupWavesCard('Knight')?.name).toBe('Knight');
     expect(lookupWavesCard('Some Future Card')?.name).toBe('Some Future Card');
     expect(lookupWavesCard('nope')).toBeNull();
   });
@@ -189,7 +189,7 @@ describe('demo deck (Phase I)', () => {
   });
 
   it('cardNameToSlug maps demo names', () => {
-    expect(cardNameToSlug('Acolyte')).toBe('acolyte');
+    expect(cardNameToSlug('Knight')).toBe('knight');
     expect(cardNameToSlug('Air Elemental')).toBe('air_elemental');
     expect(cardNameToSlug('Zombie')).toBe('zombie');
   });

@@ -5,13 +5,24 @@ site as it was then.
 
 ## 2027-01-01
 
+### Swap minimums
+- **Cash Out works.** The minimum WETH now comes from a price quote less your slippage tolerance. It used to be 99% of the
+  amount you put in, so the contract refused with `SlippageExceeded`.
+- **Buy WAVES** uses the same quote-based minimum, in place of one far below the real price.
+- **Swaps from several sources** get a separate minimum for each part, quoted right before that part is sent.
+- **Card cash-outs** read your balance and the pool from the chain after unstaking, and no longer round the amount.
+- **Estimates** match the contract's fees. The swap estimate adds up every part, and the card cash-out estimate allows for
+  unstaking first.
+- **Rejected swaps** show an error. A swap that reverted after it was sent used to be reported as done.
+
 ### Site refresh
 - **Cog:** stationary, at the exact center of the viewport on both axes. Pages slide over it. It no longer docks at the top,
   and clicking it no longer returns to the hub.
 - **Lightning:** starts at the medallions' fingertips instead of the screen corners.
 - **Logos:** ten engraved gold logos replace the wallet, game and ᛉ cog icons and the emoji in the card factory.
-- **Swap market:** hides the 188 cards cut from the deck. They had come back because the market lists every card on the
-  chain, and older chains still hold all 292.
+- **Smaller deck:** 35 more cards removed, including all Ancient Dragons. The deck is now 69 cards.
+- **Removed cards:** every card cut from the deck is gone from the repo: the game's own card list and leftover art too.
+  Zombie stays in the game, which needs it. The staking and swap pages now show only cards in `cardData.json`.
 - **Docs:** rewritten. New guides for the card factory, ownership and Mumu Frens, and a list of known issues.
 
 ### Arena game

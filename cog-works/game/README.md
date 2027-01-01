@@ -86,7 +86,7 @@ Re-encode from those.
 ## Where it came from
 
 Imported from TCGT-GL at v0.41.1 with only the code and assets the game loads. The lab pages, generation scripts and
-source models stay there. Acolyte, Imp and Air Elemental were left out because they are not canon. Gear has left the
+source models stay there. The Air Elemental model was left out because it is not canon. Gear has left the
 arena and is kept for a separate mode.
 
 See the [changelog](CHANGELOG.md) and [known issues](../../docs/KNOWN_ISSUES.md).

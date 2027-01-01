@@ -50,7 +50,7 @@ MetaMask, Coinbase Wallet and Rabby. On a phone, MetaMask and Coinbase Wallet op
 
 ## Cards
 
-The deck is 104 cards in `public/data/cardData.json`: 102 Combat and 2 Consumable. A third category, Counter, is ready
+The deck is 69 cards in `public/data/cardData.json`: 67 Combat and 2 Consumable. A third category, Counter, is ready
 but empty. Metadata for each card is in `public/data/metadata/`.
 
 | Field | Holds |
@@ -63,9 +63,8 @@ but empty. Metadata for each card is in `public/data/metadata/`.
 | `theme` | Colors for each part of the card |
 | `token_id` | Catalogue number, used for sorting. The on-chain number is the order of minting |
 
-**Removing a card.** Delete it from `cardData.json` and its metadata, and add its name to `src/data/culledCards.json`.
-Chains seeded earlier still hold the card, and the swap market uses that list to hide it. Anyone who already holds one
-still sees it in their own inventory, so they can trade it away. Put a card back in `cardData.json` and it shows again.
+**Removing a card.** Delete it from `cardData.json` and its metadata. The staking and swap pages show only cards in that
+file, so a card that is still on an older chain disappears from both. A holder can't unstake or sell it on the site.
 
 ## Settings
 
