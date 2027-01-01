@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "aliases": {
+    "risen": "zombie",
+    "undead": "zombie"
+  },
+  "models": {
+    "zombie": {
+      "glb": "/game/models/fighters/zombie/model_1k.glb",
+      "animFiles": {
+        "idle": "/game/models/fighters/zombie/anims/idle.glb?v=clean1",
+        "walk": "/game/models/fighters/zombie/anims/walk.glb?v=clean1",
+        "attack": "/game/models/fighters/zombie/anims/attack.glb?v=clean1",
+        "arise": "/game/models/fighters/zombie/anims/arise.glb?v=clean1",
+        "dead": "/game/models/fighters/zombie/anims/dead.glb?v=clean1",
+        "scream": "/game/models/fighters/zombie/anims/scream.glb?v=clean1",
+        "electrocution": "/game/models/fighters/zombie/anims/electrocution.glb?v=clean1",
+        "jump": "/game/models/fighters/zombie/anims/jump.glb?v=clean1",
+        "run": "/game/models/fighters/zombie/anims/run.glb?v=clean1"
+      },
+      "rigTaskId": "019f5a7b-02c9-7ea6-983f-4fe5616d470f",
+      "fittedAnimsAt": "2026-07-13T08:00:49.937Z",
+      "shipSuite": {
+        "walk": 112,
+        "idle": 0,
+        "attack": 4,
+        "arise": 3,
+        "dead": 8,
+        "scream": 386,
+        "electrocution": 172,
+        "jump": 460,
+        "run": 119
+      }
+    }
+  }
+}

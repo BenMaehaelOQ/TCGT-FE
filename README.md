@@ -5,6 +5,7 @@ This folder combines two projects that depend on each other:
 | Folder | What it is |
 |--------|------------|
 | `cog-works/` | The main React + Vite frontend: the steampunk "cog" navigation, the Whirlpool staking dashboard, swap/cash-out pages, the card mint editor, and the Mumu Frens v2 gallery. |
+| `cog-works/game/` | The Card Summoner game, served at `/game/` and launched from the hero wheel (**Game → ᛉ**). See [its README](cog-works/game/README.md). |
 | `erc-1142/` | The Whirlpool smart contracts (Foundry / Solidity 0.8.20), their deploy and mint scripts, and a small internal `frontend/`. |
 
 ## Layout
