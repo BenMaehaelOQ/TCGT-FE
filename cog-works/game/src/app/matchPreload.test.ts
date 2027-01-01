@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { matchAssetUrls, preloadGlbs } from './matchPreload';
+
+// The real module fetches the Draco decoder on import
+vi.mock('../model/glbCache', () => ({ loadGltf: vi.fn() }));
 
 describe('match preload', () => {
   it('lists each fighter pack once, without the unused casual walk', () => {

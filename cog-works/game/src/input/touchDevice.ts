@@ -38,15 +38,36 @@ export function canLockLandscape(): boolean {
   );
 }
 
-/** Fullscreen + landscape lock. Must be called from a tap. */
-export async function enterLandscape(): Promise<void> {
-  if (!isTouchDevice() || !canLockLandscape()) return;
+let leaving: Promise<void> | null = null;
+
+/**
+ * Touch: hide the browser's bars, and lock landscape where allowed.
+ * Must be called from a tap. iPhone Safari has no page fullscreen, so there
+ * this does nothing.
+ */
+export async function enterFullscreen(): Promise<void> {
+  const page = document.documentElement;
+  if (!isTouchDevice() || typeof page.requestFullscreen !== 'function') return;
   try {
+    await leaving; // a quick pause → resume would otherwise end up windowed
     if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      await page.requestFullscreen({ navigationUI: 'hide' });
     }
-    await (screen.orientation as LockableOrientation).lock?.('landscape');
+    await (screen.orientation as LockableOrientation | undefined)?.lock?.(
+      'landscape'
+    );
   } catch {
     /* refused — the rotate gate still covers portrait */
   }
+}
+
+/** Touch: bring the browser's bars back. */
+export function leaveFullscreen(): void {
+  if (!isTouchDevice() || !document.fullscreenElement) return;
+  leaving = document
+    .exitFullscreen()
+    .catch(() => undefined)
+    .finally(() => {
+      leaving = null;
+    });
 }

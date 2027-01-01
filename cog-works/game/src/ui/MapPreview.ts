@@ -44,6 +44,8 @@ export interface MapMarker {
 
 export interface PaintDungeonMapOpts {
   maxPx?: number;
+  /** Square canvas with the map centred in it. */
+  square?: boolean;
   /**
    * Live entity pips. When omitted, draws char-select spawn markers
    * (you + rival). Pass `[]` for terrain-only.
@@ -70,8 +72,12 @@ export function paintDungeonMap(
   const cols = dungeon.width;
   const rows = dungeon.height;
   const cell = Math.max(1, Math.floor(Math.min(maxPx / cols, maxPx / rows)));
-  const w = cols * cell;
-  const h = rows * cell;
+  const mapW = cols * cell;
+  const mapH = rows * cell;
+  const w = opts.square ? Math.max(mapW, mapH) : mapW;
+  const h = opts.square ? Math.max(mapW, mapH) : mapH;
+  const ox = Math.floor((w - mapW) / 2);
+  const oy = Math.floor((h - mapH) / 2);
   const dpr = Math.min(
     typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1,
     2
@@ -89,6 +95,7 @@ export function paintDungeonMap(
 
   ctx.fillStyle = FILL[Tile.Void]!;
   ctx.fillRect(0, 0, w, h);
+  ctx.translate(ox, oy);
 
   const storyCount = dungeon.storyCount ?? 1;
   const storyRise = dungeon.storyRise ?? 1;
@@ -144,7 +151,7 @@ export function paintDungeonMap(
   // Brass frame
   ctx.strokeStyle = 'rgba(196, 163, 90, 0.55)';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(0.75, 0.75, w - 1.5, h - 1.5);
+  ctx.strokeRect(0.75 - ox, 0.75 - oy, w - 1.5, h - 1.5);
 
   const drawPip = (m: MapMarker) => {
     const { gx, gz } = worldToGrid(m.x, m.z);

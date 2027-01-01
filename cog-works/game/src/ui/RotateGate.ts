@@ -1,6 +1,6 @@
 import {
   canLockLandscape,
-  enterLandscape,
+  enterFullscreen,
   isTouchDevice,
 } from '../input/touchDevice';
 
@@ -25,7 +25,7 @@ export function attachRotateGate(
     <p class="rotate-title">Turn your phone sideways</p>
     ${canLockLandscape() ? '<p class="rotate-sub">or tap to switch</p>' : ''}
   `;
-  gate.addEventListener('click', () => void enterLandscape());
+  gate.addEventListener('click', () => void enterFullscreen());
   host.appendChild(gate);
 
   // Capture: the enter button stops propagation.
@@ -33,7 +33,7 @@ export function attachRotateGate(
     'click',
     (e) => {
       if ((e.target as HTMLElement | null)?.closest?.('#cs-enter')) {
-        void enterLandscape();
+        void enterFullscreen();
       }
     },
     true

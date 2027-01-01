@@ -1,6 +1,6 @@
 import type { SummonDef } from '../data/deck';
 import { isTouchDevice } from '../input/touchDevice';
-import { renderWavesCard } from './WavesCard';
+import { renderWavesCard, resolveArt } from './WavesCard';
 
 export interface HandPanelSlot {
   card: SummonDef | null;
@@ -16,6 +16,7 @@ const TITLE_H = 28;
 
 /**
  * Vertical hand on the right — full WavesCard renders spanning screen height.
+ * Touch: round medallions showing only the card art.
  */
 export class HandPanel {
   readonly root: HTMLElement;
@@ -75,16 +76,26 @@ export class HandPanel {
 
   /** Size so 3 cards (3:4) + gaps fill viewport height. */
   private recomputeWidth(): void {
-    const touch = isTouchDevice();
-    const chrome = touch ? 16 : PAD_Y * 2 + TITLE_H;
+    if (isTouchDevice()) {
+      const size = Math.round(window.innerHeight * 0.12);
+      this.setWidth(Math.min(59, Math.max(39, size)), 20);
+      return;
+    }
+    const chrome = PAD_Y * 2 + TITLE_H;
     const avail = window.innerHeight - chrome - GAP_PX * (SLOT_COUNT - 1);
     const slotH = Math.max(80, avail / SLOT_COUNT);
     // height = width * 4/3  →  width = height * 3/4
-    this.width = Math.floor(slotH * (3 / 4));
     // Cap so it doesn't eat the whole screen on ultrawide short heights
-    this.width = Math.min(this.width, Math.floor(window.innerWidth * 0.28));
-    this.width = Math.max(touch ? 64 : 110, this.width);
-    document.body.style.setProperty('--hand-rail-w', `${this.width + 26}px`);
+    const width = Math.min(
+      Math.floor(slotH * (3 / 4)),
+      Math.floor(window.innerWidth * 0.28)
+    );
+    this.setWidth(Math.max(110, width), 26);
+  }
+
+  private setWidth(width: number, margin: number): void {
+    this.width = width;
+    document.body.style.setProperty('--hand-rail-w', `${width + margin}px`);
     this.root.style.setProperty('--hand-card-w', `${this.width}px`);
     this.root.style.setProperty('--hand-gap', `${GAP_PX}px`);
   }
@@ -120,7 +131,16 @@ export class HandPanel {
         const body = document.createElement('div');
         body.className = 'hand-slot-body';
 
-        if (slot.card) {
+        if (isTouchDevice()) {
+          body.classList.add('hand-med');
+          if (slot.card) {
+            const art = document.createElement('img');
+            art.src = resolveArt(slot.card.waves);
+            art.alt = slot.card.name;
+            art.draggable = false;
+            body.appendChild(art);
+          }
+        } else if (slot.card) {
           renderWavesCard(body, slot.card.waves, { width: this.width });
         } else {
           body.innerHTML = `<div class="hand-empty-card" style="width:${this.width}px;aspect-ratio:3/4">empty</div>`;
@@ -143,6 +163,7 @@ export class HandPanel {
       if (slot.ritualProgress != null) {
         pip.style.display = '';
         pip.style.height = `${(slot.ritualProgress * 100).toFixed(0)}%`;
+        pip.style.setProperty('--charge', `${slot.ritualProgress * 360}deg`);
       } else {
         pip.style.display = 'none';
       }

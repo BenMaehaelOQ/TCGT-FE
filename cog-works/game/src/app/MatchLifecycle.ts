@@ -10,7 +10,12 @@ import {
   resolveInputPhase,
   type InputPhase,
 } from '../input/InputPhase';
-import { lockPointer, unlockPointer } from '../input/touchDevice';
+import {
+  enterFullscreen,
+  leaveFullscreen,
+  lockPointer,
+  unlockPointer,
+} from '../input/touchDevice';
 
 const ENEMY_MAP_LINGER = 2.25;
 
@@ -70,9 +75,11 @@ export class MatchLifecycle {
       this.paused = true;
       d.pauseMenu.show();
       unlockPointer();
+      leaveFullscreen();
     } else {
       this.paused = false;
       d.pauseMenu.hide();
+      if (this.entered) void enterFullscreen();
       if (this.entered && d.match.isLive()) {
         lockPointer(d.canvas);
       }
@@ -86,12 +93,12 @@ export class MatchLifecycle {
 
   returnToCharSelect(): void {
     const d = this.d;
-    this.setPaused(false);
-    d.pauseMenu.hide();
+    this.forceUnpause();
     this.entered = false;
     this.enteringMatch = false;
     d.matchChrome.setPhase('select');
     unlockPointer();
+    leaveFullscreen();
     d.input.clearStuck();
     d.softReset();
     d.charSelect.show();

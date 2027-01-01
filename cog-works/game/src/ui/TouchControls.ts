@@ -17,9 +17,9 @@ export interface TouchControlsModel {
 }
 
 /**
- * On-screen controls for touch devices: movement stick with ward,
- * dodge and crouch around it (left), spells (bottom centre), camera stick with
- * melee and jump (right). Dragging the open canvas also looks around.
+ * On-screen controls for touch devices: movement stick with ward (left),
+ * spells (bottom centre), camera stick with melee, jump, dodge and crouch
+ * around it (right). Dragging the open canvas also looks around.
  * Elements are built once — a held button must survive HUD repaints.
  */
 export class TouchControls {
@@ -53,12 +53,12 @@ export class TouchControls {
       </div>
       <div class="tc-arc tc-arc-move">
         <button type="button" class="tc-spell tc-ward" data-ward>${touchIcon('ward')}<span class="tc-name">Ward</span></button>
-        <button type="button" class="tc-btn" data-dodge>${touchIcon('dodge')}<span class="tc-name">Dodge</span></button>
-        <button type="button" class="tc-btn" data-crouch>${touchIcon('crouch')}<span class="tc-name">Crouch</span></button>
       </div>
       <div class="tc-arc tc-arc-look">
         <button type="button" class="tc-btn" data-melee>${touchIcon('melee')}<span class="tc-name">Melee</span></button>
         <button type="button" class="tc-btn" data-jump>${touchIcon('jump')}<span class="tc-name">Jump</span></button>
+        <button type="button" class="tc-btn" data-dodge>${touchIcon('dodge')}<span class="tc-name">Dodge</span></button>
+        <button type="button" class="tc-btn" data-crouch>${touchIcon('crouch')}<span class="tc-name">Crouch</span></button>
       </div>
       <button type="button" class="tc-pause" data-pause aria-label="Pause">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>

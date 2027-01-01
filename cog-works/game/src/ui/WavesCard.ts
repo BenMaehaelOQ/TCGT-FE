@@ -16,7 +16,7 @@ function esc(s?: string): string {
   return (s || '').replace(/\n/g, ' ');
 }
 
-function resolveArt(card: WavesCardData, artSrc?: string): string {
+export function resolveArt(card: WavesCardData, artSrc?: string): string {
   if (artSrc) return artSrc;
   if (!card.image) return '';
   if (card.image.startsWith('/images/card-images/')) {

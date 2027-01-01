@@ -5,7 +5,9 @@ import type { MageClass } from '../../ability/AbilityCatalog';
 import type { FighterSlug } from '../../model/fighterRegistry';
 import { FighterPreview } from '../FighterPreview';
 import { paintChart, syncSeedField, type ChartPaintState } from './selectChart';
+import { ELEMENT_GLOW } from '../touchIcons';
 import { safeDef, setText } from './selectHelpers';
+import type { SpellSlot } from './selectShell';
 import type { CharSelectState, NavField } from './types';
 
 export interface SyncFocus {
@@ -67,18 +69,21 @@ export function syncSelectUi(opts: {
   });
 
   // Spell medallions
+  const picks: Record<SpellSlot, MageClass> = {
+    q: state.qClass,
+    e: state.eClass,
+    rivalQ: state.rivalQClass,
+    rivalE: state.rivalEClass,
+  };
+  root.querySelectorAll<HTMLElement>('[data-open-slot]').forEach((el) => {
+    const cls = picks[el.dataset.openSlot as SpellSlot];
+    el.style.setProperty('--lo', ELEMENT_GLOW[cls]);
+    el.querySelector('.tc-name')!.textContent = safeDef(cls).ability;
+  });
   root.querySelectorAll('[data-slot][data-class]').forEach((el) => {
-    const slot = (el as HTMLElement).dataset.slot;
+    const slot = (el as HTMLElement).dataset.slot as SpellSlot;
     const cls = (el as HTMLElement).dataset.class as MageClass;
-    const cur =
-      slot === 'q'
-        ? state.qClass
-        : slot === 'e'
-          ? state.eClass
-          : slot === 'rivalQ'
-            ? state.rivalQClass
-            : state.rivalEClass;
-    const on = cls === cur;
+    const on = cls === picks[slot];
     el.classList.toggle('selected', on);
     el.setAttribute('aria-pressed', String(on));
     el.querySelector('.tc-name')!.textContent = safeDef(cls).ability;

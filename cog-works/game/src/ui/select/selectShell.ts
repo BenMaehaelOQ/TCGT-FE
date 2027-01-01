@@ -20,7 +20,18 @@ export interface ShellActions {
   /** Rival AI on/off (off = stationary practice dummy). */
   setCpuBrain(on: boolean): void;
   confirm(): void;
+  /** Repaint selection state. */
+  syncUi(): void;
 }
+
+export type SpellSlot = 'q' | 'e' | 'rivalQ' | 'rivalE';
+
+const SLOT_TITLES: Record<SpellSlot, string> = {
+  q: 'Your spell 1',
+  e: 'Your spell 2',
+  rivalQ: 'Rival spell 1',
+  rivalE: 'Rival spell 2',
+};
 
 /** Placeholder tag floating over the preview until decks can be picked. */
 const DECK_TAG_HTML = `<div class="cs-deck-tag" role="img" aria-label="Deck: coming soon">
@@ -57,6 +68,18 @@ export function buildShellHtml(
       </button>`;
   };
 
+  /** Touch: numbered medallion showing the current pick; opens the picker. */
+  const slotButtons = (q: SpellSlot, e: SpellSlot) =>
+    `<div class="cs-slots">${[q, e]
+      .map(
+        (slot, i) =>
+          `<button type="button" class="cs-med selected" data-open-slot="${slot}" aria-haspopup="dialog">
+            <span class="cs-slot-num">${i + 1}</span>
+            <span class="tc-name"></span>
+          </button>`
+      )
+      .join('')}</div>`;
+
   const qRow = classes.map((c) => classChip('q', c)).join('');
   const eRow = classes.map((c) => classChip('e', c)).join('');
   const rivalQRow = classes.map((c) => classChip('rivalQ', c)).join('');
@@ -73,6 +96,7 @@ export function buildShellHtml(
             </div>
             <div class="cs-dossier-body">
               <p class="cs-nav-hint">WASD · W/S change row · A/D change pick</p>
+              ${slotButtons('q', 'e')}
               <div class="cs-field" data-nav-side="you" data-nav-field="q">
                 <div class="cs-field-head">
                   <span class="cs-field-title">Spell Q</span>
@@ -152,6 +176,7 @@ export function buildShellHtml(
             </div>
             <div class="cs-dossier-body">
               <p class="cs-nav-hint cs-nav-hint-rival">Arrows · ↑/↓ change row · ←/→ change pick</p>
+              ${slotButtons('rivalQ', 'rivalE')}
               <div class="cs-field" data-nav-side="rival" data-nav-field="q">
                 <div class="cs-field-head">
                   <span class="cs-field-title">Spell Q</span>
@@ -177,6 +202,13 @@ export function buildShellHtml(
           </button>
           <p id="boot-progress" class="boot-progress cs-boot">${escapeHtml(bootNote)}</p>
         </footer>
+        <dialog class="cs-spell-dialog" aria-labelledby="cs-spell-title">
+          <div class="cs-spell-head">
+            <h2 id="cs-spell-title"></h2>
+            <button type="button" class="cs-spell-close" aria-label="Close">×</button>
+          </div>
+          <div class="cs-meds">${classes.map((c) => classChip('q', c)).join('')}</div>
+        </dialog>
       </div>
     `;
 }
@@ -201,11 +233,7 @@ export function bindShellEvents(
   root.querySelectorAll('[data-class]').forEach((el) => {
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      const slot = (el as HTMLElement).dataset.slot as
-        | 'q'
-        | 'e'
-        | 'rivalQ'
-        | 'rivalE';
+      const slot = (el as HTMLElement).dataset.slot as SpellSlot;
       const cls = (el as HTMLElement).dataset.class as MageClass;
       if (slot === 'q') actions.setQ(cls);
       else if (slot === 'e') actions.setE(cls);
@@ -213,6 +241,8 @@ export function bindShellEvents(
       else actions.setRivalE(cls);
     });
   });
+
+  bindSpellDialog(root, actions);
 
   root.querySelector('#cs-enter')?.addEventListener('click', (ev) => {
     ev.stopPropagation();
@@ -251,5 +281,33 @@ export function bindShellEvents(
     const btn = ev.currentTarget as HTMLElement;
     const next = btn.getAttribute('aria-pressed') !== 'true';
     actions.setCpuBrain(next);
+  });
+}
+
+/** One picker shared by all four slots; its medallions are re-aimed on open. */
+function bindSpellDialog(root: HTMLElement, actions: ShellActions): void {
+  const dialog = root.querySelector<HTMLDialogElement>('.cs-spell-dialog')!;
+  const meds = dialog.querySelectorAll<HTMLElement>('.cs-med');
+
+  root.querySelectorAll<HTMLElement>('[data-open-slot]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = btn.dataset.openSlot as SpellSlot;
+      meds.forEach((m) => {
+        m.dataset.slot = slot;
+      });
+      dialog.querySelector('h2')!.textContent = SLOT_TITLES[slot];
+      dialog.classList.toggle('is-rival', slot.startsWith('rival'));
+      actions.syncUi();
+      dialog.showModal();
+    });
+  });
+  // The medallion's own handler has already applied the pick
+  meds.forEach((m) => m.addEventListener('click', () => dialog.close()));
+  dialog
+    .querySelector('.cs-spell-close')!
+    .addEventListener('click', () => dialog.close());
+  // Only the backdrop targets the dialog itself (its content fills it)
+  dialog.addEventListener('click', (ev) => {
+    if (ev.target === dialog) dialog.close();
   });
 }

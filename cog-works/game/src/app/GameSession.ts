@@ -340,11 +340,11 @@ export class GameSession {
       if (this.input.isDown(BINDINGS.lookRight)) yawRate += LOOK_YAW_SPEED;
       if (this.input.isDown(BINDINGS.lookUp)) pitchRate -= LOOK_PITCH_SPEED;
       if (this.input.isDown(BINDINGS.lookDown)) pitchRate += LOOK_PITCH_SPEED;
-      // Camera stick: squared, so small pushes aim finely
+      // Camera stick: squared, so small pushes aim finely. Push up = look up
       const look = this.input.touchLook;
       const push = Math.hypot(look.x, look.y);
       yawRate += look.x * push * TOUCH_YAW_SPEED;
-      pitchRate += look.y * push * TOUCH_PITCH_SPEED;
+      pitchRate -= look.y * push * TOUCH_PITCH_SPEED;
       this.chase.applyTurnInput(yawRate, pitchRate, dt);
     }
 

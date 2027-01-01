@@ -86,7 +86,7 @@ export class ThirdPersonCamera {
       if (document.pointerLockElement !== dom) lockPointer(dom);
     };
 
-    // Touch look: one finger drag on the canvas.
+    // Touch look: one finger drag on the canvas. Drag up = look up.
     let lookId: number | null = null;
     let lastX = 0;
     let lastY = 0;
@@ -100,7 +100,7 @@ export class ThirdPersonCamera {
     const onTouchMove = (e: PointerEvent): void => {
       if (e.pointerId !== lookId) return;
       const k = this.sensitivity * TOUCH_LOOK_GAIN;
-      this.applyTurnInput((e.clientX - lastX) * k, (e.clientY - lastY) * k, 1);
+      this.applyTurnInput((e.clientX - lastX) * k, (lastY - e.clientY) * k, 1);
       lastX = e.clientX;
       lastY = e.clientY;
     };

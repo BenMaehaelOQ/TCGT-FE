@@ -1,6 +1,7 @@
 /**
  * ARCH-015: center arena chart paint + floor-focus chrome.
  */
+import { isTouchDevice } from '../../input/touchDevice';
 import type { DungeonMap } from '../../world/dungeonTypes';
 import { generateDungeon } from '../../world/DungeonGenerator';
 import { parseSeedInput } from '../../world/rng';
@@ -31,6 +32,7 @@ export function paintChart(root: HTMLElement, chart: ChartPaintState): void {
   const multi = (chart.chartDungeon.storyCount ?? 1) > 1;
   paintDungeonMap(canvas, chart.chartDungeon, {
     maxPx: 260,
+    square: isTouchDevice(),
     focusStory: multi ? chart.chartFocusStory : null,
     showStoryTint: multi,
     showConnectors: multi,

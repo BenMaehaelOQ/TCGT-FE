@@ -2178,8 +2178,28 @@ kbd {
 }
 
 #touch-controls .tc-spell {
-  width: 70px;
-  height: 70px;
+  width: 49px;
+  height: 49px;
+}
+
+#touch-controls .tc-spell,
+#touch-controls .tc-btn {
+  font-size: 8px;
+}
+
+#touch-controls .tc-name {
+  bottom: -8px;
+  padding: 0 4px;
+}
+
+/* Small discs, finger-sized targets */
+#touch-controls .tc-spell::after,
+#touch-controls .tc-btn::after,
+.hand-med::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
 }
 
 .tc-sym {
@@ -2223,8 +2243,8 @@ kbd {
 
 /* Buttons fan around a stick: --a is the angle, 0 = right, 90deg = up */
 .tc-arc {
-  --arc-r: 104px;
-  --btn: 56px;
+  --arc-r: 92px;
+  --btn: 39px;
   position: absolute;
   bottom: calc(84px + var(--safe-b));
   width: 0;
@@ -2249,23 +2269,23 @@ kbd {
 
 #touch-controls [data-ward] {
   --lo: #8fd0ff;
-  --a: 92deg;
+  --a: 55deg;
 }
 
 #touch-controls [data-dodge] {
-  --a: 47deg;
+  --a: 124deg;
 }
 
 #touch-controls [data-crouch] {
-  --a: 2deg;
+  --a: 52deg;
 }
 
 #touch-controls [data-melee] {
-  --a: 92deg;
+  --a: 88deg;
 }
 
 #touch-controls [data-jump] {
-  --a: 142deg;
+  --a: 160deg;
 }
 
 .tc-spell.pressed,
@@ -2283,7 +2303,7 @@ kbd {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 24px;
+  font-size: 18px;
 }
 
 #touch-controls .tc-pause {
@@ -2312,10 +2332,54 @@ kbd {
   display: none;
 }
 
-/* Cards: tap to summon */
+/* Cards: art-only medallions, tap to summon */
 .touch #hand-panel {
-  right: calc(6px + var(--safe-r));
-  padding: 8px 6px 8px 4px;
+  right: var(--safe-r);
+  width: var(--hand-rail-w);
+  padding: 0;
+}
+
+.touch .hand-panel-list {
+  justify-content: center;
+  gap: 24px;
+  padding: 0;
+}
+
+.touch .hand-slot {
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+.hand-slot-body.hand-med {
+  width: var(--hand-card-w);
+  height: var(--hand-card-w);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #2b3340, #0a1119 72%);
+  box-shadow:
+    0 0 0 2px #14100a,
+    0 0 0 4px #c4a35a,
+    0 0 0 5px #5c4a22;
+  position: relative;
+}
+
+.hand-med img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Summon progress: a ring instead of the side bar */
+.touch .hand-ritual-pip {
+  inset: 0;
+  width: var(--hand-card-w);
+  height: var(--hand-card-w) !important;
+  margin: auto;
+  border-radius: 50%;
+  background: conic-gradient(#4a9eff var(--charge, 0deg), transparent 0);
+  box-shadow: none;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 0);
 }
 
 .touch .hand-slot {
@@ -2400,26 +2464,17 @@ kbd {
 /* Small phones: keep spells and actions from touching */
 @media (max-width: 760px) {
   #touch-controls .tc-spell {
-    width: 58px;
-    height: 58px;
+    width: 41px;
+    height: 41px;
   }
 
   .tc-arc {
-    --arc-r: 98px;
-    --btn: 48px;
-  }
-
-  #touch-controls .tc-spell,
-  #touch-controls .tc-btn {
-    font-size: 9px;
-  }
-
-  .tc-name {
-    padding: 1px 5px;
+    --arc-r: 90px;
+    --btn: 34px;
   }
 
   .tc-spells {
-    gap: 20px;
+    gap: 26px;
   }
 }
 
@@ -2634,4 +2689,107 @@ kbd {
 
 .touch .cs-med .tc-name {
   padding: 1px 4px;
+}
+
+/* Touch: two numbered medallions per side open a spell picker */
+.cs-slots {
+  display: none;
+}
+
+.touch .cs-slots {
+  display: flex;
+  justify-content: center;
+  gap: 2.4rem;
+  padding: 0.7rem 0 1rem;
+}
+
+.touch .cs-dossier-body .cs-field,
+.touch .cs-chart-training {
+  display: none;
+}
+
+.touch .cs-slots .cs-med {
+  width: 64px;
+  height: 64px;
+  font-size: 9px;
+}
+
+.cs-slot-num {
+  margin-top: -6px;
+  color: var(--lo);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cs-spell-dialog {
+  width: min(400px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 1rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #8a7340;
+  border-radius: 6px;
+  background: linear-gradient(165deg, #12202b, #080d13);
+  color: #e8e0d0;
+  overflow: auto;
+}
+
+.cs-spell-dialog.is-rival {
+  background: linear-gradient(165deg, #2a1616, #0c080a);
+}
+
+.cs-spell-dialog::backdrop {
+  background: rgba(3, 7, 11, 0.72);
+}
+
+.cs-spell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.4rem 0 1rem;
+}
+
+.cs-spell-head h2 {
+  margin: 0;
+  font: 700 1rem Cinzel, serif;
+}
+
+.cs-spell-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #c4a35a;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cs-spell-dialog .cs-meds {
+  gap: 1.5rem 0.4rem;
+  padding: 0.6rem 1rem 1.5rem;
+}
+
+.cs-spell-dialog .cs-med {
+  width: 68px;
+  height: 68px;
+  font-size: 10px;
+}
+
+/* Touch: square map, small enough to see whole above the enter button */
+.touch .cs-chart-map-wrap {
+  width: min(100%, 48vh);
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+}
+
+.touch .cs-chart-map {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (orientation: portrait) {
+  .touch .cs-spell-dialog {
+    display: none;
+  }
 }

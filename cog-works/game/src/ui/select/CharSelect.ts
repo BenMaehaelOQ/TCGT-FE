@@ -74,6 +74,8 @@ export class CharSelect {
   private listening = true;
   private readonly onKeyDown = (e: KeyboardEvent): void => {
     if (!this.listening) return;
+    // The spell picker handles its own keys
+    if (this.root.querySelector('dialog[open]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const code = e.code || keyToCode(e.key);
     if (!code) return;
@@ -322,6 +324,7 @@ export class CharSelect {
       loadTrainingRoom: () => this.loadTrainingRoom(),
       setCpuBrain: (on) => this.setCpuBrain(on),
       confirm: () => this.confirm(),
+      syncUi: () => this.syncUi(),
     });
     mountPreviews(this.root, this.youPreview, this.rivalPreview);
     paintChart(this.root, this.chart);
