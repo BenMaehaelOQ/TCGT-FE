@@ -1,5 +1,8 @@
 # Patch Notes — Audit Fixes Release
 
+> This is the record of one release, the contract and frontend audit fixes. Card counts and file sizes are from that time.
+> For what changed since, see the [site changelog](cog-works/docs/CHANGELOG.md).
+
 Combined `cog-works` + `erc-1142` workspace, prepared for [BenMaehaelOQ](https://github.com/BenMaehaelOQ).
 
 ## Co-promotional release invitation

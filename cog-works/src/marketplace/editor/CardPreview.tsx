@@ -1,4 +1,5 @@
 /** Live card preview rendering with theme support and stat badges */
+import Logo from '../../components/Logo'
 import type { CardEditorData } from './types'
 import './card-preview.css'
 
@@ -94,7 +95,7 @@ export default function CardPreview({ card }: CardPreviewProps) {
             />
           ) : (
             <div className="preview-image-placeholder">
-              <span>🖼️</span>
+              <Logo name="artwork" size={56} style={{ opacity: 0.6 }} />
               <span>No Image</span>
             </div>
           )}

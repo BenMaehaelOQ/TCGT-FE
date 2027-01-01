@@ -1,222 +1,91 @@
-# Architecture
+# Site architecture
 
-## Overview
+How the site in `cog-works/` fits together. For the contracts see
+[erc-1142/docs/ARCHITECTURE.md](../../erc-1142/docs/ARCHITECTURE.md); for the game, [its README](../game/README.md).
 
-Cog Works is a single-page React app with a scroll-driven navigation paradigm. The hero section (full viewport) displays a central gear with orbiting satellite cogs. Clicking a satellite and its sub-cog scrolls down to a content page. URL hashes drive routing.
+## Two pages
 
-## Navigation Model
+| Page | Entry | Source |
+|---|---|---|
+| Site, `/` | `index.html` | `src/` |
+| Game, `/game/` | `game/index.html` | `game/src/` |
 
-```
-Hero (viewport 1)
-  ├── GearHero — parallax background, central cog, satellite orbits
-  ├── CogMenu — radial sub-cog selector (appears on satellite click)
-  └── LightningBolt — decorative lightning between cogs
-      │
-      ▼ scroll-snap
-Content (viewport 2)
-  └── ActivePage — rendered based on activePage state
-      ├── StakingDashboard (whirlpool-stake)
-      ├── SwapPage (whirlpool-swap)
-      ├── MintPage (whirlpool-mint)
-      ├── MumuGallery (mumu-v2)
-      └── External links (open in new tab)
-```
+They share a build and nothing else. The hub opens the game as an ordinary page load, and the game does not read the
+wallet or the chain.
 
-### Scroll Snap Zones
-
-The app uses a scroll container with snap behavior:
-
-- **0–10% scroll**: Dead zone → snaps back to hero
-- **10–50%**: Upper dead zone → snaps to hero
-- **50–90%**: Lower dead zone → snaps to content
-- **90–100%**: Content fully visible
-
-An `isAnimating` ref prevents the snap logic from fighting programmatic scrolls (navigation, back button).
-
-### URL Hash Routing
-
-| Hash | Page |
-|------|------|
-| `#hero` | Hero (top) |
-| `#whirlpool-stake` | Staking Dashboard |
-| `#whirlpool-swap` | Swap Page |
-| `#whirlpool-mint` | Mint/Create Page |
-| `#mumu-v2` | Mumu Frens v2 Gallery |
-| `#whirlpool-stake?card=name` | Staking + card detail modal |
-
-Hashes are pushed via `window.history.pushState`. The `popstate` listener restores pages on back/forward with animation lock to prevent snap interference. Closing the card modal uses `replaceState` (doesn't pollute back button history).
-
-## Data Architecture
-
-### On-Chain Primary, cardData.json for Enrichment
-
-The StakingDashboard and SwapPage iterate `whirlpool.cards` (on-chain) as the primary card list. `cardData.json` provides visual enrichment (art, flavor text, stats, themes). This means newly minted cards appear immediately without needing a cardData.json update.
-
-### Shared Module-Level Cache
-
-`useWhirlpool()` uses a module-level `_shared` object (not React state) as a singleton cache:
-
-```typescript
-// Module-level (survives component unmount/remount)
-const _shared = {
-  cards: [], wavesBalance: '0', wethBalance: '0',
-  wethPoolWaves: '0', wethPoolWeth: '0',
-  myWethShares: '0', claimableWeth: '0', claimableWaves: '0',
-  loading: false, lastLoad: 0, // ... etc
-}
-const _listeners = new Set<() => void>()
-let _currentAddress: string | undefined
-let _pendingReload = false
-```
-
-- **2-min TTL** (`CACHE_TTL_MS`): Skips reload if cache is fresh and same address
-- **Consumer count**: Tracks active hook instances; clears when all unmount
-- **`_currentAddress`**: Stored at module level so event watcher closures always use current wallet (not stale)
-- **`_pendingReload`**: If an event fires during `loadCards()`, queues a reload for after completion
-
-### Event-Driven Updates
-
-Watches four contract events for instant UI updates:
-
-```typescript
-watchContractEvent({ eventName: 'Staked' })
-watchContractEvent({ eventName: 'Unstaked' })
-watchContractEvent({ eventName: 'OwnerChanged' })
-watchContractEvent({ eventName: 'Swap' })
-```
-
-30-second polling kept as fallback for missed events.
-
-### Card Data Migration
-
-`useCardData()` handles backward compatibility:
-- Old cards stored move name in `subtitle` field
-- Hook auto-migrates: `subtitle` → `moveName`, `subtitle` cleared
-- New cards have both fields: `subtitle` (header beside name) and `moveName` (bold above flavor text)
-
-## Contract Architecture (Option B)
-
-Three-contract split for extensibility:
+## Folders
 
 ```
-GlobalRewards (hub)
-  ├── Weight registry (addWeight/removeWeight per card)
-  ├── ETH mint fee accumulator (distributeMintFee)
-  ├── Reward calculation (pendingGlobalRewards)
-  └── Operator pattern (CardStaking + WethPool are operators)
-
-CardStaking (card-specific)
-  ├── Card token staking (LP shares)
-  ├── effectiveBalance() — real token value (shares ≠ tokens after trading)
-  ├── Ownership tracking (cardStakers[] + isCardStaker[] per card)
-  ├── _findNewOwner() — scans staker list for largest shareholder
-  ├── swapStake / batchSwapStake — atomic position swaps
-  └── Calls GlobalRewards for weight changes
-
-WethPool (WETH LP)
-  ├── Share-based staking (first depositor 1:1, subsequent proportional)
-  ├── 1.5x reward boost
-  ├── Dual-token withdrawal (unstakeWETH returns WETH + WAVES)
-  ├── claimableWethPool(user) → (wethAmount, wavesAmount)
-  └── Calls SurfSwap for reserve management
-
-SurfSwap (AMM)
-  ├── Bonding curve pricing per card
-  ├── 0.3% swap fee (applied on both sides)
-  ├── WAVES↔Card and WAVES↔WETH pools
-  ├── cardStaking + wethPool immutables (replaces old whirlpool ref)
-  └── addToWethReserve / removeFromWethReserve / removeFromWavesWethReserve
-
-WhirlpoolRouter (entry point)
-  ├── createCard(name, symbol, tokenURI) — deploy token + pool
-  ├── cardNameTaken mapping (case-insensitive, _toLower helper)
-  └── distributeMintFee{value: 0.05 ETH}() to GlobalRewards
+src/
+├── App.tsx             Menu, addresses, scrolling, effects
+├── components/         Hub, cards, editor panels, mint panel
+├── pages/              Factory, staking, swap, Mumu v1 and v2
+├── hooks/              useWhirlpool, useCardData, usePaletteExtractor
+├── contracts/          Addresses, ABIs, wagmi setup, local RPC
+├── lib/                Wallets, Scatter mints, mainnet, categories, culled cards
+├── data/               culledCards.json
+└── marketplace/editor/ Card editor fields and preview
 ```
 
-### Why Option B (3-way) Over Option A (2-way)
+## The hub
 
-Chosen because Ben plans **standard edition 1155 mints** per card (each card becomes a collection, mint fees to 1-of-1 stakers). GlobalRewards as a standalone hub enables:
-- Future staking types (1155 editions, governance) as new contracts
-- Operators (CardStaking, WethPool) are immutable addresses passed to the GlobalRewards constructor; there is no registerOperator
-- Weight distribution stays centralized while staking logic is modular
+`App.tsx` holds the menu in `heroItems` and passes it to `GearHero`, which draws the cogs.
 
-### Frontend Contract Mapping
+- **Scrolling.** The hub is the first screen and the open page is below it. Stopping between the two snaps to the nearer
+  one. A lock stops the snap from fighting scrolls the site starts itself.
+- **The cog.** The whole hub, cog included, is fixed in place with the cog at the exact center of the viewport. Pages sit
+  on a higher layer and slide over it. The cog only opens the menu; it is not a way back. Heights use `dvh`, so the
+  center stays true when a phone's address bar is showing.
+- **Lightning.** Each art medallion carries a marker on its fingertip (`data-pepe-fingertip`). `LightningBolt` reads those
+  markers, so bolts follow the medallions at every screen size. With the medallions off, bolts start at the screen corners.
+- **Addresses.** Pages are hashes. Opening a page adds to history; closing a card window replaces the entry.
 
-```typescript
-// erc1142.ts
-WHIRLPOOL_ADDRESS → CardStaking (backward compat)
-CARD_STAKING_ADDRESS → CardStaking
-WETH_POOL_ADDRESS → WethPool
-GLOBAL_REWARDS_ADDRESS → GlobalRewards
-SURFSWAP_ADDRESS → SurfSwap
-ROUTER_ADDRESS → WhirlpoolRouter
-```
+## Where card data comes from
 
-WETH reads/writes → `WETH_POOL_ADDRESS` + `WETH_POOL_ABI`
-Card staking reads/writes → `WHIRLPOOL_ADDRESS` + `WHIRLPOOL_ABI`
-Global rewards → `GLOBAL_REWARDS_ADDRESS` + `GLOBAL_REWARDS_ABI`
+| Page | Lists | Without a chain |
+|---|---|---|
+| Staking | Cards on the chain | `cardData.json` |
+| Swap | Cards on the chain, minus culled ones | `cardData.json` |
+| Factory | The card being edited | The same |
 
-## Slippage Estimation
+Art, text and colors always come from `cardData.json`, matched by name. A card forged a moment ago shows before that file
+has been read again.
 
-Client-side constant product AMM math (no on-chain quote function):
+`lib/culledCards.ts` decides what to hide from the market: a card is hidden if its name is in `culledCards.json` and it is
+not in `cardData.json`.
 
-```typescript
-// Constant product: (x + Δx)(y - Δy) = xy, with 0.3% fee on both sides
-function quoteAmmSwap(amountIn, reserveIn, reserveOut) {
-  const fee = amountIn * 30 / 10000
-  const amtAfterFee = amountIn - fee
-  const newReserveIn = reserveIn + amtAfterFee
-  const grossOut = reserveOut - (reserveIn * reserveOut) / newReserveIn
-  return grossOut - grossOut * 30 / 10000
-}
+## Reading the chain
 
-// Card→ETH: two hops
-quoteCardToEth(tokens, cardWavesR, cardCardsR, wethWavesR, wethWethR)
-// WAVES→ETH: one hop
-quoteWavesToEth(wavesAmount, wethWavesR, wethWethR)
-```
+`useWhirlpool` keeps one store for the whole site, outside React, so every page sees the same numbers.
 
-Price impact = `1 - (effectivePrice / midMarketPrice) × 100`
+- Data is reused for 2 minutes, unless the wallet changes.
+- `Staked`, `Unstaked`, `OwnerChanged` and `Swap` events trigger a reload.
+- It also reloads every 30 seconds.
 
-## Component Hierarchy
+Two numbers must not be confused: `myShares` is what the contracts take, and `myStake` is what those shares are worth in
+tokens. Show `myStake`; send `myShares`.
 
-```
-App
-├── GearHero
-│   ├── Background (parallax layers)
-│   ├── CenterCog (nav_cog.svg)
-│   ├── SatelliteCogs[] (orbiting items)
-│   ├── CogMenu (radial sub-cog picker)
-│   └── LightningBolt (decorative)
-├── ContentPage
-│   ├── StakingDashboard
-│   │   ├── WethPoolCard (stake ETH, shares, claimable WETH+WAVES)
-│   │   ├── SearchBar + Filters + Sort
-│   │   ├── StatsBar (totals, pending rewards)
-│   │   ├── CardGrid → CardFromData[] → WavesCard
-│   │   ├── CardDetailModal (Stats/Activity/Chart tabs)
-│   │   └── RewardsBreakdown
-│   ├── SwapPage
-│   │   ├── StatsHeader (portfolio value, card count)
-│   │   ├── CashOutDropdown (WAVES→ETH, Card→ETH, slippage estimates)
-│   │   ├── InventoryPanel (your cards, WAVES toggle, amount input)
-│   │   ├── SwapStage (selected → target, estimate with price impact)
-│   │   └── MarketBrowse (all cards grid, hover activity, click to select)
-│   ├── MumuGallery
-│   │   ├── ImageGrid (80%)
-│   │   ├── MintSidebar (20%, vertically centered)
-│   │   └── MintSuccessModal (confetti, NFT images, links)
-│   └── MintPage
-│       ├── CogPartSelector + CogPartEditor
-│       ├── CogCardPreview
-│       └── MintSuccessModal (card preview, tx hash)
-└── ToastProvider → Toast[]
-```
+## Networks
 
-## Build & Deploy
+| Network | Used for | Set by |
+|---|---|---|
+| Anvil, 31337 | Everything Whirlpool | `VITE_ANVIL_RPC_URL`, `src/contracts/erc1142.ts` |
+| Ethereum mainnet, 1 | Mumu Frens | `VITE_MAINNET_RPC_URL`, `src/lib/scatterMint.ts` |
 
-- **Dev**: `npm run dev` → Vite HMR on port 5173 (Vite default). The card-editor code lives in `src/marketplace/editor/`, so cog-works builds on its own.
-- **Full stack**: `bash launch-dev.sh` in the sibling `../erc-1142/` folder (Anvil + deploy + mint + both frontends; serves cog-works statically on port 5174)
-- **Build**: `npm run build` → Static output in `dist/`
-- **Deploy**: Static hosting (Vercel, Netlify, IPFS). No server required — but the dev-only `/api/mint-card` endpoint in `vite.config.ts` only exists while the Vite dev server runs.
-- **Chains**: Anvil (31337) for dev, ETH mainnet (1) for Mumu Frens v2
+`WHIRLPOOL_ADDRESS` is an old name for the `CardStaking` address.
+
+## Quotes
+
+Swap quotes are worked out in the browser with the contracts' formula. They take 0.3% off both sides of every hop. The
+contracts take the second fee only when a card or WETH is sold for WAVES, so some quotes are about 0.3% low. See [MECHANICS.md](../../erc-1142/docs/MECHANICS.md).
+
+## Forging a card
+
+`POST /api/mint-card` is a Vite plugin in `vite.config.ts`. It writes the card into `cardData.json` and `metadata/`, then
+the wallet sends `createCard`. The endpoint exists only in the dev server.
+
+## Images
+
+Anything in `public/` is deployed. Mumu Frens v2 originals live in `masters/` for that reason; card art originals are
+still in `public/images/card-images/arts/`. `npm run thumbs` makes the WebP copies the site shows.
+`vercel.json` caches built files for a year and images for a week.

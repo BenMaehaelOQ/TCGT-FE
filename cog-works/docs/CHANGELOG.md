@@ -1,5 +1,29 @@
 # Changelog
 
+What changed on the site, newest first. The game has [its own changelog](../game/CHANGELOG.md). Older entries describe the
+site as it was then.
+
+## 2027-01-01
+
+### Site refresh
+- **Cog:** stationary, at the exact center of the viewport on both axes. Pages slide over it. It no longer docks at the top,
+  and clicking it no longer returns to the hub.
+- **Lightning:** starts at the medallions' fingertips instead of the screen corners.
+- **Logos:** ten engraved gold logos replace the wallet, game and ᛉ cog icons and the emoji in the card factory.
+- **Swap market:** hides the 188 cards cut from the deck. They had come back because the market lists every card on the
+  chain, and older chains still hold all 292.
+- **Docs:** rewritten. New guides for the card factory, ownership and Mumu Frens, and a list of known issues.
+
+### Arena game
+- The game is now part of the site at `/game/`, opened from **Game → ᛉ**.
+- Mumu Frens v2 images are served as WebP. The PNG originals moved to `masters/`.
+
+### Earlier, after 2026-02
+- Wallet cog for MetaMask, Coinbase Wallet and Rabby.
+- Tab title TᛉCᛉGᛉT and a new favicon.
+- 5:7 cards, category filters, and a deck cut from 292 cards to 104.
+- Mumu Frens v1 and v2 mints, Effects menu, phone layouts, X links.
+
 ## 2026-02-18
 
 ### Slippage Estimates

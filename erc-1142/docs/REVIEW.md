@@ -4,17 +4,17 @@ This document tracks issues, edge cases, and optimizations that need review befo
 
 ## Status
 
-**Current Test Results**: ✅ 51/51 passing (includes swapStake, batch etc.)
+**Current Test Results**: ✅ 75/75 passing (checked 2027-01-01)
 
 **Contract Sizes** (post-refactor + viaIR):
-- WhirlpoolRouter: ~7.2 KB ✅
-- CardStaking: ~10.4 KB ✅
-- SurfSwap: ~6.7 KB ✅ (no longer near limit)
+- WhirlpoolRouter: 7.8 KB ✅
+- CardStaking: 10.7 KB ✅
+- SurfSwap: 6.5 KB ✅
 - WethPool: ~4.7 KB ✅
 - BidNFT: ~3 KB ✅
 - WAVES: ~2 KB ✅
 - CardToken: ~1.7 KB ✅
-- GlobalRewards: ~1.8 KB ✅
+- GlobalRewards: 2.5 KB ✅
 
 ## Fixed Issues
 
@@ -310,7 +310,7 @@ if (cs.totalShares == 0 || currentStaked == 0) {
 **Fix Applied (2026)**: Re-bootstrap logic added to `_stakeInternal`, `swapStake`, `batchSwapStake`, `unstake`, and `effectiveBalance` in `CardStaking.sol`:
 - If `currentStaked == 0` but shares exist, reset `totalShares=0` and bootstrap 1:1.
 - Prevents div-by-zero and stuck NFT ownership when staked liquidity fully drains.
-- All tests (51) pass post-fix.
+- All tests passed after the fix.
 
 ## Security Review Needed
 

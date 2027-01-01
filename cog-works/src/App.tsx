@@ -1,9 +1,10 @@
 /** Cog Works — Component Playground
  *
- * Scroll-driven parallax: background at 1x, cog at ~0.35x.
+ * The hero and its cog never move. Pages slide up over them.
  * Always scrollable. Snap zones handle hero↔content transitions.
  */
 import { lazy, Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { logoUrl } from './components/Logo'
 import { useAccount } from 'wagmi'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -106,11 +107,11 @@ const heroItems: GearNavItem[] = [
     { id: 'whirlpool-stake', label: 'stake', icon: '🔄', innardSrc: '/images/stakeLogo.png' },
     { id: 'whirlpool-swap', label: 'swap', icon: '🔀', innardSrc: '/images/surfSwap.png' },
   ]},
-  { label: 'Game', icon: '🎮', innardSrc: '/icons/game/game.svg', subItems: [
+  { label: 'Game', icon: '🎮', innardSrc: logoUrl('game'), subItems: [
     // Separate page (game/index.html), so it opens like the other outbound links.
-    { id: 'game-launch', label: 'ᛉ', icon: 'ᛉ', innardSrc: '/icons/game/algiz.svg', href: '/game/' },
+    { id: 'game-launch', label: 'ᛉ', icon: 'ᛉ', innardSrc: logoUrl('algiz'), href: '/game/' },
   ]},
-  { label: 'Connect Wallet', icon: '👛', innardSrc: '/icons/wallets/wallet.svg', subItems: [
+  { label: 'Connect Wallet', icon: '👛', innardSrc: logoUrl('wallet'), subItems: [
     { id: 'wallet-metamask', label: 'MetaMask', icon: '🦊', innardSrc: '/icons/wallets/metamask.svg', innardBg: '#ffffff', keepMenu: true },
     { id: 'wallet-coinbase', label: 'Coinbase Wallet', icon: '🔵', innardSrc: '/icons/wallets/coinbase-wallet.png', innardBg: '#0a0b0d', keepMenu: true },
     { id: 'wallet-rabby', label: 'Rabby', icon: '🐰', innardSrc: '/icons/wallets/rabby.svg', innardBg: '#ffffff', keepMenu: true },
@@ -156,10 +157,7 @@ export default function App() {
     document.title = 'TᛉCᛉGᛉT'
   }, [activePage, atHero])
 
-  // DOM refs for direct manipulation (no React re-renders during scroll)
   const scrollRef = useRef<HTMLDivElement>(null)
-  const bgRef = useRef<HTMLDivElement>(null)
-  const cogRef = useRef<HTMLDivElement>(null)
 
   // Programmatic scroll flag — prevents snap logic from fighting smooth scrolls
   const isAnimating = useRef(false)
@@ -406,21 +404,10 @@ export default function App() {
     setTimeout(() => { isAnimating.current = false }, 1500)
   }, [scrollToContent])
 
-  const handleBackToTop = useCallback(() => {
-    const el = scrollRef.current
-    if (el && el.scrollTop >= window.innerHeight) contentScrollRef.current = el.scrollTop
-    isAnimating.current = true
-    el?.scrollTo({ top: 0, behavior: 'smooth' })
-    window.history.pushState({ hero: true }, '', '#hero')
-    setTimeout(() => { isAnimating.current = false }, 800)
-  }, [])
-
   // ─── Single scroll handler — always active ──────────────────
   useEffect(() => {
     const el = scrollRef.current
-    const bgEl = bgRef.current
-    const cogEl = cogRef.current
-    if (!el || !bgEl || !cogEl) return
+    if (!el) return
 
     let ticking = false
 
@@ -431,7 +418,6 @@ export default function App() {
         ticking = false
         const sy = el.scrollTop
         const vh = window.innerHeight
-        const progress = Math.min(sy / vh, 1) // 0 = hero centered, 1 = content visible
         const heroNow = sy < vh * 0.45
         if (heroNow !== atHeroRef.current) {
           atHeroRef.current = heroNow
@@ -442,13 +428,6 @@ export default function App() {
           if (heroNow) window.history.replaceState({ hero: true }, '', '#hero')
           else if (pageId) window.history.replaceState({ subId: pageId }, '', `#${pageId}${pageQueryRef.current}`)
         }
-
-        // Parallax: background at 1x, cog at ~0.35x
-        bgEl.style.transform = `translateY(${-sy}px)`
-
-        const cogEndY = -(vh * 0.5 + 80) // cog peek position
-        cogEl.style.transform = `translateY(${cogEndY * progress}px)`
-        cogEl.style.opacity = String(1 - progress * 0.5)
       })
     }
 
@@ -500,7 +479,7 @@ export default function App() {
     el.addEventListener('scroll', onScroll, { passive: true })
     el.addEventListener('scroll', onScrollEnd, { passive: true })
 
-    // Initial parallax update
+    // Work out which zone the current scroll position is in
     onScroll()
 
     return () => {
@@ -514,17 +493,15 @@ export default function App() {
   return (
     <div
       ref={scrollRef}
-      className="h-screen overflow-y-auto"
+      className="h-dvh overflow-y-auto"
       style={{ background: 'linear-gradient(180deg, #D6DAF0 0%, #C9CEE8 50%, #BCC2E0 100%)' }}
     >
-      {/* ─── Fixed background (parallax 1x) ─── */}
+      {/* ─── Hero background, stationary ─── */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div
-          ref={bgRef}
           className="absolute inset-0"
-          style={{ willChange: 'transform' }}
         >
-          <div className="w-full h-screen" style={{
+          <div className="w-full h-full" style={{
             background: 'linear-gradient(135deg, #C9CEE8 0%, #D6DAF0 30%, #DEE2F4 50%, #D6DAF0 70%, #C9CEE8 100%)',
           }}>
             <div className="absolute inset-0 bg-black/5" />
@@ -544,11 +521,10 @@ export default function App() {
         </div>
       </div>
 
-      {/* ─── Fixed cog layer (parallax ~0.35x) — above content ─── */}
+      {/* ─── Cog layer, stationary and below content ─── */}
       <div
-        ref={cogRef}
         className="fixed inset-0 pointer-events-none select-none"
-        style={{ zIndex: 20, willChange: 'transform, opacity' }}
+        style={{ zIndex: 5 }}
       >
         <GearHero
           title="COG WORKS"
@@ -558,13 +534,12 @@ export default function App() {
           transparentBg
           lightningStep={lightningStep}
           twitchEnabled={twitchOn}
-          onCenterClick={activePage && !atHero ? handleBackToTop : undefined}
           onMenuToggle={(open: boolean) => { setMenuOpen(open); if (!open) setLightningStep(-1) }}
         />
       </div>
 
       {/* ─── Scroll spacer (hero zone = 1 viewport height) ─── */}
-      <div className="relative h-screen z-0 pointer-events-none" />
+      <div className="relative h-dvh z-0 pointer-events-none" />
       {walletNotice && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-3 rounded-sm border border-[#c8a55a] bg-[#1a1d2e] text-[#f0e6d0] text-sm" style={{ fontFamily: "'DM Mono', monospace" }}>
           <span>{walletNotice.text} </span>
@@ -577,13 +552,13 @@ export default function App() {
         {activePage && (
           <motion.div
             key={activePage.sub.id || activePage.sub.label}
-            className="relative z-10"
+            className="relative z-10 min-h-dvh flow-root"
             style={{ background: 'linear-gradient(180deg, #D6DAF0 0%, #C9CEE8 100%)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.3 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
-            <div className="relative pb-24">
+            <div className="relative pb-24 flow-root">
               <Suspense fallback={<div style={{ padding: 48, textAlign: 'center', fontFamily: "'DM Mono', monospace", color: '#4a4d5a' }}>Loading…</div>}>
               {(activePage.sub.id === 'mumu-mint' || activePage.sub.id === 'mumu-v2') ? (
                 <MumuGallery />

@@ -15,6 +15,7 @@ import { parseEther } from 'viem'
 import { useToast } from '../components/Toast'
 import { useWhirlpool } from '../hooks/useWhirlpool'
 import { useCardData } from '../hooks/useCardData'
+import { isCulledCard } from '../lib/culledCards'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
 import SnapCarousel from '../components/SnapCarousel'
 import { cardCategory, type CardCategory } from '../lib/cardCategory'
@@ -216,8 +217,15 @@ export default function SwapPage() {
     return myCards.filter(c => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
   }, [inventorySearch, myCards])
 
+  // The market sells the current deck only. Culled cards someone still holds
+  // stay in their inventory, so those tokens can be swapped or cashed out.
+  const marketPools = useMemo(
+    () => allPools.filter(c => !isCulledCard(c.name, cardDataByName)),
+    [allPools, cardDataByName],
+  )
+
   const filteredMarket = useMemo(() => {
-    let cards = allPools
+    let cards = marketPools
     if (marketSearch) {
       const q = marketSearch.toLowerCase()
       cards = cards.filter(c => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
@@ -233,7 +241,7 @@ export default function SwapPage() {
       return a.name.localeCompare(b.name)
     })
     return cards
-  }, [marketSearch, marketCategory, marketSort, allPools])
+  }, [marketSearch, marketCategory, marketSort, marketPools])
 
   const [marketVisible, setMarketVisible] = useState(12)
   const marketMoreRef = useRef<HTMLDivElement | null>(null)
@@ -1158,7 +1166,7 @@ export default function SwapPage() {
             </h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: '#4a4d5a' }}>
-                ({allPools.length})
+                ({marketPools.length})
               </span>
               {/* Cash Out to ETH button */}
               <div style={{ position: 'relative' }}>

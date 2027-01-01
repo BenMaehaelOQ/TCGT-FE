@@ -1,5 +1,8 @@
 # SwapStake Feature Implementation
 
+> **Historical.** Written for the earlier design built around `WhirlpoolStaking.sol`, which is no longer deployed. Today
+> staking is split into `CardStaking`, `WethPool` and `GlobalRewards`: see [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Summary
 Successfully implemented the `swapStake` function that allows users to swap their staked position from one card to another in a single atomic operation WITHOUT moving ERC20 tokens around.
 

@@ -1,5 +1,7 @@
 # Cog Works Frontend Audit Report (Research Purposes)
 
+> Kept as a record of the site on 2026-07-02. Much has changed since: see [known issues](../docs/KNOWN_ISSUES.md) for today.
+
 **Date**: 2026-07-02  
 **Auditor**: Grok (via filesystem + code review)  
 **Scope**: Full review of `cog-works` (frontend) in context of patched `erc-1142` contracts.  

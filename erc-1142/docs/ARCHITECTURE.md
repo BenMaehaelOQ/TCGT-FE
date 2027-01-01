@@ -2,9 +2,8 @@
 
 ## System Overview
 
-Whirlpool is an AMM system where NFT ownership is determined by staking position. The architecture separates concerns into:
-
-The current ("Option B") deployment splits staking into three contracts:
+Whirlpool is an AMM where the largest staker of a card owns its NFT. Five contracts do the work, with staking split across
+three of them:
 
 1. **WhirlpoolRouter** — Entry point, orchestrates card creation
 2. **SurfSwap** — AMM engine, handles all swaps and liquidity
@@ -12,7 +11,7 @@ The current ("Option B") deployment splits staking into three contracts:
 4. **WethPool** — WETH/WAVES LP staking, WETH swap-fee distribution
 5. **GlobalRewards** — Global weight registry and ETH mint-fee distribution hub
 
-`CardStaking.sol` is the earlier monolithic staking contract that combined items 3–5. It is still in `src/` but is not deployed by the current scripts.
+`WhirlpoolStaking.sol` is the earlier monolithic staking contract that combined items 3–5. It is still in `src/` but is not deployed by the current scripts.
 
 Supporting contracts:
 - **WAVES** — Hub token (ERC-20, 10M max supply)
@@ -73,6 +72,7 @@ Step 1: Router deploys new CardToken (10M supply to Router)
 Step 2: Router calls WAVES.mint() for 2000 WAVES
         ├─ 500 WAVES to Router
         └─ 1500 WAVES to User
+        First card only: 375 to Router, 1125 to User, 500 to seed the WETH pool
 
 Step 3: Router calculates distributions
         CardToken (10M):
@@ -104,13 +104,13 @@ Step 8: Router → GlobalRewards.distributeMintFee{value: 0.05 ETH}
 Step 1: User transfers CARD tokens to SurfSwap
 Step 2: SurfSwap calculates output using constant product formula
         amountOut = wavesReserve - (wavesReserve * cardReserve) / (cardReserve + amountIn)
-Step 3: Take 0.3% fee from output
+Step 3: Take 0.3% from the input (stays in the pool) and 0.3% from the WAVES output (to stakers)
 Step 4: Update reserves:
         ├─ cardReserve += amountIn
         └─ wavesReserve -= amountOut
-Step 5: Proportionally REDUCE stakedCards:
-        stakedReduction = amountOut * stakedCards / cardReserve
-        stakedCards -= stakedReduction
+Step 5: Proportionally INCREASE stakedCards:
+        stakedIncrease = amountIn * stakedCards / cardReserve
+        stakedCards += stakedIncrease
 Step 6: Transfer fee to CardStaking
 Step 7: CardStaking.distributeSwapFees(cardId, fee)
         ├─ Increment accWavesPerShare
@@ -118,7 +118,8 @@ Step 7: CardStaking.distributeSwapFees(cardId, fee)
 Step 8: Transfer WAVES output to user
 ```
 
-**Key**: `stakedCards` proportionally decreases when tokens leave the pool, reducing effective balance of all stakers.
+**Key**: selling a card raises every staker's effective balance. Buying one (WAVES → CARD) does the opposite:
+`stakedCards` falls in proportion, and the only fee is 0.3% of the WAVES paid in. Shares never change in a swap.
 
 ### 3. Staking (Single-sided LP)
 
@@ -159,8 +160,8 @@ Step 4: CardStaking → SurfSwap.removeFromCardReserve(cardId, cardAmount)
         ├─ cardReserve -= cardAmount
         └─ stakedCards -= cardAmount
 Step 5: Transfer CARD tokens to user
-Step 6: IF user was owner AND userShares now < anotherUser:
-            Owner changes (requires another call or frontrun)
+Step 6: IF user was owner:
+            _findNewOwner() scans the card's stakers and the largest becomes owner, in the same transaction
 ```
 
 ### 5. Fee Distribution (MasterChef Pattern)
@@ -196,7 +197,7 @@ Where totalGlobalWeight includes:
     
 When user harvests:
     pending = userWeight * accEthPerWeight / ACC_PRECISION - userDebt
-    Transfer pending ETH to user
+    Credit claimableEth[user]; the user collects it with withdrawRewards()
 ```
 
 ## Storage Layout
@@ -257,6 +258,7 @@ mapping(address => uint256) userGlobalDebt;
 address immutable cardStaking;         // operator fixed at construction
 address immutable wethPool;            // operator fixed at construction
 mapping(address => uint256) claimableEth; // harvested ETH awaiting withdrawRewards()
+```
 
 ### WhirlpoolRouter
 
@@ -280,7 +282,7 @@ Router deployment uses CREATE address prediction to allow circular dependencies:
 
 ```solidity
 uint256 nonce = vm.getNonce(deployer);
-address predictedRouter = vm.computeCreateAddress(deployer, nonce + 4);
+address predictedRouter = vm.computeCreateAddress(deployer, nonce + 6);
 ```
 
 **Risk**: If nonce calculation is wrong, deployment fails. 
@@ -306,11 +308,11 @@ Uses Solidity 0.8.20 built-in overflow protection.
 ### Front-running
 
 **Ownership Changes**: 
-- User A unstakes → ownership threshold vulnerable
-- Attacker can frontrun with stake() to claim ownership
+- Ownership follows transaction order, so stakes can be front-run
 
 **Slippage**:
-- All swaps require `minAmountOut` parameter
+- `swapExact` takes `minAmountOut`
+- `swapStake` and `batchSwapStake` have no minimum
 
 ### stakedCards Proportional Tracking
 

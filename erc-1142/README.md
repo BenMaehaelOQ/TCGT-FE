@@ -1,23 +1,21 @@
 # Whirlpool AMM — ERC-1142 Bid-to-Own NFT System
 
-⚠️ **UNDER REVIEW** — This project is currently under review. See [REVIEW.md](docs/REVIEW.md) for items requiring attention.
+> Under review: no professional audit, and no testnet or mainnet deployment. See [REVIEW.md](docs/REVIEW.md) and
+> [SECURITY.md](SECURITY.md). New to this? Start with [Ownership](../docs/OWNERSHIP.md).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Forge Tests](https://img.shields.io/badge/tests-51%2F51%20passing-brightgreen)]()
+[![Forge Tests](https://img.shields.io/badge/tests-75%2F75%20passing-brightgreen)]()
 [![Solidity](https://img.shields.io/badge/solidity-0.8.20-blue)]()
 
 ## Overview
 
-Whirlpool is a custom AMM where **NFT ownership = biggest LP staker**. Staked tokens are tradeable (deposited as single-sided LP into the AMM), creating active defense dynamics where swaps erode your ownership position, forcing you to re-buy to maintain control.
+Whirlpool is an AMM where **the biggest staker of a card owns its NFT**. Staked tokens stay in the trading pool, so
+ownership is a live position rather than a receipt.
 
-### Key Innovation
-
-Unlike traditional NFT ownership systems, Whirlpool makes ownership **liquid and dynamic**:
-
-- **Stake to Own**: The address with the most LP shares owns the NFT
-- **Active Defense**: Swaps reduce your effective token count, eroding your ownership position
-- **Tradeable Staked Tokens**: Your staked tokens remain in the AMM pool and are traded against
-- **Economic Warfare**: Maintaining ownership requires continuous market participation
+- **Stake to own.** Most shares wins. A challenger needs strictly more than the owner.
+- **Trades move the target.** Buying a card lowers every staker's token balance, which makes taking over cheaper. It never
+  changes anyone's shares, so a trade alone never changes the owner.
+- **Defend or lose it.** Stake more to stay ahead.
 
 ## Architecture
 
@@ -58,7 +56,7 @@ Supporting Tokens:
 └─ WETH           — External (MockWETH on local Anvil)
 ```
 
-Paired frontend: [../cog-works/](../cog-works/README.md), the sibling folder in the combined workspace. It includes the card-editor components (formerly under `marketplace/src/components/editor/`) in `cog-works/src/marketplace/editor/`.
+The website that uses these contracts is [../cog-works/](../cog-works/README.md).
 
 ## Key Mechanics
 
@@ -77,81 +75,30 @@ When you create a card (cost: **0.05 ETH**):
 4. **You become owner**: Auto-staked tokens give you majority LP shares
 5. **NFT minted**: BidNFT dynamic ownership linked to your stake
 
-### Trading
+The first card is different: 375 WAVES to its pool, 1,125 to the minter and 500 to seed the WETH pool.
 
-All swaps route through **WAVES** as the hub token:
+### Trading and staking
 
-| Route | Path | Fee |
-|-------|------|-----|
-| CARD ↔ CARD | CARD → WAVES → CARD | 0.3% × 2 |
-| CARD ↔ WAVES | Direct | 0.3% |
-| CARD ↔ WETH | CARD → WAVES → WETH | 0.3% × 2 |
-| WAVES ↔ WETH | Direct | 0.3% |
+| Route | Path |
+|---|---|
+| Card ↔ WAVES, WAVES ↔ WETH | Direct |
+| Card ↔ card, card ↔ WETH | Two hops through WAVES |
 
-### LP Staking (Ownership System)
+Each hop costs 0.3% on the way in. Selling a card or WETH for WAVES costs another 0.3% on the way out.
 
-**Staking = Single-sided liquidity provision**
+`effectiveBalance = shares × stakedCards / totalShares`. `swapStake` and `batchSwapStake` move a stake between cards in one
+transaction. [MECHANICS.md](docs/MECHANICS.md) has the formulas and worked examples.
 
-When you stake card tokens:
+### Rewards
 
-1. Tokens deposited into AMM pool as single-sided LP
-2. You receive **LP shares** (first staker: 1:1, subsequent: proportional)
-3. Your tokens remain in the pool and are **tradeable by everyone**
-4. Swaps reduce the `stakedCards` portion, eroding your effective balance
-5. **Biggest shareholder** = NFT owner
+| Fee | Goes to |
+|---|---|
+| Card trades | That card's stakers, in WAVES |
+| WETH trades | WETH stakers, in WAVES |
+| 0.05 ETH per new card | Everyone staked, by weight, in ETH |
 
-**Effective Balance Formula**:
-```solidity
-effectiveBalance = (userShares * stakedCards) / totalShares
-```
-
-Where `stakedCards` decreases when people buy from the pool.
-
-### Active Defense
-
-You must **actively defend** your ownership:
-
-1. Bob buys 1M card tokens → Pool's staked reserve shrinks
-2. Your shares stay the same, but effective balance drops
-3. Your ownership percentage decreases
-4. If another staker surpasses you → **NFT ownership transfers**
-
-### SwapStake (Atomic Position Swap)
-
-Move your staked position from one card to another in a single transaction:
-
-- **No unstake/re-stake needed** — atomic CARD_A → WAVES → CARD_B via reserve math
-- **No token transfers** — pure accounting changes in SurfSwap reserves
-- **Lower gas** — ~280K gas vs ~580K for separate unstake + swap + stake
-- **0.6% fee** — double hop through WAVES (0.3% × 2)
-- **Ownership updates** — both source and destination cards checked for ownership change
-
-```solidity
-cardStaking.swapStake(fromCardId, toCardId, sharesToSwap);
-```
-
-### WETH Staking
-
-Stake WETH to earn **1.5x boosted rewards**:
-
-- Provides exit liquidity (WAVES ↔ WETH pool)
-- Earns swap fees from WETH routes
-- Gets 1.5x weight in global mint fee distribution
-- Doesn't grant NFT ownership
-
-### Fee Distribution
-
-| Fee Type | Source | Recipients |
-|----------|--------|------------|
-| Swap fees (CARD) | 0.3% of swaps | Card-specific stakers (MasterChef) |
-| Swap fees (WETH) | 0.3% of WETH swaps | WETH stakers (MasterChef) |
-| Mint fees | 0.05 ETH per card | All stakers (weighted by LP shares + WETH) |
-
-**MasterChef Pattern**: O(1) gas via accumulator:
-```solidity
-accRewardPerShare += newRewards / totalShares
-pendingReward = userShares * accRewardPerShare - userDebt
-```
+WETH shares weigh 1.5× in the last row. Owners get no bonus. ETH is credited first, then collected with
+`withdrawRewards()`.
 
 ## Parameters
 
@@ -206,7 +153,7 @@ bash launch-dev.sh
 
 `launch-dev.sh`:
 1. Runs `forge test`
-2. Starts Anvil on `0.0.0.0:8545` (chain ID 31337)
+2. Starts Anvil on `127.0.0.1:8545` (chain ID 31337)
 3. Deploys the Option B contracts via `script/LocalDeploy.s.sol`
 4. Writes the deployed addresses into `frontend/src/contracts.ts` and, if present, `../cog-works/src/contracts/erc1142.ts`
 5. Generates metadata and mints all cards from `../cog-works/public/data/cardData.json`
@@ -221,7 +168,7 @@ anvil --code-size-limit 50000 &
 forge script script/LocalDeploy.s.sol --tc LocalDeployScript --rpc-url http://127.0.0.1:8545 --broadcast
 ```
 
-**Expected test output**: `51 tests passed, 0 failed`
+**Expected test output**: `75 tests passed, 0 failed`
 
 ## Contract Sizes
 
@@ -229,19 +176,14 @@ Runtime sizes from `forge build --sizes` (all well within the EIP-170 limit of 2
 
 | Contract | Runtime size |
 |----------|--------------|
-| WhirlpoolRouter | 6,708 B |
-| CardStaking | 10,430 B |
-| SurfSwap | 6,262 B |
-| WethPool | 4,752 B |
-| GlobalRewards | 1,913 B |
-| BidNFT | 3,100 B |
-| WAVES | 1,942 B |
-| CardToken | 1,542 B |
-| WhirlpoolStaking (legacy, not deployed) | 13,761 B |
-
-## Marketplace Frontend (removed)
-
-The standalone `marketplace/` app was removed in this release. It did not build, because `marketplace/src/lib/` (`contracts.ts`, `utils.ts`, `wagmi.ts`) was missing from the repository. The only files cog-works used from it, the card-editor files `components/editor/types.ts`, `components/editor/CardPreview.tsx` and `components/editor/card-preview.css`, now live in `cog-works/src/marketplace/editor/`. See [../PATCH_NOTES.md](../PATCH_NOTES.md).
+| WhirlpoolRouter | 7,799 B |
+| CardStaking | 10,688 B |
+| SurfSwap | 6,535 B |
+| WethPool | 4,709 B |
+| GlobalRewards | 2,479 B |
+| BidNFT | 3,119 B |
+| WAVES | 2,082 B |
+| CardToken | 1,666 B |
 
 ## Documentation
 
@@ -250,39 +192,22 @@ The standalone `marketplace/` app was removed in this release. It did not build,
 - [DEPLOYMENT.md](docs/DEPLOYMENT.md) — Deployment guide
 - [REVIEW.md](docs/REVIEW.md) — Items under review
 - [SECURITY.md](SECURITY.md) — Security status and fixes
-- [../README.md](../README.md) — Combined workspace guide (cog-works + erc-1142)
+- [../README.md](../README.md) — The whole project
 
-## Security Considerations
+## Security
 
-⚠️ This is experimental software. Use at your own risk.
-
-Recent iterative hardening (see `SECURITY.md` for full details):
-
-- **Fixed CRITICAL unbacked WETH bootstrap drain** — protocol now seeds real WAVES on first card creation. No more invented reserves.
-- **Fixed HIGH cross-operator reentrancy** in GlobalRewards.
-- **Fixed MEDIUM** broken `balanceOf()` on BidNFT.
-- Previous zero-staked re-bootstrap edge case also resolved.
-- Modern custom errors + locked min liquidity.
-
-- **No professional audit** yet — this is research-grade hardening.
-- **Complexity** — Novel ownership mechanics (active defense via staked LP) may have subtle economic edge cases.
-- **Immutability** — No admin, no upgrades, no emergency functions by design.
-
-See:
-- [SECURITY.md](SECURITY.md)
-- [docs/REVIEW.md](docs/REVIEW.md) (includes older items + status of fixes)
+Experimental, and **not professionally audited**. Internal review found and fixed one critical, one high and several lesser
+issues, listed in [SECURITY.md](SECURITY.md). There is no admin, pause or upgrade, so a bug found after deployment cannot
+be patched.
 
 ## License
 
-MIT License (no LICENSE file is included in the repository).
-
-## Contributing
-
-This project is currently **under review**. Contributions welcome after initial audit.
+[MIT](../LICENSE)
 
 ## Credits
 
 - Built on [Foundry](https://getfoundry.sh/)
+- Thanks to BᛉNᛉ, the Grok bot, for help and guidance
 - Uses [OpenZeppelin](https://openzeppelin.com/contracts/) contracts
 
 ---

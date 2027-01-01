@@ -173,11 +173,10 @@ export default function GearHero({
   className = '',
   transparentBg = false,
   onNavigate,
-  onCenterClick,
   onMenuToggle,
   lightningStep = -1,
   twitchEnabled = false,
-}: GearHeroProps & { transparentBg?: boolean; onCenterClick?: () => void; onMenuToggle?: (open: boolean) => void; lightningStep?: number; twitchEnabled?: boolean }) {
+}: GearHeroProps & { transparentBg?: boolean; onMenuToggle?: (open: boolean) => void; lightningStep?: number; twitchEnabled?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [centerRotation, setCenterRotation] = useState(0)
   const [satRotations, setSatRotations] = useState<number[]>(() => items.map(() => 0))
@@ -200,8 +199,6 @@ export default function GearHero({
   }, [menuOpen])
 
   const handleCenterClick = () => {
-    // If external handler provided (e.g. return to nav), use it
-    if (onCenterClick) { onCenterClick(); return }
     const opening = !menuOpen
     // Center: clockwise (+)
     setCenterRotation(r => r + 360)
@@ -352,7 +349,7 @@ export default function GearHero({
 
   return (
     <section
-      className={`relative w-full h-screen flex items-center justify-center overflow-hidden pointer-events-none ${className}`}
+      className={`relative w-full h-full flex items-center justify-center overflow-hidden pointer-events-none ${className}`}
       style={transparentBg ? { background: 'transparent' } : {
         background: backgroundImage
           ? `url(${backgroundImage}) center/cover no-repeat`
