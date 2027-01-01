@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Map check:** every map is tested before it is used: no connector may be blocked by a floor at a slightly different height, be too steep, or leave a room unreachable. A connector that fails is rerouted, then the layout is rerolled; the same seed still always gives the same map, but most seeds now give a different map than before. Generation takes about 0.3 s instead of 0.05 s.
-- **Walls:** walls follow the outside of all floors merged together, instead of each floor's own edge. Doorways are exactly as wide as their corridor, no wall stands under a corridor or ramp, and a wall gets thinner where another floor is close.
+- **Walls:** walls follow the outside of all floors merged together, instead of each floor's own edge. Doorways are exactly as wide as their corridor, nothing stands under a ramp, only an ordinary rail stands under a level corridor, and a wall gets thinner where another floor is close.
 - **Ramps:** running uphill no longer sinks a fighter into the ramp and freezes them there. The feet follow the floor under the body's center, not whichever nearby sample is closest in height.
 - **Ramp walls:** rails run in one straight line beside a ramp. The floor patch at a ramp's top follows the slope; it used to stick out as a ledge.
 - **Stuck fighters:** a fighter who ends a roll or landing too close to a wall can walk away from it. Before, every move was refused. Fighters also slide along walls at any angle.

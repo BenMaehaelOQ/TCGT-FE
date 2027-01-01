@@ -1,6 +1,6 @@
 /**
- * Walls follow the outside of the merged floors: none under a corridor or ramp,
- * none in a doorway, and none standing where a fighter walks.
+ * Walls follow the outside of the merged floors: none under a ramp,
+ * only low rails under a corridor, none in a doorway, and none standing where a fighter walks.
  */
 import { describe, expect, it } from 'vitest';
 import { COPLANAR_JOIN_M, FLOOR_H, HY5_WALL_T } from '../config';
@@ -64,7 +64,7 @@ describe('wall outline', () => {
     expect(found).toEqual([]);
   });
 
-  it('no wall rises beneath a corridor or ramp', () => {
+  it('nothing stands under a ramp, and rails stay well below a corridor', () => {
     const found: string[] = [];
     for (const { seed, floors, walls } of maps) {
       for (const w of walls) {
@@ -72,12 +72,14 @@ describe('wall outline', () => {
         const p = planPoint(w, 0.5, 0);
         const above = floors
           .filter((f) => f.id !== w.e.ownerId)
-          .map((f) => ({ f, y: f.at(p.x, p.z, f.isRoom ? 0.4 : 0) }))
+          .map((f) => ({ f, y: f.at(p.x, p.z, f.isRoom ? 0.4 : 0.3) }))
           .filter((o) => o.y != null && o.y > p.y + COPLANAR_JOIN_M)
           .sort((a, b) => a.y! - b.y!);
         // A room and its corridor at one height are one floor overhead
         const lowest = above.filter((o) => o.y! - above[0]!.y! < COPLANAR_JOIN_M);
-        if (lowest.length > 0 && !lowest.some((o) => o.f.isRoom)) {
+        if (lowest.length === 0 || lowest.some((o) => o.f.isRoom)) continue;
+        const gap = lowest[0]!.y! - FLOOR_H - (p.y + w.h);
+        if (lowest.some((o) => o.f.isRamp) || gap < 1) {
           found.push(`seed ${seed}: wall of ${w.e.ownerId} under ${lowest[0]!.f.id}`);
         }
       }
@@ -85,7 +87,7 @@ describe('wall outline', () => {
     expect(found).toEqual([]);
   });
 
-  it('every open edge away from corridors has a wall', () => {
+  it('every open edge away from ramps has a wall', () => {
     for (const { seed, deck, floors, walls } of maps) {
       let open = 0;
       let walled = 0;
@@ -100,12 +102,14 @@ describe('wall outline', () => {
           const at = f.at(outX, outZ);
           return at != null && Math.abs(at - y) < 0.3;
         });
-        const byCorridor = floors.some((f) => {
+        // Close above or below a corridor there is no room for one either
+        const noRoom = floors.some((f) => {
           if (f.isRoom || f.id === e.ownerId) return false;
           const at = f.at(x, z, 0.5);
-          return at != null && Math.abs(at - y) > 0.3;
+          if (at == null || Math.abs(at - y) <= 0.3) return false;
+          return f.isRamp || Math.abs(at - y) < 5;
         });
-        if (joined || byCorridor) continue;
+        if (joined || noRoom) continue;
         open++;
         const has = walls.some((w) => {
           if (w.e.ownerId !== e.ownerId) return false;

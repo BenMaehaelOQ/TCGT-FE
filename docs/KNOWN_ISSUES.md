@@ -21,9 +21,9 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 - Zombie is the only card with a 3D model, so it is the only one that can be summoned. It was cut from
   the site's deck, but the game does not start without it.
-- About 7% of floor edges are open, where a corridor or ramp passes overhead and walls are left out on purpose. Walking
-  stops at the edge, but a jump or roll can carry a fighter over it. They come back at their spawn, or land on the wall
-  top of a lower floor, where they may have to jump to get off.
+- Just under 1% of floor edges are open (about 9 m per map), mostly under ramps, where walls are left out on purpose.
+  Walking stops at the edge, but a jump or roll can carry a fighter over it. They come back at their spawn, or land on
+  the wall top of a lower floor, where they may have to jump to get off.
 - Test keys still work in matches: J and K drain health, N rebuilds the map.
 - The game has its own copy of the card list, plus Zombie, in `public/game/data/`.
 

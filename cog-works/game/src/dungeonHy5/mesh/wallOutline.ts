@@ -4,7 +4,8 @@
  * 1. Floors that meet at the same height count as one floor. Each rim is cut
  *    exactly where it enters another floor, so only the outside of the merged
  *    shape is left and a doorway is as wide as its corridor.
- * 2. Walls reach up or down to rooms only. None stands under a corridor or ramp.
+ * 2. Walls reach up or down to rooms only. Under a level corridor there is an
+ *    ordinary rail that ends well below it, and under a ramp nothing.
  * 3. A wall is as thick as the space outside it allows. Each corner has one
  *    depth, shared by the walls that meet there, so the outside stays smooth.
  */
@@ -26,6 +27,7 @@ import type { Hy5Dungeon, Pt } from '../types';
 export type Footprint = {
   id: number;
   isRoom: boolean;
+  isRamp: boolean;
   /** Floor height at a point up to `grow` meters outside it, or null. */
   at(x: number, z: number, grow?: number): number | null;
 };
@@ -60,6 +62,7 @@ function boxed(
   return {
     id: floor.id,
     isRoom: floor.isRoom,
+    isRamp: floor.isRamp,
     at: (x, z, grow = 0) =>
       x < x0 - grow || x > x1 + grow || z < z0 - grow || z > z1 + grow
         ? null
@@ -72,6 +75,7 @@ function roomFootprint(id: number, outline: readonly Pt[], y: number): Footprint
   return boxed(ring, {
     id,
     isRoom: true,
+    isRamp: false,
     at: (x, z, grow) => {
       if (pointInPoly(x, z, ring)) return y;
       if (grow <= 0) return null;
@@ -86,6 +90,7 @@ function corridorFootprint(id: number, path: CorridorPath): Footprint {
   return boxed(st.flatMap((s) => [s.L, s.R]), {
     id,
     isRoom: false,
+    isRamp: st.some((s) => Math.abs(s.y - st[0]!.y) > 0.01),
     at: (x, z, grow) => {
       let best = Infinity;
       let y: number | null = null;
@@ -135,8 +140,10 @@ export type RimPiece = { e: DeckEdge; rule: Rule };
 const OUTSIDE_M = 0.02;
 /** How far in from the rim to look for floors above and below. */
 const INSIDE_M = 0.35;
-/** Walls stop this far short of a corridor they would pass under or hang into. */
+/** Walls stop this far short of a ramp they would pass under or a corridor they would hang into. */
 const UNDER_MARGIN_M = 0.3;
+/** Least space between a rail and the corridor over it, so the two never touch. */
+const RAIL_GAP_M = 1;
 /** Wall tops overlap the slab above by this much so no light shows through. */
 const TOP_OVERLAP_M = 0.04;
 
@@ -165,12 +172,13 @@ function ruleAt(e: DeckEdge, n: Vec, t: number, floors: readonly Footprint[]): R
 
   let own: Footprint | undefined;
   let corridorBelowY = -Infinity;
-  let above: { y: number; isRoom: boolean } | null = null;
-  let below: { y: number; isRoom: boolean } | null = null;
-  const see = (floorY: number | null, isRoom: boolean) => {
+  type Seen = { y: number; isRoom: boolean; isRamp: boolean };
+  let above: Seen | null = null;
+  let below: Seen | null = null;
+  const see = (floorY: number | null, { isRoom, isRamp }: Footprint) => {
     if (floorY == null) return;
-    if (floorY > y && (!above || floorY < above.y)) above = { y: floorY, isRoom };
-    if (floorY < y && (!below || floorY > below.y)) below = { y: floorY, isRoom };
+    if (floorY > y && (!above || floorY < above.y)) above = { y: floorY, isRoom, isRamp };
+    if (floorY < y && (!below || floorY > below.y)) below = { y: floorY, isRoom, isRamp };
   };
 
   for (const f of floors) {
@@ -181,29 +189,32 @@ function ruleAt(e: DeckEdge, n: Vec, t: number, floors: readonly Footprint[]): R
       own = f;
       continue;
     }
-    see(outside, f.isRoom);
+    see(outside, f);
     const inside = f.at(inX, inZ);
     if (inside == null || Math.abs(inside - y) >= COPLANAR_JOIN_M) {
-      see(inside, f.isRoom);
+      see(inside, f);
     }
     if (f.isRoom) continue;
     const near = f.at(x, z, UNDER_MARGIN_M);
     if (near == null || Math.abs(near - y) < COPLANAR_JOIN_M) continue;
-    see(near, false);
+    see(near, f);
     if (near < y) corridorBelowY = Math.max(corridorBelowY, near);
     // Its base would stand in the corridor's headroom
     if (near < y && y - FLOOR_H < near + CONNECTOR_HEADROOM_M) return null;
   }
 
   // Narrowed by hand: assignments inside `see` are invisible to the compiler
-  const over = above as { y: number; isRoom: boolean } | null;
-  const under = below as { y: number; isRoom: boolean } | null;
+  const over = above as Seen | null;
+  const under = below as Seen | null;
   // A wall hung into a room below stays clear of the corridors that enter it
   const hangs =
     own?.isRoom && under?.isRoom && corridorBelowY < under.y - COPLANAR_JOIN_M;
   if (hangs) return { kind: 'down', floorY: under.y };
   if (!over) return { kind: 'up', topY: null };
-  if (!over.isRoom) return null;
+  if (!over.isRoom) {
+    const room = over.y - FLOOR_H - (y + WALL_DEFAULT_H);
+    return over.isRamp || room < RAIL_GAP_M ? null : { kind: 'up', topY: null };
+  }
   const topY = over.y - FLOOR_H + TOP_OVERLAP_M;
   return topY - y < 0.15 ? null : { kind: 'up', topY };
 }
