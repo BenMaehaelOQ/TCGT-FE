@@ -1,19 +1,12 @@
 /** Steampunk Part Selector — cog-themed vertical nav for card editor */
 import { useState } from 'react'
+import Logo from './Logo'
 import type { PartSchema } from '../marketplace/editor/types'
 
 interface CogPartSelectorProps {
   parts: Record<string, PartSchema>
   selectedPart: string
   onSelectPart: (key: string) => void
-}
-
-/* Part-specific icons rendered inside cog frames */
-const PART_ICONS: Record<string, string> = {
-  identity: '🏷️',
-  artwork: '🖼️',
-  stats: '⚔️',
-  flavor: '📜',
 }
 
 export default function CogPartSelector({ parts, selectedPart, onSelectPart }: CogPartSelectorProps) {
@@ -105,16 +98,12 @@ export default function CogPartSelector({ parts, selectedPart, onSelectPart }: C
                     animation: isActive ? 'cogSpinInPlace 8s linear infinite' : 'none',
                   }}
                 />
-                <span style={{
+                <Logo name={part.logo} size={27} style={{
                   position: 'absolute',
                   top: '50%',
                   left: '50%',
                   transform: 'translate(-50%, -50%)',
-                  fontSize: 14,
-                  lineHeight: 1,
-                }}>
-                  {PART_ICONS[key] || '⚙️'}
-                </span>
+                }} />
               </div>
 
               {/* Label */}

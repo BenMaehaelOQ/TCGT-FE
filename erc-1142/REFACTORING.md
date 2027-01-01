@@ -1,5 +1,8 @@
 # Whirlpool Refactoring Summary
 
+> **Historical.** Written for the earlier design built around `WhirlpoolStaking.sol`, which is no longer deployed. Today
+> staking is split into `CardStaking`, `WethPool` and `GlobalRewards`: see [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Overview
 Successfully refactored the monolithic 28KB Whirlpool.sol contract into 3 smaller contracts that each stay well under the 24KB EIP-170 limit.
 

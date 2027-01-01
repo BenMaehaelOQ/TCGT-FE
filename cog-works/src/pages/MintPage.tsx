@@ -5,6 +5,7 @@ import CogPartSelector from '../components/CogPartSelector'
 import CogPartEditor from '../components/CogPartEditor'
 import CardPreview from '../marketplace/editor/CardPreview'
 import CardFromData, { buildFallbackCard } from '../components/CardFromData'
+import Logo from '../components/Logo'
 import SnapCarousel from '../components/SnapCarousel'
 import WhirlpoolTerminal from '../components/WhirlpoolTerminal'
 import { useWhirlpool } from '../hooks/useWhirlpool'
@@ -175,6 +176,7 @@ export default function MintPage() {
                   cursor: canMint ? 'pointer' : 'not-allowed',
                 }}
               >
+                <Logo name={whirlpool.isConnected ? 'forge' : 'wallet'} size={28} style={{ marginRight: 10 }} />
                 {!whirlpool.isConnected ? 'CONNECT WALLET' : minting ? 'FORGING...' : 'FORGE CARD'}
               </button>
               </>
@@ -258,14 +260,14 @@ export default function MintPage() {
               }}
             >
               {!whirlpool.isConnected ? (
-                '🔗 CONNECT WALLET'
+                <><Logo name="wallet" size={28} /> CONNECT WALLET</>
               ) : minting ? (
                 <>
-                  <span style={{ display: 'inline-block', animation: 'spin 1s linear infinite' }}>⚙️</span>
+                  <Logo name="forge" size={28} style={{ animation: 'spin 1s linear infinite' }} />
                   FORGING...
                 </>
               ) : (
-                <>⚒️ FORGE CARD</>
+                <><Logo name="forge" size={28} /> FORGE CARD</>
               )}
             </button>
 

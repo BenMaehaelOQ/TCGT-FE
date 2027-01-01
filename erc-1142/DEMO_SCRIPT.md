@@ -2,7 +2,7 @@
 
 **Duration:** ~10 minutes  
 **Audience:** DeFi devs, NFT enthusiasts, investors  
-**Setup:** Local Anvil fork + cog-works frontend running
+**Setup:** Local Anvil chain and the cog-works dev server
 
 ---
 
@@ -10,15 +10,17 @@
 
 ```bash
 # Terminal 1: Start the full dev suite
-cd cog-works-workspace/erc-1142
+cd erc-1142
 bash launch-dev.sh
 
 # Terminal 2: Start cog-works frontend
-cd cog-works-workspace/cog-works
-npx vite --host 0.0.0.0
+cd cog-works
+npm run dev
 ```
 
 Import Anvil test accounts into MetaMask/Rabby:
+These are Anvil's published test keys. Never use them on a real network.
+
 - **Alice** (deployer): `0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80`
 - **Bob** (challenger): `0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d`
 - **Charlie** (trader): `0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a`
@@ -80,10 +82,10 @@ Import Anvil test accounts into MetaMask/Rabby:
 **Switch wallet to Bob.**
 
 1. Go to **Swap Page** (cog-works → Whirlpool → Swap sub-cog)
-2. Swap 100 WAVES → SURFPOW tokens
+2. Swap 10 WAVES → SURFPOW tokens
 3. Show the swap executing through SurfSwap AMM
 
-> Bob just bought SURFPOW tokens from the AMM pool. Notice something: the tokens he bought **came from Alice's staked position**. Every buy erodes the existing owner's effective balance.
+> Bob just bought SURFPOW tokens from the AMM pool. Notice something: Alice's **shares did not change**, but the tokens behind them did. Every buy lowers every staker's effective balance.
 
 ### Step 2: Bob stakes to challenge
 
@@ -99,16 +101,16 @@ Import Anvil test accounts into MetaMask/Rabby:
 ```
 Card #3: "Surfboard of Power"
 ╔══════════════════════════════════════╗
-║  #1  Alice    1,847,322 shares  ★   ║  ← Still owner (eroded from 2M)
-║  #2  Bob        145,891 shares      ║  ← Challenger
+║  #1  Alice    2,000,000 shares  ★   ║  ← Still owner, now worth ~1.96M tokens
+║  #2  Bob        189,430 shares      ║  ← Challenger
 ╚══════════════════════════════════════╝
 ```
 
-> Alice is still the owner, but her position eroded from 2M to ~1.85M because Bob's buy pulled tokens from the pool (which included her staked liquidity). This is **active defense** — ownership degrades passively as the market trades.
+> Alice still owns the card, and her 2M shares are untouched. What fell is the number of tokens behind them, so each token Bob stakes now earns more shares. A trade alone never changes the owner. It makes the next challenge cheaper.
 
 ### Step 4: Bob goes all-in
 
-1. Bob buys a massive amount of SURFPOW (swap 500+ WAVES)
+1. Bob buys much more SURFPOW (another 100 WAVES is enough on a new card)
 2. Bob stakes everything
 3. **Ownership changes to Bob**
 
@@ -142,40 +144,35 @@ Card #3: "Surfboard of Power"
 4. Execute **SwapStake**
 
 ```
-swapStake(fromCard=3, toCard=0, shares=1847322)
+swapStake(fromCard=3, toCard=0, shares=<Alice's shares>)
 
 Result:
-├─ Unstaked 1,847,322 shares from Card #3
-├─ Received ~1,800,000 SURFPOW tokens
+├─ Unstaked Alice's shares from Card #3
 ├─ Internally swapped: SURFPOW → WAVES → FDRAGON (via SurfSwap)
 ├─ Staked FDRAGON tokens into Card #0
-└─ Alice is now the #1 staker on Card #0!
+└─ Alice owns Card #0 if her new shares beat its current owner
    Bob inherits ownership of Card #3
 ```
 
-> **One transaction.** Alice abandoned Card #3 (Bob gets it by default) and took over Card #0. No manual unstake → swap → re-stake. The `swapStake` function handles the entire route atomically.
+> **One transaction.** Alice abandoned Card #3 (Bob gets it by default) and moved onto Card #0. No manual unstake → swap → re-stake. The `swapStake` function handles the entire route atomically.
 
 ---
 
 ## ACT 5 — "Fee Distribution" (1.5 min)
 
-> Every swap generates 0.3% fees. Every mint generates 0.05 ETH in fees. Where do they go?
+> Every swap generates 0.3% fees. Every mint pays a 0.05 ETH fee. Where do they go?
 
 ### Show: Staking Dashboard → Rewards Breakdown panel
 
-```
-Fee Distribution (MasterChef):
-╔══════════════════════════════════════╗
-║  Card Pool Fees:      70%           ║  → Distributed to card stakers
-║  ETH Staking Pool:    20%           ║  → WETH stakers (1.5x boost)  
-║  Ownership Bonuses:   10%           ║  → Card owners
-╚══════════════════════════════════════╝
+| Fee | Goes to |
+|---|---|
+| 0.3% of a card trade, in WAVES | That card's stakers |
+| 0.3% of a WETH trade, in WAVES | WETH stakers |
+| 0.05 ETH per new card | Everyone staked, by weight |
 
-Alice's Pending Rewards: 0.0023 ETH
-Bob's Pending Rewards:   0.0008 ETH
-```
+Skip the panel's 70 / 20 / 10 split: it is an estimate drawn by the page, not something the contracts do.
 
-> Notice: **both Alice and Bob earn fees**, even though only one of them owns the card. Every staker earns proportional to their share. Ownership gives a bonus, but even the #5 staker is earning yield. This means there's **economic incentive to stake even if you can't win ownership** — you're still providing liquidity and earning fees.
+> Notice: **both Alice and Bob earn fees**, even though only one of them owns the card. Every staker earns proportional to their share. There is no owner bonus: fees follow shares, so even the #5 staker earns. This means there's **economic incentive to stake even if you can't win ownership** — you're still providing liquidity and earning fees.
 
 ### Show WETH staking:
 
@@ -208,7 +205,7 @@ What ERC-1142 creates:
    SwapStake lets you move between cards atomically.
 
 5. ALIGNED INCENTIVES
-   Stakers earn fees. Owners earn bonuses. Traders pay fees.
+   Stakers earn fees. Owners hold the card. Traders pay fees.
    Everyone's economic activity benefits everyone else.
 ```
 
@@ -218,7 +215,7 @@ What ERC-1142 creates:
 
 ## ACT 7 — "What's Next" (30 sec)
 
-> Three integrations we're building:
+> Three ideas for later, none built yet:
 
 1. **Farcaster Mini Apps** — Every ownership change auto-posts a battle frame. One-tap challenge from your feed. Viral loop.
 
@@ -226,7 +223,7 @@ What ERC-1142 creates:
 
 3. **Leveraged Ownership** (Morpho/Euler) — Borrow against your staked position. 2.5x your ownership through leverage loops. And here's the twist: if you get liquidated, your staking position evaporates and the #2 staker takes your card. Liquidation becomes an ownership attack vector.
 
-> We're deploying to Ethereum mainnet. Immutable. Permissionless. The ownership game starts at mint.
+> Today this runs on a local chain. There is no mainnet deployment and no professional audit yet.
 
 ---
 
@@ -236,13 +233,13 @@ What ERC-1142 creates:
 |--------|----------|----------|-------|
 | Create card | WhirlpoolRouter | `createCard{0.05 ETH}(name, symbol, uri)` | Deploys token, seeds pool, auto-stakes |
 | Buy tokens | SurfSwap | `swapExact(tokenIn, tokenOut, amount, minOut)` | Routes through WAVES hub |
-| Stake | WhirlpoolStaking | `stake(cardId, amount)` | Must approve CardToken first |
-| Unstake | WhirlpoolStaking | `unstake(cardId, shares)` | Returns CardTokens |
-| Swap position | WhirlpoolStaking | `swapStake(fromCard, toCard, shares)` | Atomic unstake+swap+restake |
-| Check owner | WhirlpoolStaking | `ownerOfCard(cardId)` | Also via BidNFT.ownerOf() |
-| Check rewards | WhirlpoolStaking | `pendingRewards(cardId, user)` | Per-card rewards |
-| Claim rewards | WhirlpoolStaking | `claimRewards(cardId)` | Sends ETH |
-| Stake WETH | WhirlpoolStaking | `stakeWETH(amount)` | 1.5x reward boost |
+| Stake | CardStaking | `stake(cardId, amount)` | Must approve CardToken first |
+| Unstake | CardStaking | `unstake(cardId, shares)` | Returns CardTokens |
+| Swap position | CardStaking | `swapStake(fromCard, toCard, shares)` | Atomic unstake+swap+restake |
+| Check owner | CardStaking | `ownerOfCard(cardId)` | Also via BidNFT.ownerOf() |
+| Check rewards | CardStaking | `pendingRewards(cardId, user)` | Per-card rewards, in WAVES |
+| Claim rewards | CardStaking | `claimRewards(cardId)` | Sends WAVES, credits ETH. Collect it with `GlobalRewards.withdrawRewards()` |
+| Stake WETH | WethPool | `stakeWETH(amount)` | 1.5x reward boost |
 | Pool reserves | SurfSwap | `getReserves(cardId)` | Returns (wavesR, cardsR) |
 | Card price | SurfSwap | `getPrice(cardId)` | WAVES per CardToken |
 
@@ -250,10 +247,10 @@ What ERC-1142 creates:
 
 ```bash
 # Check card owner
-cast call $WHIRLPOOL "ownerOfCard(uint256)" 0 --rpc-url http://127.0.0.1:8545
+cast call $CARD_STAKING "ownerOfCard(uint256)" 0 --rpc-url http://127.0.0.1:8545
 
 # Check Alice's stake  
-cast call $WHIRLPOOL "stakeOf(uint256,address)" 0 $ALICE --rpc-url http://127.0.0.1:8545
+cast call $CARD_STAKING "effectiveBalance(uint256,address)" 0 $ALICE --rpc-url http://127.0.0.1:8545
 
 # Check pool reserves
 cast call $SURFSWAP "getReserves(uint256)" 0 --rpc-url http://127.0.0.1:8545
@@ -263,11 +260,11 @@ cast send $WAVES "approve(address,uint256)" $SURFSWAP 100000000000000000000 --pr
 cast send $SURFSWAP "swapExact(address,address,uint256,uint256)" $WAVES $CARD_TOKEN 100000000000000000000 0 --private-key $BOB_PK --rpc-url http://127.0.0.1:8545
 
 # Bob stakes
-cast send $CARD_TOKEN "approve(address,uint256)" $WHIRLPOOL 999999999999999999999999 --private-key $BOB_PK --rpc-url http://127.0.0.1:8545
-cast send $WHIRLPOOL "stake(uint256,uint256)" 0 <AMOUNT> --private-key $BOB_PK --rpc-url http://127.0.0.1:8545
+cast send $CARD_TOKEN "approve(address,uint256)" $CARD_STAKING 999999999999999999999999 --private-key $BOB_PK --rpc-url http://127.0.0.1:8545
+cast send $CARD_STAKING "stake(uint256,uint256)" 0 <AMOUNT> --private-key $BOB_PK --rpc-url http://127.0.0.1:8545
 
 # Check if ownership changed
-cast call $WHIRLPOOL "ownerOfCard(uint256)" 0 --rpc-url http://127.0.0.1:8545
+cast call $CARD_STAKING "ownerOfCard(uint256)" 0 --rpc-url http://127.0.0.1:8545
 ```
 
 ---
@@ -283,7 +280,7 @@ export CHARLIE=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
 export CHARLIE_PK=0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a
 
 # Set these after deployment (launch-dev.sh prints them)
-export WHIRLPOOL=<address>
+export CARD_STAKING=<address>
 export SURFSWAP=<address>
 export ROUTER=<address>
 export WAVES=<address>

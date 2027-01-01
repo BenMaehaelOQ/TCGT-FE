@@ -11,6 +11,10 @@ const GOD = {
   poster: '/images/gope_god_poster.webp',
 }
 
+/** Pointing fingertip in each medallion, as a percentage of its box. Averaged over the sway loop. */
+const ADAM_FINGERTIP = { x: 90.5, y: 22.8 }
+const GOD_FINGERTIP = { x: 5.0, y: 70.2 }
+
 interface Layout {
   size: number
   inset: number
@@ -52,11 +56,15 @@ function Medallion({
   className,
   style,
   label,
+  fingertip,
+  fingertipOf,
 }: {
   art: { webp: string; fallback: string; poster: string }
   className: string
   style: React.CSSProperties
   label: string
+  fingertip: { x: number; y: number }
+  fingertipOf: 'adam' | 'god'
 }) {
   return (
     <div className={className} style={style} aria-label={label} role="img">
@@ -65,6 +73,12 @@ function Medallion({
         <source srcSet={art.webp} type="image/webp" />
         <img src={art.fallback} alt="" />
       </picture>
+      {/* Zero-size marker: LightningBolt starts its streaks here. */}
+      <span
+        data-pepe-fingertip={fingertipOf}
+        aria-hidden="true"
+        style={{ position: 'absolute', left: `${fingertip.x}%`, top: `${fingertip.y}%`, width: 0, height: 0 }}
+      />
     </div>
   )
 }
@@ -113,14 +127,16 @@ export default function PepePair({
         art={ADAM}
         label="Adam"
         className="pepe-art pepe-art-lower"
-        data-pepe-adam=""
+        fingertip={ADAM_FINGERTIP}
+        fingertipOf="adam"
         style={{ width: layout.size, height: layout.size, left: layout.inset, bottom: layout.inset }}
       />
       <Medallion
         art={GOD}
         label="God"
         className="pepe-art pepe-art-upper"
-        data-pepe-god=""
+        fingertip={GOD_FINGERTIP}
+        fingertipOf="god"
         style={{ width: layout.size, height: layout.size, right: layout.inset, top: layout.inset }}
       />
     </>

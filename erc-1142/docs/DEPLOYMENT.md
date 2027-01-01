@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - [Foundry](https://getfoundry.sh/) installed
-- Node.js 16+ (optional, for frontend)
+- Node.js 20+ and Python 3, for the frontends and card metadata
 - Wallet with ETH for gas (mainnet/testnet)
 - RPC endpoint (Alchemy, Infura, or local node)
 
@@ -17,8 +17,8 @@ bash launch-dev.sh
 
 This script:
 1. Runs `forge test`
-2. Kills existing Anvil / dev-server processes
-3. Starts Anvil on `0.0.0.0:8545` (chain ID 31337)
+2. Stops processes left from its own previous run
+3. Starts Anvil on `127.0.0.1:8545` (chain ID 31337)
 4. Deploys the Option B contracts (`script/LocalDeploy.s.sol`)
 5. Writes deployed addresses into `frontend/src/contracts.ts` and `../cog-works/src/contracts/erc1142.ts`
 6. Generates metadata and mints all cards from `../cog-works/public/data/cardData.json`

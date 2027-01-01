@@ -96,6 +96,7 @@ function clockwiseFromTwelve(x: number, y: number, cx: number, cy: number) {
   return (Math.atan2(x - cx, cy - y) + Math.PI * 2) % (Math.PI * 2)
 }
 
+/** Centre of the medallion fingertip, or the bare corner when the medallions are off. */
 function cornerPoint(selector: string, fallback: Point, canvasRect: DOMRect): Point {
   const el = document.querySelector(selector)
   if (el) return rectCenter(el, canvasRect)
@@ -154,8 +155,8 @@ function readChain(canvas: HTMLCanvasElement | null): { center: Point; godOrigin
       for (const sub of subs) nodes.push({ x: sub.x, y: sub.y, satIndex: sat.satIndex })
     }
   }
-  const godOrigin = cornerPoint('[data-pepe-god]', [92, 8], canvasRect)
-  const adamOrigin = cornerPoint('[data-pepe-adam]', [8, 92], canvasRect)
+  const godOrigin = cornerPoint('[data-pepe-fingertip="god"]', [92, 8], canvasRect)
+  const adamOrigin = cornerPoint('[data-pepe-fingertip="adam"]', [8, 92], canvasRect)
   let godStart = nearestIndex(nodes, godOrigin)
   let adamStart = nearestIndex(nodes, adamOrigin)
   if (godStart === adamStart) adamStart = (adamStart + 1) % nodes.length

@@ -1,5 +1,6 @@
 /** Steampunk-themed wrapper for PartEditor — matches CogPartSelector style */
 import { useState, useRef } from 'react'
+import Logo from './Logo'
 import type { CardEditorData, PartSchema, FieldSchema } from '../marketplace/editor/types'
 import { usePaletteExtractor } from '../hooks/usePaletteExtractor'
 
@@ -164,7 +165,7 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
                 value={(value as number) || fieldSchema.min || 0}
                 onChange={(e) => handleFieldChange(fieldKey, parseInt(e.target.value))}
               />
-              <button style={diceStyle} onClick={() => handleRandomize(fieldKey, fieldSchema)} title="Randomize">🎲</button>
+              <button style={diceStyle} onClick={() => handleRandomize(fieldKey, fieldSchema)} title="Randomize" aria-label={`Randomize ${fieldSchema.label}`}><Logo name="dice" size={24} /></button>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 10, color: '#5a5d6a', fontFamily: "'DM Mono', monospace" }}>
               <span>{fieldSchema.min || 0}</span>
@@ -199,7 +200,7 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
               >
                 {fieldSchema.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
               </select>
-              <button style={diceStyle} onClick={() => handleRandomize(fieldKey, fieldSchema)} title="Randomize">🎲</button>
+              <button style={diceStyle} onClick={() => handleRandomize(fieldKey, fieldSchema)} title="Randomize" aria-label={`Randomize ${fieldSchema.label}`}><Logo name="dice" size={24} /></button>
             </div>
           </div>
         )
@@ -221,7 +222,7 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 140, border: '2px dashed #4a4d5a', borderRadius: 2, cursor: 'pointer', color: '#5a5d6a', gap: 6, background: '#1a1d2e' }}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <span style={{ fontSize: 32 }}>🖼️</span>
+                <Logo name="artwork" size={56} />
                 <span style={{ fontSize: 12 }}>Click to upload</span>
               </div>
             )}
@@ -268,7 +269,8 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
                 onClick={handleExtractColors}
                 disabled={extracting}
               >
-                {extracting ? '⏳ Extracting...' : '🎨 Extract Colors from Image'}
+                <Logo name="palette" size={22} style={{ marginRight: 8 }} />
+                {extracting ? 'Extracting...' : 'Extract Colors from Image'}
               </button>
             )}
           </div>
@@ -290,7 +292,7 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
         borderBottom: '2px solid #3a3d4a',
         background: 'linear-gradient(180deg, #333648 0%, #2a2d3a 100%)',
       }}>
-        <span style={{ fontSize: 20 }}>{partSchema.icon}</span>
+        <Logo name={partSchema.logo} size={30} />
         <h3 style={{
           margin: 0,
           fontSize: 14,
@@ -340,7 +342,8 @@ export default function CogPartEditor({ part, partSchema, card, onUpdateField, o
               })
             }}
           >
-            🎲 Randomize All Stats
+            <Logo name="dice" size={22} style={{ marginRight: 8 }} />
+            Randomize All Stats
           </button>
         </div>
       )}

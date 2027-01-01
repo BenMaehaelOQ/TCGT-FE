@@ -1,5 +1,8 @@
 # Swap Stake Implementation - Completed ✅
 
+> **Historical.** Written for the earlier design built around `WhirlpoolStaking.sol`, which is no longer deployed. Today
+> staking is split into `CardStaking`, `WethPool` and `GlobalRewards`: see [ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+
 ## Changes Made
 
 ### 1. contracts.ts

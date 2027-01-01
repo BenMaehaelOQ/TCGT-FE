@@ -1,3 +1,5 @@
+import type { LogoName } from '../../components/Logo'
+
 /** Card data shape for the editor */
 export interface CardEditorData {
   name: string
@@ -52,7 +54,7 @@ export interface FieldSchema {
 
 export interface PartSchema {
   label: string
-  icon: string
+  logo: LogoName
   fields: Record<string, FieldSchema>
 }
 
@@ -60,7 +62,7 @@ export interface PartSchema {
 export const CARD_PARTS: Record<string, PartSchema> = {
   identity: {
     label: 'Identity',
-    icon: '🏷️',
+    logo: 'identity',
     fields: {
       name: { label: 'Card Name', type: 'string', placeholder: 'e.g. Sunset Wave' },
       subtitle: { label: 'Subtitle', type: 'string', placeholder: 'e.g. Ocean Guardian', optional: true },
@@ -74,7 +76,7 @@ export const CARD_PARTS: Record<string, PartSchema> = {
   },
   artwork: {
     label: 'Artwork',
-    icon: '🖼️',
+    logo: 'artwork',
     fields: {
       imageData: { label: 'Card Image', type: 'image' },
       colors: { label: 'Color Palette', type: 'palette' },
@@ -82,7 +84,7 @@ export const CARD_PARTS: Record<string, PartSchema> = {
   },
   stats: {
     label: 'Stats',
-    icon: '⚔️',
+    logo: 'stats',
     fields: {
       hp: { label: 'HP', type: 'number', min: 1, max: 20 },
       attack: { label: 'Attack', type: 'number', min: 0, max: 15 },
@@ -93,7 +95,7 @@ export const CARD_PARTS: Record<string, PartSchema> = {
   },
   flavor: {
     label: 'Flavor',
-    icon: '📜',
+    logo: 'flavor',
     fields: {
       moveName: { label: 'Move Name', type: 'string', placeholder: 'e.g. Tidal Crash', optional: true },
       flavorText: { label: 'Flavor Text', type: 'textarea', placeholder: 'Card lore or description...', rows: 4 },
