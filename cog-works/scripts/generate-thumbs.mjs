@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generate display thumbnails. Masters stay in place for modals and marketplace use.
+ * Generate display images. Card masters stay in public/; the mumuFrens v2 PNG masters live in
+ * masters/mumuFrensv2/, outside public/, so they are kept in the repo but not deployed.
  *
  * Requires ffmpeg with libwebp.
  *
@@ -9,6 +10,7 @@
  * Outputs:
  *   public/images/card-images/thumbs/<name>.webp   (max width 480)
  *   public/images/mumuFrensv2Images/thumbs/<id>.webp (max edge 400)
+ *   public/images/mumuFrensv2Images/full/<id>.webp   (original size, for the gallery modal)
  */
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -29,7 +31,7 @@ function run(cmd, args) {
   })
 }
 
-async function convert(src, dest, scaleFilter) {
+async function convert(src, dest, scaleFilter, quality = 72) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   if (fs.existsSync(dest) && fs.statSync(dest).mtimeMs >= fs.statSync(src).mtimeMs) return 'skip'
   await run('ffmpeg', [
@@ -37,7 +39,7 @@ async function convert(src, dest, scaleFilter) {
     '-i', src,
     '-vf', scaleFilter,
     '-c:v', 'libwebp',
-    '-quality', '72',
+    '-quality', String(quality),
     '-compression_level', '4',
     dest,
   ])
@@ -64,8 +66,10 @@ const cardDir = path.join(root, 'public/images/card-images/arts')
 const cardOut = path.join(root, 'public/images/card-images/thumbs')
 const cardFiles = fs.readdirSync(cardDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
 
-const mumuDir = path.join(root, 'public/images/mumuFrensv2Images')
-const mumuOut = path.join(mumuDir, 'thumbs')
+const mumuDir = path.join(root, 'masters/mumuFrensv2')
+const mumuPublic = path.join(root, 'public/images/mumuFrensv2Images')
+const mumuOut = path.join(mumuPublic, 'thumbs')
+const mumuFullOut = path.join(mumuPublic, 'full')
 const mumuFiles = fs.readdirSync(mumuDir).filter((f) => /^\d+\.png$/i.test(f))
 
 const cards = await mapPool(cardFiles, 6, (file) => {
@@ -86,5 +90,11 @@ const mumus = await mapPool(mumuFiles, 4, (file) => {
   )
 })
 
+const mumuFull = await mapPool(mumuFiles, 4, (file) => {
+  const base = file.replace(/\.[^.]+$/, '')
+  return convert(path.join(mumuDir, file), path.join(mumuFullOut, `${base}.webp`), 'null', 90)
+})
+
 console.log(`card thumbs: wrote ${cards.wrote}, skipped ${cards.skipped}, total ${cardFiles.length}`)
 console.log(`mumu thumbs: wrote ${mumus.wrote}, skipped ${mumus.skipped}, total ${mumuFiles.length}`)
+console.log(`mumu full: wrote ${mumuFull.wrote}, skipped ${mumuFull.skipped}, total ${mumuFiles.length}`)
