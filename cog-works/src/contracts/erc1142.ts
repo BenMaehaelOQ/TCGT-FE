@@ -46,8 +46,8 @@ export const WHIRLPOOL_ABI = [
   { inputs: [{ name: 'cardId', type: 'uint256' }, { name: 'amount', type: 'uint256' }], name: 'unstake', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   { inputs: [{ name: 'cardId', type: 'uint256' }], name: 'claimRewards', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   // stakeWETH, unstakeWETH, claimWETHRewards → moved to WETH_POOL_ABI
-  { inputs: [{ name: 'fromCardId', type: 'uint256' }, { name: 'toCardId', type: 'uint256' }, { name: 'shares', type: 'uint256' }], name: 'swapStake', outputs: [], stateMutability: 'nonpayable', type: 'function' },
-  { inputs: [{ name: 'fromCardIds', type: 'uint256[]' }, { name: 'toCardId', type: 'uint256' }], name: 'batchSwapStake', outputs: [], stateMutability: 'nonpayable', type: 'function' },
+  { inputs: [{ name: 'fromCardId', type: 'uint256' }, { name: 'toCardId', type: 'uint256' }, { name: 'shares', type: 'uint256' }, { name: 'minCardsOut', type: 'uint256' }], name: 'swapStake', outputs: [], stateMutability: 'nonpayable', type: 'function' },
+  { inputs: [{ name: 'fromCardIds', type: 'uint256[]' }, { name: 'toCardId', type: 'uint256' }, { name: 'minCardsOut', type: 'uint256' }], name: 'batchSwapStake', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   // ─── Views ───
   { inputs: [{ name: 'cardId', type: 'uint256' }, { name: 'user', type: 'address' }], name: 'userCardShares', outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view', type: 'function' },
   { inputs: [{ name: 'cardId', type: 'uint256' }, { name: 'user', type: 'address' }], name: 'effectiveBalance', outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view', type: 'function' },

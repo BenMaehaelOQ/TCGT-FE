@@ -205,9 +205,10 @@ export function extrudeRibbonLoft(
 function wallJoinProfile(
   _join: number,
   wallH: number,
-  down = false
+  down = false,
+  thickness = HY5_WALL_T
 ): { x: number; y: number }[] {
-  const wt = Math.max(0.08, HY5_WALL_T);
+  const wt = Math.max(0.08, thickness);
   const wh = Math.max(0.15, wallH);
   const ySink = -WALL_FLOOR_OVERLAP;
   const prof: { x: number; y: number }[] = [];
@@ -428,15 +429,10 @@ export function extrudeWallSeg(
 }
 
 /**
- * Solid free-end plug — volume past the free-end plane so Trimesh lateral
- * rays cannot slip through a paper-thin end face (accept/reject keep-out
- * has no “unstick”; one missed frame = walk-through).
- *
- * Into span matches upright wall profile (walk plane → −WALL_T).
- * Free depth is a short seal (~body radius), **not** half wall thickness —
- * free ends include doorway jambs; long free plugs would choke doors.
+ * Solid free-end plug: a box just inside the end of a wall, so lateral rays
+ * cannot slip through a paper-thin end face.
  */
-/** Keep-out seal past free plane (m). ≥ radius+skin, ≪ door width. */
+/** How far the plug reaches back into the wall (m). */
 export const FREE_END_PLUG_DEPTH_M = 0.22;
 
 export function extrudeFreeEndSolidPlug(
@@ -450,7 +446,10 @@ export function extrudeFreeEndSolidPlug(
   yFloor: number,
   wallH: number,
   down = false,
-  join = HY5_FLOOR_WALL_JOIN
+  join = HY5_FLOOR_WALL_JOIN,
+  thickness = HY5_WALL_T,
+  /** Wall length, so the plug of a short wall stays inside it. */
+  maxDepth = Infinity
 ): BufferGeo | null {
   const iL = Math.hypot(intoX, intoZ);
   const fL = Math.hypot(freeX, freeZ);
@@ -461,7 +460,7 @@ export function extrudeFreeEndSolidPlug(
   const nfz = freeZ / fL;
 
   const wh = Math.max(0.15, wallH);
-  const prof = wallJoinProfile(join, wh, down);
+  const prof = wallJoinProfile(join, wh, down, thickness);
   let xMin = Infinity;
   let xMax = -Infinity;
   let yMin = Infinity;
@@ -475,17 +474,13 @@ export function extrudeFreeEndSolidPlug(
   if (!Number.isFinite(xMin) || !Number.isFinite(xMax)) return null;
   if (xMax - xMin < 1e-4) return null;
 
-  // Short free seal — paper face + keep-out; do not fill door gaps
-  const freeDepth = FREE_END_PLUG_DEPTH_M;
-  // Small bleed past the wall plane so plug seals the φ=0 joint
-  const free0 = -0.04;
-  const free1 = freeDepth + 0.04;
-  // Slight into bleed so walk/void faces seal
-  const pad = 0.03;
-  const ix0 = xMin - pad;
-  const ix1 = xMax + pad;
-  const y0 = yFloor + yMin - 0.02;
-  const y1 = yFloor + yMax + 0.02;
+  // Inside the wall: an end beside a doorway or ramp must not reach into it
+  const free0 = -Math.min(FREE_END_PLUG_DEPTH_M, maxDepth);
+  const free1 = 0;
+  const ix0 = xMin;
+  const ix1 = xMax;
+  const y0 = yFloor + yMin;
+  const y1 = yFloor + yMax;
 
   // 8 corners: into × free × y  (into = 0/1, free = 0/1, y = 0/1)
   const corner = (ii: number, fi: number, yi: number) => {
@@ -564,7 +559,7 @@ export function extrudeWallSlab(
   if (len < 1e-4) return null;
   const nA = resolveInto(intoAX ?? intoX, intoAZ ?? intoZ, dx, dz, len);
   const nB = resolveInto(intoBX ?? intoX, intoBZ ?? intoZ, dx, dz, len);
-  const wt = Math.max(0.08, HY5_WALL_T);
+  const wt = HY5_WALL_T;
   const walkSkin = 0;
   const wh = Math.max(0.15, wallH);
   const sink = WALL_FLOOR_OVERLAP;
@@ -578,10 +573,10 @@ export function extrudeWallSlab(
   const aWalkZ = az + nA.uz * walkSkin;
   const bWalkX = bx + nB.ux * walkSkin;
   const bWalkZ = bz + nB.uz * walkSkin;
-  const aVoidX = ax - nA.ux * wt;
-  const aVoidZ = az - nA.uz * wt;
-  const bVoidX = bx - nB.ux * wt;
-  const bVoidZ = bz - nB.uz * wt;
+  const aVoidX = ax - nA.mx * wt;
+  const aVoidZ = az - nA.mz * wt;
+  const bVoidX = bx - nB.mx * wt;
+  const bVoidZ = bz - nB.mz * wt;
 
   const positions = new Float32Array([
     aWalkX,
@@ -679,7 +674,7 @@ export function extrudeWallCrown(
   if (len < 1e-4) return null;
   const nA = resolveInto(intoAX ?? intoX, intoAZ ?? intoZ, dx, dz, len);
   const nB = resolveInto(intoBX ?? intoX, intoBZ ?? intoZ, dx, dz, len);
-  const wt = Math.max(0.08, HY5_WALL_T);
+  const wt = HY5_WALL_T;
   const walk = WALL_CROWN_WALK_M;
   const wh = Math.max(0.15, wallH);
   const yA = y0 + wh;
@@ -691,15 +686,15 @@ export function extrudeWallCrown(
     ax + nA.ux * walk,
     yA,
     az + nA.uz * walk,
-    ax - nA.ux * wt,
+    ax - nA.mx * wt,
     yA,
-    az - nA.uz * wt,
+    az - nA.mz * wt,
     bx + nB.ux * walk,
     yB,
     bz + nB.uz * walk,
-    bx - nB.ux * wt,
+    bx - nB.mx * wt,
     yB,
-    bz - nB.uz * wt,
+    bz - nB.mz * wt,
   ]);
   // CCW from +Y: walkA → walkB → voidB → voidA
   const indices = [0, 2, 3, 0, 3, 1];

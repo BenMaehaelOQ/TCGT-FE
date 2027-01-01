@@ -40,9 +40,8 @@ export const MESH_MAX_Y_SNAP = 0.4;
  */
 export const MESH_AIR_LAND_CATCH_MAX = 0.9;
 
-/** Center + 4 cardinals (unit offsets × radius). */
-const DISK_UNIT: readonly [number, number][] = [
-  [0, 0],
+/** 4 cardinals around the center (unit offsets × radius). */
+const DISK_RING: readonly [number, number][] = [
   [1, 0],
   [-1, 0],
   [0, 1],
@@ -79,7 +78,10 @@ export function pickDiskSupportY(
 
 /**
  * Support under a feet disk — center + ring.
- * Prefers the sample **nearest bodyY** (not the absolute highest).
+ * Grounded: the floor under the center wins when it is within a step. Going
+ * uphill the sample nearest the feet is always the one behind, and following it
+ * sinks the body into the ramp a little every frame.
+ * Otherwise the sample **nearest bodyY** wins (not the absolute highest).
  * Highest-wins made slope-wall / hold-jump plant onto uphill faces and snap.
  * Point plant alone still falls through wall-top corners (ring recovers).
  */
@@ -94,8 +96,17 @@ export function meshSampleFloorYDisk(
 ): number | null {
   const preferY =
     opts?.bodyY != null && Number.isFinite(opts.bodyY) ? opts.bodyY : null;
-  const samples: (number | null)[] = [];
-  for (const [ux, uz] of DISK_UNIT) {
+  const center = meshSampleFloorY(cw, x, z, fromY, maxDrop, opts);
+  if (
+    opts?.grounded === true &&
+    preferY != null &&
+    center != null &&
+    Math.abs(center - preferY) <= MESH_STEP_BUDGET
+  ) {
+    return center;
+  }
+  const samples: (number | null)[] = [center];
+  for (const [ux, uz] of DISK_RING) {
     samples.push(
       meshSampleFloorY(
         cw,

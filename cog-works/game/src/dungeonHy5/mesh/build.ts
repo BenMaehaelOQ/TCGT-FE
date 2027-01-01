@@ -3,7 +3,7 @@
  *
  * Visual = floors + upright walls (no 5u into-walk join).
  * Collision floors = pad floors + **wall crowns** (reliable parapet plant).
- * Collision walls = rim slabs (lateral). Interior mask clips walk intrusion.
+ * Collision walls = rim slabs (lateral).
  *
  * Topology (densify / void / LiveWall) is sacred and shared.
  */
@@ -12,10 +12,6 @@ import { SURFACE_FLOOR } from '../config';
 import { buildFloorDeck } from '../floorDeck';
 import type { Hy5Dungeon } from '../types';
 import { buildHy5Floors } from './floors';
-import {
-  buildInteriorMask,
-  clipWallGeometryToMask,
-} from './interiorMask';
 import { selectLiveWalls } from './liveWalls';
 import type { UnionWallStats } from './liveWalls';
 import { buildHy5Walls } from './walls';
@@ -191,14 +187,9 @@ export function buildUnifiedHy5Mesh(
   const collWallGeo = mergeBucket(THREE, walls.collisionSlabs, true);
   if (!collWallGeo) return null;
 
-  // Kill any extrusion into walkable: walls stay void-side of rim
-  const mask = buildInteriorMask(live.walls, deck);
-  clipWallGeometryToMask(wallsMerged, mask);
-  clipWallGeometryToMask(collWallGeo, mask);
-
   // Plant: pad floors + wide wall crowns (parapet land pads)
   // Crowns intentionally reach slightly into walk so jump plant hits reliably;
-  // they are floor-group only (not lateral) and not interior-masked away.
+  // they are floor-group only (not lateral).
   const crownParts = walls.collisionCrowns ?? [];
   const collFloorGeo =
     crownParts.length > 0

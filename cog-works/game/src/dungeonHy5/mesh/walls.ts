@@ -6,7 +6,7 @@
  * keep-out). Crowns = wide +Y strips merged into **floor** plant group so
  * jumping on parapets is reliable (slab tops alone are thin and miss ~50%).
  */
-import { HY5_FLOOR_WALL_JOIN } from '../config';
+import { HY5_FLOOR_WALL_JOIN, HY5_WALL_T } from '../config';
 import { buildFloorDeck, type FloorDeck } from '../floorDeck';
 import type { Hy5Dungeon } from '../types';
 import {
@@ -17,6 +17,7 @@ import {
 } from './extrude';
 import {
   selectLiveWalls,
+  slopeWallTop,
   type LiveWallSet,
   type UnionWallStats,
 } from './liveWalls';
@@ -57,6 +58,10 @@ export function buildHy5Walls(
     const w = live.walls[i]!;
     if (w.h < 0.15) continue;
     const caps = live.endcaps[i]!;
+    const shape = (geo: BufferGeo): BufferGeo => {
+      slopeWallTop(geo, w);
+      return geo;
+    };
 
     // Free ends (capA/B) get flat end faces — no semicylinders
     const g = extrudeWallSeg(
@@ -79,7 +84,7 @@ export function buildHy5Walls(
       caps.capA,
       caps.capB
     );
-    if (g) geos.push(g);
+    if (g) geos.push(shape(g));
 
     const slab = extrudeWallSlab(
       THREE,
@@ -100,7 +105,7 @@ export function buildHy5Walls(
       caps.capA,
       caps.capB
     );
-    if (slab) collisionSlabs.push(slab);
+    if (slab) collisionSlabs.push(shape(slab));
 
     // Solid plugs seal free ends for Trimesh lateral (paper faces slip)
     if (caps.capA || caps.capB) {
@@ -128,9 +133,12 @@ export function buildHy5Walls(
             w.e.y0,
             w.h,
             w.down,
-            HY5_FLOOR_WALL_JOIN
+            HY5_FLOOR_WALL_JOIN,
+            HY5_WALL_T * Math.hypot(intoA.x, intoA.z),
+            len
           );
           if (p) {
+            shape(p);
             endcapPlugs.push(p);
             collisionSlabs.push(p);
           }
@@ -147,9 +155,12 @@ export function buildHy5Walls(
             w.e.y1,
             w.h,
             w.down,
-            HY5_FLOOR_WALL_JOIN
+            HY5_FLOOR_WALL_JOIN,
+            HY5_WALL_T * Math.hypot(intoB.x, intoB.z),
+            len
           );
           if (p) {
+            shape(p);
             endcapPlugs.push(p);
             collisionSlabs.push(p);
           }
@@ -174,7 +185,7 @@ export function buildHy5Walls(
       w.intoBX,
       w.intoBZ
     );
-    if (crown) collisionCrowns.push(crown);
+    if (crown) collisionCrowns.push(shape(crown));
   }
 
   return {

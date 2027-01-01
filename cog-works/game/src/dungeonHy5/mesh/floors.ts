@@ -28,8 +28,6 @@ import type { BufferGeo, THREE_NS } from './three';
 /** |ΔY| under this → corridor and pad treated as coplanar (diagnostics / future). */
 export const FLOOR_COPLANAR_EPS_M = 0.08;
 
-/** How far the mouth seal extends along the path past freeRim (each way). */
-export const MOUTH_SEAL_ALONG_M = 1.35;
 /** Extra half-width beyond station L/R so the seal covers ribbon edge holes. */
 export const MOUTH_SEAL_EXTRA_HW_M = 0.45;
 
@@ -64,15 +62,6 @@ export function openHasCoplanarCorridorMouth(
   return false;
 }
 
-function shiftStation(S: PathStation, along: number): PathStation {
-  return {
-    ...S,
-    c: { x: S.c.x + S.tx * along, z: S.c.z + S.tz * along },
-    L: { x: S.L.x + S.tx * along, z: S.L.z + S.tz * along },
-    R: { x: S.R.x + S.tx * along, z: S.R.z + S.tz * along },
-  };
-}
-
 function widenStation(S: PathStation, extraHw: number): PathStation {
   // L is −n side, R is +n side of path
   return {
@@ -97,21 +86,16 @@ export function buildMouthSealLoft(
   THREE: THREE_NS,
   stations: readonly PathStation[],
   freeRimIdx: number,
-  alongM = MOUTH_SEAL_ALONG_M,
   extraHw = MOUTH_SEAL_EXTRA_HW_M
 ): BufferGeo | null {
-  if (stations.length < 2) return null;
-  const i = Math.max(0, Math.min(stations.length - 1, freeRimIdx));
-  const S = stations[i]!;
-  // Three rows: toward pad, freeRim, toward free-run — always full seal length
-  const mid = widenStation(S, extraHw);
-  const a = widenStation(shiftStation(S, -alongM), extraHw);
-  const b = widenStation(shiftStation(S, alongM), extraHw);
-  // Keep Y flat at freeRim (pad Y on flat tail) so we don't invent grade
-  a.y = S.y;
-  mid.y = S.y;
-  b.y = S.y;
-  return extrudeRibbonLoft(THREE, [a, mid, b]);
+  // The corridor's own rows, so the seal turns and climbs exactly as it does.
+  // A straight, flat patch stood out as a ledge over a ramp that drops away.
+  const rows = stations.slice(Math.max(0, freeRimIdx - 1), freeRimIdx + 2);
+  if (rows.length < 2) return null;
+  return extrudeRibbonLoft(
+    THREE,
+    rows.map((S) => widenStation(S, extraHw))
+  );
 }
 
 export function buildHy5Floors(

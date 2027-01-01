@@ -3,22 +3,15 @@
  *
  * Visual: floor grass/dirt + wall rock (split meshes).
  * Collision: Rapier Trimesh (floors + walls) — matches playable surface.
- * Clutter: seed-stable flora + structure props.
+ * Floors carry nothing but the two shrine beacons and the spawn rings.
  * Skybox/fog/lights: DungeonSession → applyMapPaletteToScene.
  */
 import * as THREE from 'three';
 import { buildUnifiedHy5Mesh } from '../dungeonHy5/mesh/build';
 import type { THREE_NS } from '../dungeonHy5/mesh/three';
 import type { Hy5ShipMap } from '../dungeonHy5/ship';
-import type { DungeonMap } from './dungeonTypes';
-import { Tile } from './dungeonTypes';
-import {
-  createCliffMaterial,
-  createFloorShellMaterial,
-  ensureVisibleMeshes,
-} from './biomeBlendMaterial';
+import { createSurfaceMaterial, type LoadAlbedo } from './surfaceMaterial';
 import type { MapPalette } from './mapPalette';
-import { placeStructures } from './placeStructures';
 import {
   countArenaTris,
   logArenaBudget,
@@ -33,7 +26,7 @@ import {
 } from './surfaceCollision';
 
 export type Hy5ArenaDeps = {
-  loadAlbedo: (url: string | undefined) => THREE.Texture | null;
+  loadAlbedo: LoadAlbedo;
   addShrineBeacon: (
     root: THREE.Group,
     pos: { x: number; y: number; z: number },
@@ -44,11 +37,6 @@ export type Hy5ArenaDeps = {
     root: THREE.Group,
     pos: { x: number; y: number; z: number },
     color: number
-  ) => void;
-  scatterFlora: (
-    root: THREE.Group,
-    dungeon: DungeonMap,
-    pal: MapPalette
   ) => void;
 };
 
@@ -106,16 +94,12 @@ export function buildHy5Arena(
   const collMesh = result.collisionMesh as unknown as THREE.Mesh;
 
   if (typeof document !== 'undefined') {
-    const floorMat = createFloorShellMaterial(deps.loadAlbedo, pal, Tile);
-    floorMat.side = THREE.DoubleSide;
+    const floorMat = createSurfaceMaterial(deps.loadAlbedo, pal, 'floor');
     floorMat.polygonOffset = true;
     floorMat.polygonOffsetFactor = 1;
     floorMat.polygonOffsetUnits = 1;
 
-    const wallMat = createCliffMaterial(deps.loadAlbedo, pal, {
-      preferWall: true,
-    });
-    wallMat.side = THREE.DoubleSide;
+    const wallMat = createSurfaceMaterial(deps.loadAlbedo, pal, 'wall');
     wallMat.polygonOffset = true;
     wallMat.polygonOffsetFactor = 1;
     wallMat.polygonOffsetUnits = 1;
@@ -186,11 +170,6 @@ export function buildHy5Arena(
   );
   deps.addSpawnRing(root, dungeon.playerSpawn, pal.accents.spawnPlayer);
   deps.addSpawnRing(root, dungeon.opponentSpawn, pal.accents.spawnRival);
-
-  // Seed-stable floor clutter (props do not cast shadows — fighters only)
-  deps.scatterFlora(root, dungeon, pal);
-  placeStructures(root, dungeon, pal);
-  ensureVisibleMeshes(root);
 
   logArenaBudget(countArenaTris(root), {
     seed: dungeon.seed,

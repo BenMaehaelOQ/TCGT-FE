@@ -766,7 +766,7 @@ contract WhirlpoolTest is Test {
         
         // Alice swaps half her card 0 stake to card 1
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 1_000_000 ether);
+        whirlpool.swapStake(0, 1, 1_000_000 ether, 0);
         
         // Verify card 0 shares decreased
         uint256 card0SharesAfter = whirlpool.userCardShares(0, alice);
@@ -797,7 +797,7 @@ contract WhirlpoolTest is Test {
         
         // Swap all shares
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 2_000_000 ether);
+        whirlpool.swapStake(0, 1, 2_000_000 ether, 0);
         
         // Calculate new value in WAVES
         uint256 card1EffectiveAfter = whirlpool.effectiveBalance(1, alice);
@@ -827,7 +827,7 @@ contract WhirlpoolTest is Test {
         
         // Swap stake
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 1_000_000 ether);
+        whirlpool.swapStake(0, 1, 1_000_000 ether, 0);
         
         // Record Alice's token balances AFTER swap
         uint256 aliceCard0After = IERC20(card0Token).balanceOf(alice);
@@ -855,7 +855,7 @@ contract WhirlpoolTest is Test {
         
         // Swap stake
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 1_000_000 ether);
+        whirlpool.swapStake(0, 1, 1_000_000 ether, 0);
         
         // Record reserves AFTER swap
         (uint256 card0WavesAfter, uint256 card0CardsAfter) = surfSwap.getReserves(0);
@@ -892,7 +892,7 @@ contract WhirlpoolTest is Test {
         
         // Swap stake (should generate fees)
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 1_000_000 ether);
+        whirlpool.swapStake(0, 1, 1_000_000 ether, 0);
         
         // Record pending rewards AFTER swap
         uint256 aliceCard0RewardsAfter = whirlpool.pendingRewards(0, alice);
@@ -942,7 +942,7 @@ contract WhirlpoolTest is Test {
         
         // Alice swaps ALL her card 0 shares to card 1
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 2_000_000 ether);
+        whirlpool.swapStake(0, 1, 2_000_000 ether, 0);
         
         // Card 0 ownership should clear (Alice has 0 shares now)
         assertEq(whirlpool.ownerOfCard(0), address(0), "Card 0 should have no owner");
@@ -965,7 +965,7 @@ contract WhirlpoolTest is Test {
         
         // Swap only 500K shares (25% of 2M)
         vm.prank(alice);
-        whirlpool.swapStake(0, 1, 500_000 ether);
+        whirlpool.swapStake(0, 1, 500_000 ether, 0);
         
         // Verify partial swap
         uint256 card0SharesAfter = whirlpool.userCardShares(0, alice);
@@ -989,7 +989,7 @@ contract WhirlpoolTest is Test {
         // Try to swap more shares than Alice has
         vm.prank(alice);
         vm.expectRevert("Insufficient shares");
-        whirlpool.swapStake(0, 1, 3_000_000 ether);
+        whirlpool.swapStake(0, 1, 3_000_000 ether, 0);
     }
     
     function testSwapStakeCannotSwapToSameCard() public {
@@ -998,7 +998,7 @@ contract WhirlpoolTest is Test {
         
         vm.prank(alice);
         vm.expectRevert("Same card");
-        whirlpool.swapStake(0, 0, 1_000_000 ether);
+        whirlpool.swapStake(0, 0, 1_000_000 ether, 0);
     }
     
     function testSwapStakeZeroSharesReverts() public {
@@ -1010,12 +1010,88 @@ contract WhirlpoolTest is Test {
         
         vm.prank(alice);
         vm.expectRevert("Zero shares");
-        whirlpool.swapStake(0, 1, 0);
+        whirlpool.swapStake(0, 1, 0, 0);
     }
 
     // ═══════════════════════════════════════════════════════════
     //          10. BATCH SWAP STAKE (CONSOLIDATE)
     // ═══════════════════════════════════════════════════════════
+
+    // ─── Minimum received on staked swaps ───
+
+    /// Binary search for the exact output: the largest minimum that still goes through
+    function _maxAccepted(function(uint256) internal returns (bool) tryMin, uint256 hi) internal returns (uint256 lo) {
+        while (lo < hi) {
+            uint256 mid = (lo + hi + 1) / 2;
+            uint256 snap = vm.snapshotState();
+            bool ok = tryMin(mid);
+            vm.revertToState(snap);
+            if (ok) lo = mid; else hi = mid - 1;
+        }
+    }
+
+    function _trySwapStake(uint256 min) internal returns (bool ok) {
+        vm.prank(alice);
+        (ok,) = address(whirlpool).call(abi.encodeCall(whirlpool.swapStake, (0, 2, 2_000_000 ether, min)));
+    }
+
+    function _tryBatch(uint256 min) internal returns (bool ok) {
+        uint256[] memory ids = new uint256[](2);
+        ids[1] = 1;
+        vm.prank(alice);
+        (ok,) = address(whirlpool).call(abi.encodeCall(whirlpool.batchSwapStake, (ids, 2, min)));
+    }
+
+    function _threeCards() internal {
+        vm.startPrank(alice);
+        router.createCard{value: 0.05 ether}("Card0", "C0", "ipfs://0");
+        router.createCard{value: 0.05 ether}("Card1", "C1", "ipfs://1");
+        router.createCard{value: 0.05 ether}("Card2", "C2", "ipfs://2");
+        vm.stopPrank();
+    }
+
+    function testSwapStakeMinimum() public {
+        _threeCards();
+        uint256 out = _maxAccepted(_trySwapStake, 10_000_000 ether);
+        assertGt(out, 0, "An exact output should be accepted");
+
+        vm.prank(alice);
+        vm.expectRevert(CardStaking.SlippageExceeded.selector);
+        whirlpool.swapStake(0, 2, 2_000_000 ether, out + 1);
+        assertEq(whirlpool.userCardShares(0, alice), 2_000_000 ether, "A refused swap must leave the stake alone");
+
+        vm.prank(alice);
+        whirlpool.swapStake(0, 2, 2_000_000 ether, out);
+        assertEq(whirlpool.userCardShares(0, alice), 0, "The source stake should be gone");
+    }
+
+    function testSwapStakeMinimumStopsAFrontRun() public {
+        _threeCards();
+        uint256 out = _maxAccepted(_trySwapStake, 10_000_000 ether);
+
+        // Someone buys the target card first, so its price goes up
+        vm.startPrank(alice);
+        waves.transfer(bob, 100 ether);
+        vm.stopPrank();
+        vm.startPrank(bob);
+        waves.approve(address(surfSwap), 100 ether);
+        surfSwap.swapExact(address(waves), router.cardToken(2), 100 ether, 0);
+        vm.stopPrank();
+
+        vm.prank(alice);
+        vm.expectRevert(CardStaking.SlippageExceeded.selector);
+        whirlpool.swapStake(0, 2, 2_000_000 ether, out * 995 / 1000);
+    }
+
+    function testBatchSwapStakeMinimumCoversTheTotal() public {
+        _threeCards();
+        uint256 one = _maxAccepted(_trySwapStake, 10_000_000 ether);
+        uint256 total = _maxAccepted(_tryBatch, 20_000_000 ether);
+        assertGt(total, one, "The minimum should count every source card");
+        assertFalse(_tryBatch(total + 1), "One wei more should be refused");
+        assertEq(whirlpool.userCardShares(0, alice), 2_000_000 ether, "A refused batch must leave the stakes alone");
+        assertTrue(_tryBatch(total), "The exact total should be accepted");
+    }
 
     function testBatchSwapStake2Cards() public {
         vm.startPrank(alice);
@@ -1032,7 +1108,7 @@ contract WhirlpoolTest is Test {
         uint256 card2SharesBefore = whirlpool.userCardShares(2, alice);
 
         vm.prank(alice);
-        whirlpool.batchSwapStake(fromIds, 2);
+        whirlpool.batchSwapStake(fromIds, 2, 0);
 
         // Source cards should have 0 shares
         assertEq(whirlpool.userCardShares(0, alice), 0, "Card 0 shares should be 0");
@@ -1057,7 +1133,7 @@ contract WhirlpoolTest is Test {
         }
 
         vm.prank(alice);
-        whirlpool.batchSwapStake(fromIds, 5);
+        whirlpool.batchSwapStake(fromIds, 5, 0);
 
         for (uint256 i = 0; i < 5; i++) {
             assertEq(whirlpool.userCardShares(i, alice), 0, "Source card shares should be 0");
@@ -1073,7 +1149,7 @@ contract WhirlpoolTest is Test {
 
         vm.prank(alice);
         vm.expectRevert("Empty array");
-        whirlpool.batchSwapStake(fromIds, 0);
+        whirlpool.batchSwapStake(fromIds, 0, 0);
     }
 
     function testBatchSwapStakeRevertsNoStake() public {
@@ -1088,7 +1164,7 @@ contract WhirlpoolTest is Test {
 
         vm.prank(bob);
         vm.expectRevert("No shares in source card");
-        whirlpool.batchSwapStake(fromIds, 1);
+        whirlpool.batchSwapStake(fromIds, 1, 0);
     }
 
     function testBatchSwapStakeOwnershipUpdates() public {
@@ -1108,7 +1184,7 @@ contract WhirlpoolTest is Test {
         fromIds[1] = 1;
 
         vm.prank(alice);
-        whirlpool.batchSwapStake(fromIds, 2);
+        whirlpool.batchSwapStake(fromIds, 2, 0);
 
         // Source cards should have no owner (Alice fully unstaked)
         assertEq(whirlpool.ownerOfCard(0), address(0), "Card 0 should have no owner");
@@ -1147,7 +1223,7 @@ contract WhirlpoolTest is Test {
         fromIds[0] = 0;
 
         vm.prank(alice);
-        whirlpool.batchSwapStake(fromIds, 1);
+        whirlpool.batchSwapStake(fromIds, 1, 0);
 
         // Rewards should have been paid out
         uint256 wavesBalanceAfter = IERC20(waves).balanceOf(alice);
@@ -1455,14 +1531,14 @@ contract WhirlpoolTest is Test {
 
         // Partial swap-stake keeps Alice on the source card
         vm.prank(alice);
-        cardStaking.swapStake(0, 1, 1_000_000 ether);
+        cardStaking.swapStake(0, 1, 1_000_000 ether, 0);
         assertEq(cardStaking.userCardShares(0, alice), 1_000_000 ether, "Half remains on card 0");
         assertTrue(cardStaking.isCardStaker(0, alice), "Partial swap keeps Alice on source");
         assertEq(cardStaking.cardStakerCount(0), 1, "Source list unchanged");
 
         // Full swap-stake removes Alice from the source card
         vm.prank(alice);
-        cardStaking.swapStake(0, 1, 1_000_000 ether);
+        cardStaking.swapStake(0, 1, 1_000_000 ether, 0);
         assertEq(cardStaking.userCardShares(0, alice), 0, "Alice fully left card 0");
         assertFalse(cardStaking.isCardStaker(0, alice), "Alice flag cleared on source");
         assertEq(cardStaking.cardStakerCount(0), 0, "Alice removed from source list");
@@ -1480,7 +1556,7 @@ contract WhirlpoolTest is Test {
 
         uint256 bobCard0Shares = cardStaking.userCardShares(card0, bob);
         vm.prank(bob);
-        cardStaking.swapStake(card0, card1, bobCard0Shares);
+        cardStaking.swapStake(card0, card1, bobCard0Shares, 0);
 
         assertFalse(cardStaking.isCardStaker(card0, bob), "Bob removed from source");
         assertEq(cardStaking.cardStakerCount(card0), 1, "Only Alice left on card 0");
@@ -1501,7 +1577,7 @@ contract WhirlpoolTest is Test {
         fromIds[0] = 0;
         fromIds[1] = 1;
         vm.prank(alice);
-        cardStaking.batchSwapStake(fromIds, 2);
+        cardStaking.batchSwapStake(fromIds, 2, 0);
 
         assertEq(cardStaking.userCardShares(0, alice), 0, "Alice left card 0");
         assertFalse(cardStaking.isCardStaker(0, alice), "Alice flag cleared on card 0");

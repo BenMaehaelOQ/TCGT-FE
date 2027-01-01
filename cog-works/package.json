@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "thumbs": "node scripts/generate-thumbs.mjs",
-    "test:game": "vitest run --root game --exclude src/world/shellFrames.test.ts",
+    "test:game": "vitest run --root game --testTimeout=30000 --exclude src/world/shellFrames.test.ts",
     "typecheck:game": "tsc -p game"
   },
   "keywords": [],

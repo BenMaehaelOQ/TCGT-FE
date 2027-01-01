@@ -22,11 +22,7 @@ import {
   type Room,
   type VerticalConnector,
 } from './dungeonTypes';
-import {
-  createCliffMaterial,
-  createFloorShellMaterial,
-  ensureVisibleMeshes,
-} from './biomeBlendMaterial';
+import { createSurfaceMaterial } from './surfaceMaterial';
 import type { MapPalette } from './mapPalette';
 import { parseSeedInput } from './rng';
 import { buildMeshCollisionWorld } from './meshCollision';
@@ -401,10 +397,8 @@ export function buildTrainingRoomArena(
   let floorMat: THREE.Material;
   let wallMat: THREE.Material;
   if (typeof document !== 'undefined') {
-    floorMat = createFloorShellMaterial(deps.loadAlbedo, pal, Tile);
-    floorMat.side = THREE.DoubleSide;
-    wallMat = createCliffMaterial(deps.loadAlbedo, pal, { preferWall: true });
-    wallMat.side = THREE.DoubleSide;
+    floorMat = createSurfaceMaterial(deps.loadAlbedo, pal, 'floor');
+    wallMat = createSurfaceMaterial(deps.loadAlbedo, pal, 'wall');
   } else {
     floorMat = new THREE.MeshLambertMaterial({
       color: 0x7a8a70,
@@ -471,7 +465,6 @@ export function buildTrainingRoomArena(
   deps.addSpawnRing(root, dungeon.playerSpawn, pal.accents.spawnPlayer);
   deps.addSpawnRing(root, dungeon.opponentSpawn, pal.accents.spawnRival);
 
-  ensureVisibleMeshes(root);
   logArenaBudget(countArenaTris(root), {
     seed: dungeon.seed,
     paletteId: pal.id,

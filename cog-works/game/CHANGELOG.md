@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Map check:** every map is tested before it is used: no connector may be blocked by a floor at a slightly different height, be too steep, or leave a room unreachable. A connector that fails is rerouted, then the layout is rerolled; the same seed still always gives the same map, but most seeds now give a different map than before. Generation takes about 0.3 s instead of 0.05 s.
+- **Walls:** walls follow the outside of all floors merged together, instead of each floor's own edge. Doorways are exactly as wide as their corridor, nothing stands under a ramp, only an ordinary rail stands under a level corridor, and a wall gets thinner where another floor is close.
+- **Ramps:** running uphill no longer sinks a fighter into the ramp and freezes them there. The feet follow the floor under the body's center, not whichever nearby sample is closest in height.
+- **Ramp walls:** rails run in one straight line beside a ramp. The floor patch at a ramp's top follows the slope; it used to stick out as a ledge.
+- **Stuck fighters:** a fighter who ends a roll or landing too close to a wall can walk away from it. Before, every move was refused. Fighters also slide along walls at any angle.
+- **Floors:** trees, shrubs, rocks, crates and ruins are gone, with their models and textures (about 11 MB). Shrine beacons and spawn rings stay.
+- **Map textures:** floors mix three textures in patches and walls mix two, placed by world position, so they no longer smear or visibly repeat. Added surface relief and sharper floors at a distance. Before this, floors showed one repeating texture on a first visit.
 - **Arena:** gear is out of character select and arena matches; the gear engine (`src/combat/Gear*`) stays for a separate mode.
 - **HUD:** removed the text readouts (YOU/CPU action logs, debug line, status line, key hints, chart status, "ready" note). A refused card or spell shakes instead; dev builds log the messages to the console.
 - **Character select:** spells are picked with the in-game medallions; arrows beside each preview change the fighter. On touch, medallions 1 and 2 open a spell picker, the map preview is square, and there is no Training Room button. It all fits one landscape screen: smaller previews with the arrows and deck tags outside them, and the map filling the space between.

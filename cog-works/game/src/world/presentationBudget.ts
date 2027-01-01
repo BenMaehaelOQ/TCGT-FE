@@ -11,9 +11,6 @@ export const FIGHTER_TRI_CLASS = 10_000;
  */
 export const ARENA_SHELL_TRI_BUDGET = Number.POSITIVE_INFINITY;
 
-/** @deprecated No longer enforced. */
-export const ARENA_CLUTTER_TRI_BUDGET = Number.POSITIVE_INFINITY;
-
 /** Max albedo chunks resident per biome (VRAM discipline). */
 export const BIOME_ALBEDO_CHUNK_MAX = 32;
 
@@ -22,7 +19,6 @@ export const SHELL_BUDGET_WARN_RATIO = Number.POSITIVE_INFINITY;
 
 export interface ArenaTriCounts {
   shell: number;
-  clutter: number;
   floor: number;
   walls: number;
   other: number;
@@ -34,7 +30,6 @@ export function countArenaTris(root: {
 }): ArenaTriCounts {
   let floor = 0;
   let walls = 0;
-  let clutter = 0;
   let other = 0;
 
   root.traverse((obj) => {
@@ -70,19 +65,12 @@ export function countArenaTris(root: {
       name === 'hy5-unified'
     )
       walls += t;
-    else if (
-      name.includes('flora') ||
-      name.includes('struct') ||
-      name.includes('pillar')
-    )
-      clutter += t;
     else other += t;
   });
 
   const shell = floor + walls + other;
   return {
     shell,
-    clutter,
     floor,
     walls,
     other,
@@ -97,8 +85,7 @@ export function logArenaBudget(
   // eslint-disable-next-line no-console
   console.info(
     `[arena-tris] shell=${Math.round(counts.shell)} ` +
-      `floor=${Math.round(counts.floor)} walls=${Math.round(counts.walls)} ` +
-      `clutter=${Math.round(counts.clutter)}` +
+      `floor=${Math.round(counts.floor)} walls=${Math.round(counts.walls)}` +
       (opts?.seed != null ? ` seed=${opts.seed}` : '') +
       (opts?.paletteId ? ` pal=${opts.paletteId}` : '')
   );

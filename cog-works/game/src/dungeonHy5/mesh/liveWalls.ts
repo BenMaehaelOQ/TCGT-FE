@@ -1,30 +1,26 @@
 /**
- * Live wall selection — sacred topology.
+ * The one list of walls that both the visible and the collision mesh use.
  *
- * Void gate → hang/up drop → doorway carve → miter → endcap marks.
- * Visual and collision skins both consume this; neither re-runs densify/void.
+ * Merged outline (wallOutline.ts) → hang doorways → corner joins → depth that
+ * fits the space outside → exposed ends.
  */
 import {
   DOOR_HEIGHT_M,
   DOOR_WIDTH_M,
   MAX_SEAL_ARC_M,
-  STORY_RISE,
-  VOID_PROBE_M,
   WALL_DEFAULT_H,
-  WALL_VERT_EPS_M,
 } from '../config';
-import {
-  buildFloorDeck,
-  deckEdgeTouchesVoid,
-  wallDropFromDeck,
-  type DeckEdge,
-  type FloorDeck,
-} from '../floorDeck';
+import { buildFloorDeck, type DeckEdge, type FloorDeck } from '../floorDeck';
 import type { Hy5Dungeon } from '../types';
 import { miterInto } from './extrude';
-
-/** Hard cap when hanging past multi-story voids. */
-const WALL_MAX_H = STORY_RISE * 3;
+import type { BufferGeo } from './three';
+import {
+  buildFootprints,
+  cornerKey,
+  cutRims,
+  fitDepths,
+  wallHeights,
+} from './wallOutline';
 
 export type UnionWallStats = {
   deckEdges: number;
@@ -54,10 +50,20 @@ export type LiveWall = {
   /** Free height under hang (DOOR_HEIGHT_M at doorways). */
   bottomGap: number;
   kind: string | undefined;
+  /**
+   * Corner vectors at A and B, toward the floor. Their length is how far the
+   * wall reaches outside it there, in units of `HY5_WALL_T`.
+   */
   intoAX: number;
   intoAZ: number;
   intoBX: number;
   intoBZ: number;
+  /**
+   * Heights at ends A and B when they differ (`h` is then the taller one).
+   * Keeps the top level where a ramp's rail runs up under a deck.
+   */
+  hA?: number;
+  hB?: number;
 };
 
 export type LiveWallEndcaps = { capA: boolean; capB: boolean };
@@ -68,10 +74,6 @@ export type LiveWallSet = {
   endcaps: LiveWallEndcaps[];
   stats: UnionWallStats;
 };
-
-function vertKey(x: number, z: number): string {
-  return `${Math.round(x / WALL_VERT_EPS_M)},${Math.round(z / WALL_VERT_EPS_M)}`;
-}
 
 function unit(x: number, z: number): { x: number; z: number } {
   const L = Math.hypot(x, z) || 1;
@@ -111,8 +113,8 @@ function applyMiterIntos(live: LiveWall[]): void {
   };
   for (let i = 0; i < live.length; i++) {
     const e = live[i]!.e;
-    add(vertKey(e.ax, e.az), { i, end: 'A' });
-    add(vertKey(e.bx, e.bz), { i, end: 'B' });
+    add(cornerKey(e.ax, e.y0, e.az), { i, end: 'A' });
+    add(cornerKey(e.bx, e.y1, e.bz), { i, end: 'B' });
   }
 
   for (const hits of at.values()) {
@@ -178,42 +180,40 @@ export const ENDCAP_HEIGHT_MISMATCH_EPS_M = 0.2;
 export function markExposedEndcaps(
   live: readonly LiveWall[]
 ): LiveWallEndcaps[] {
-  type VertHit = { i: number; h: number };
-  const at = new Map<string, VertHit[]>();
-  const add = (k: string, hit: VertHit) => {
+  type End = { i: number; h: number; down: boolean };
+  const ends = live.map((w, i) => ({
+    a: { i, h: w.hA ?? w.h, down: w.down },
+    b: { i, h: w.hB ?? w.h, down: w.down },
+    keyA: cornerKey(w.e.ax, w.e.y0, w.e.az),
+    keyB: cornerKey(w.e.bx, w.e.y1, w.e.bz),
+  }));
+  const at = new Map<string, End[]>();
+  const add = (k: string, end: End) => {
     const arr = at.get(k);
-    if (arr) arr.push(hit);
-    else at.set(k, [hit]);
+    if (arr) arr.push(end);
+    else at.set(k, [end]);
   };
-  for (let i = 0; i < live.length; i++) {
-    const w = live[i]!;
-    if (w.h < 0.15) continue;
-    add(vertKey(w.e.ax, w.e.az), { i, h: w.h });
-    add(vertKey(w.e.bx, w.e.bz), { i, h: w.h });
-  }
-
-  const endNeedsCap = (wIndex: number, h: number, k: string): boolean => {
-    const hits = at.get(k) ?? [];
-    let maxOther = 0;
-    let others = 0;
-    for (const hit of hits) {
-      if (hit.i === wIndex) continue;
-      others++;
-      if (hit.h > maxOther) maxOther = hit.h;
-    }
-    // Plan-free end (no other live wall at this vertex)
-    if (others === 0) return true;
-    // Neighbor(s) exist but shorter — upper side is exposed
-    return h > maxOther + ENDCAP_HEIGHT_MISMATCH_EPS_M;
-  };
-
-  return live.map((w, i) => {
-    if (w.h < 0.15) return { capA: false, capB: false };
-    return {
-      capA: endNeedsCap(i, w.h, vertKey(w.e.ax, w.e.az)),
-      capB: endNeedsCap(i, w.h, vertKey(w.e.bx, w.e.bz)),
-    };
+  ends.forEach(({ a, b, keyA, keyB }, i) => {
+    if (live[i]!.h < 0.15) return;
+    add(keyA, a);
+    add(keyB, b);
   });
+
+  const exposed = (end: End, k: string): boolean => {
+    let tallest = -Infinity;
+    for (const other of at.get(k) ?? []) {
+      // A wall going up does not cover one hanging down, and the reverse
+      if (other.i === end.i || other.down !== end.down) continue;
+      tallest = Math.max(tallest, other.h);
+    }
+    return end.h > tallest + ENDCAP_HEIGHT_MISMATCH_EPS_M;
+  };
+
+  return ends.map(({ a, b, keyA, keyB }, i) =>
+    live[i]!.h < 0.15
+      ? { capA: false, capB: false }
+      : { capA: exposed(a, keyA), capB: exposed(b, keyB) }
+  );
 }
 
 function edgeLen(w: LiveWall): number {
@@ -237,7 +237,9 @@ function carveHangDoorways(live: LiveWall[]): {
   if (hangIdx.length === 0) return { maxBottomGap: 0, doorwayEdges: 0 };
 
   const vertOf = (w: LiveWall, end: 'A' | 'B') =>
-    end === 'A' ? vertKey(w.e.ax, w.e.az) : vertKey(w.e.bx, w.e.bz);
+    end === 'A'
+      ? cornerKey(w.e.ax, w.e.y0, w.e.az)
+      : cornerKey(w.e.bx, w.e.y1, w.e.bz);
 
   const at = new Map<string, number[]>();
   for (const i of hangIdx) {
@@ -346,6 +348,25 @@ function carveHangDoorways(live: LiveWall[]): {
   return { maxBottomGap, doorwayEdges };
 }
 
+/** Shape a built wall's top to its two end heights. */
+export function slopeWallTop(geo: BufferGeo, w: LiveWall): void {
+  const pos = geo.getAttribute('position');
+  if (!pos || w.hA == null || w.hB == null) return;
+  const { e } = w;
+  const dx = e.bx - e.ax;
+  const dz = e.bz - e.az;
+  const len2 = dx * dx + dz * dz || 1e-12;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / len2));
+    const base = e.y0 + (e.y1 - e.y0) * t;
+    if (pos.getY(i) - base < w.h * 0.5) continue;
+    pos.setXYZ(i, x, base + w.hA + (w.hB - w.hA) * t, z);
+  }
+  geo.computeVertexNormals?.();
+}
+
 function statsFromLive(
   deck: FloorDeck,
   live: readonly LiveWall[],
@@ -406,38 +427,29 @@ export function selectLiveWalls(
 ): LiveWallSet {
   const deckUse = deck ?? buildFloorDeck(d);
   const surfById = new Map(deckUse.surfaces.map((s) => [s.id, s]));
-  const walls: LiveWall[] = [];
-
-  for (const e of deckUse.edges) {
-    const kind = surfById.get(e.ownerId)?.kind;
-    if (!deckEdgeTouchesVoid(e, deckUse.surfaces, VOID_PROBE_M, deckUse.paths))
-      continue;
-    const drop = wallDropFromDeck(
-      e,
-      deckUse.surfaces,
-      WALL_MAX_H,
-      WALL_DEFAULT_H,
-      deckUse.paths
-    );
-    if (drop.h < 0.15) continue;
+  const floors = buildFootprints(d, deckUse);
+  const all: LiveWall[] = cutRims(deckUse, floors).map(({ e, rule }) => {
     const n = unit(e.intoX, e.intoZ);
-    walls.push({
+    const heights = wallHeights(e, rule);
+    return {
       e,
-      h: drop.h,
-      fullH: drop.h,
-      floorBelowY: drop.floorBelowY,
-      down: drop.down,
+      ...heights,
+      fullH: heights.h,
+      floorBelowY: rule.kind === 'down' ? rule.floorY : null,
+      down: rule.kind === 'down',
       bottomGap: 0,
-      kind,
+      kind: surfById.get(e.ownerId)?.kind,
       intoAX: n.x,
       intoAZ: n.z,
       intoBX: n.x,
       intoBZ: n.z,
-    });
-  }
+    };
+  });
 
-  const { maxBottomGap, doorwayEdges } = carveHangDoorways(walls);
+  const { maxBottomGap, doorwayEdges } = carveHangDoorways(all);
+  const walls = all.filter((w) => w.h >= 0.15);
   applyMiterIntos(walls);
+  fitDepths(walls, floors);
   const endcaps = markExposedEndcaps(walls);
   const stats = statsFromLive(
     deckUse,

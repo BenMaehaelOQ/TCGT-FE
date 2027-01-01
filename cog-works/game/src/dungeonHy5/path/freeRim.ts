@@ -2,6 +2,7 @@ import { CORRIDOR_TAIL_PAST_RIM_M } from '../../dungeonHy4/corridors';
 import type { Hy5Dungeon, Pt } from '../types';
 import { dungeonWorldFns } from '../types';
 import { pointInPoly } from '../geom2';
+import { parallelTransport } from './spine';
 
 /**
  * Snap freeRim waypoints to **open-mesh outline exit + pastM**.
@@ -12,7 +13,7 @@ import { pointInPoly } from '../geom2';
  * so grade/walls start outside the pad floor (no mouth fins / early rise).
  */
 export function snapFreeRimsPastOutlines(
-  d: Hy5Dungeon,
+  d: Pick<Hy5Dungeon, 'width' | 'height' | 'cellSize' | 'rooms'>,
   pastM = CORRIDOR_TAIL_PAST_RIM_M
 ): void {
   const wfn = dungeonWorldFns(d);
@@ -63,6 +64,58 @@ export function snapFreeRimsPastOutlines(
       c.spine.gradeT1 = fracs.g1;
     }
   }
+}
+
+/** Level run a ramp keeps past its pad, so the pad wall opens at the mouth (unit space). */
+const MOUTH_LEVEL_M = 0.35;
+/** Shortest share of the path a ramp may climb over. */
+const MIN_GRADE_SPAN = 0.15;
+
+/**
+ * FreeRim marks where the centerline leaves a pad. Pads are lobed and corridors
+ * are wide, so an edge can still be over the pad there, and a ramp that starts
+ * climbing leaves the pad's lip across its mouth. Hold the ramp level until its
+ * whole width is clear.
+ */
+export function levelUntilClearOfPads(
+  spine: readonly Pt[],
+  cum: readonly number[],
+  total: number,
+  band: { g0: number; g1: number },
+  hw: number,
+  padA?: readonly Pt[],
+  padB?: readonly Pt[]
+): { g0: number; g1: number } {
+  const n = spine.length;
+  const frames = parallelTransport(spine);
+  // `toPad` is the travel direction back to the pad: +1 along the path, -1 against
+  const overPad = (i: number, pad: readonly Pt[], toPad: number): boolean => {
+    const p = spine[i]!;
+    const f = frames[i]!;
+    for (const w of [-1, -0.5, 0, 0.5, 1]) {
+      const off = w * (hw + MOUTH_LEVEL_M * 0.5);
+      const x = p.x + f.nx * off;
+      const z = p.z + f.nz * off;
+      const back = toPad * MOUTH_LEVEL_M;
+      if (pointInPoly(x, z, pad)) return true;
+      if (pointInPoly(x + f.tx * back, z + f.tz * back, pad)) return true;
+    }
+    return false;
+  };
+  // Height is linear between path points, so the climb has to start on one
+  let { g0, g1 } = band;
+  if (padA && padA.length >= 3) {
+    let i = 0;
+    while (i < n - 1 && overPad(i, padA, -1)) i++;
+    g0 = Math.max(g0, cum[i]! / total);
+  }
+  if (padB && padB.length >= 3) {
+    let i = n - 1;
+    while (i > 0 && overPad(i, padB, 1)) i--;
+    g1 = Math.min(g1, cum[i]! / total);
+  }
+  // No room left to climb: keep the freeRim band and let the map check reject it
+  return g1 - g0 >= MIN_GRADE_SPAN ? { g0, g1 } : band;
 }
 
 /** World freeRim = last outline exit along center→aim ray, then +pastM out. */

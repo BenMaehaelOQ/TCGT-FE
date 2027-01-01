@@ -19,7 +19,7 @@ import {
   SALT_UPPER,
   STORY_RISE,
 } from './config';
-import { buildCorridors } from './corridors';
+import { buildCorridors, type AcceptRamp } from './corridors';
 import { ensureWallRateRim } from './densify';
 import { placeJunctions } from './junctions';
 import { denseCorridorOutline, denseOpenOutline } from './outline';
@@ -30,6 +30,12 @@ import { worldX as wxOf, worldZ as wzOf } from './types';
 export type GenOpts = {
   /** 2 = ground+upper; 3 = basement+ground+upper. Default 3. */
   levels?: 2 | 3;
+  /** Reroute the corridors between the same rooms. 0 (default) = first routing. */
+  linkAttempt?: number;
+  /** Lay out different rooms for the same seed. 0 (default) = first layout. */
+  roomAttempt?: number;
+  /** Extra check a ramp must pass to be placed. */
+  acceptRamp?: AcceptRamp;
 };
 
 function toWorldFns() {
@@ -87,7 +93,8 @@ function fillOutlines(
 }
 
 export function generateHy4Dungeon(seed: number, opts?: GenOpts): Hy4Dungeon {
-  const s = seed >>> 0 || 1;
+  const mapSeed = seed >>> 0 || 1;
+  const s = (mapSeed ^ Math.imul(opts?.roomAttempt ?? 0, 0x85ebca6b)) >>> 0 || 1;
   const levels = opts?.levels ?? 3;
   const stories: StoryBand[] =
     levels === 2 ? [0, 1] : ([-1, 0, 1] as StoryBand[]);
@@ -115,8 +122,17 @@ export function generateHy4Dungeon(seed: number, opts?: GenOpts): Hy4Dungeon {
   const opens = placeRoomsAtJunctions(allJunctions, nextId, roomRng);
 
   // 3) Corridors on the junction graph (flat + slopes)
-  const linkRng = mulberry32((s ^ SALT_LINKS ^ 0xc0ffee) >>> 0 || 1);
-  const corridors = buildCorridors(allJunctions, nextId, linkRng);
+  const reroute = Math.imul(opts?.linkAttempt ?? 0, 0x9e3779b1);
+  const linkRng = mulberry32((s ^ SALT_LINKS ^ 0xc0ffee ^ reroute) >>> 0 || 1);
+  const acceptRamp = opts?.acceptRamp;
+  if (acceptRamp) fillOutlines(opens, toWorldFns());
+  const corridors = buildCorridors(
+    allJunctions,
+    nextId,
+    linkRng,
+    acceptRamp &&
+      ((ramp, placed) => acceptRamp(ramp, [...opens, ...placed]))
+  );
 
   const all: Room[] = [...opens, ...corridors];
   fillOutlines(all, toWorldFns());
@@ -133,10 +149,10 @@ export function generateHy4Dungeon(seed: number, opts?: GenOpts): Hy4Dungeon {
 
   const meta =
     `hy4 · corridor-first · stories ${stories.length} · open ${open} · ` +
-    `corridors ${corridorN} · sloped ${sloped} · seed ${s}`;
+    `corridors ${corridorN} · sloped ${sloped} · seed ${mapSeed}`;
 
   return {
-    seed: s,
+    seed: mapSeed,
     width: HY4_W,
     height: HY4_H,
     cellSize: CELL_SIZE,

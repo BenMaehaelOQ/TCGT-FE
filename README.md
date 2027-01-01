@@ -82,7 +82,7 @@ npm run test:game         # game tests
 npm run build             # both pages, into dist/
 
 cd ../erc-1142
-forge test                # 75 contract tests
+forge test                # 78 contract tests
 ```
 
 ## Docs

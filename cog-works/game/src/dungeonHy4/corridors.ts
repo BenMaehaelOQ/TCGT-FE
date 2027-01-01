@@ -75,6 +75,9 @@ const RIM_MOUTH_SAMPLES = 16;
 
 type GPt = { x: number; z: number };
 
+/** Exact check of a candidate ramp against the pads and corridors already placed. */
+export type AcceptRamp = (ramp: Room, placed: readonly Room[]) => boolean;
+
 /**
  * Point on the rotated room ellipse rim, toward a world direction from center.
  * scale=1 → ellipse boundary; >1 just outside.
@@ -927,7 +930,8 @@ export function pickFreeRimMouths(
   all: readonly Junction[],
   minBodyCells: number,
   rng: Rng,
-  claims: BorderMouthClaim[] = []
+  claims: BorderMouthClaim[] = [],
+  accept?: (waypoints: GPt[]) => boolean
 ): { rimA: GPt; rimB: GPt; waypoints: GPt[]; clears: boolean } {
   const freeA = freeOuterRimSamples(A, all);
   const freeB = freeOuterRimSamples(B, all);
@@ -1025,7 +1029,12 @@ export function pickFreeRimMouths(
   const tryPair = (
     ra: GPt,
     rb: GPt
-  ): { waypoints: GPt[]; voidOk: boolean; selfOk: boolean } | null => {
+  ): {
+    waypoints: GPt[];
+    voidOk: boolean;
+    selfOk: boolean;
+    fits: boolean;
+  } | null => {
     if (
       borderMouthOverlaps(makeBorderClaim(A, ra, halfW), claims) ||
       borderMouthOverlaps(makeBorderClaim(B, rb, halfW), claims)
@@ -1049,10 +1058,10 @@ export function pickFreeRimMouths(
       gradeOnly.length < 2 ||
       !windLeavesTails(ra, rb, A, B, gradeOnly)
     ) {
-      return { waypoints, voidOk: false, selfOk: false };
+      return { waypoints, voidOk: false, selfOk: false, fits: false };
     }
     const samples = sampleStraightSlopePath(waypoints, A.y, B.y, 0.18);
-    const voidOk = pathClearsWalkableVoid(
+    const clearsPads = pathClearsWalkableVoid(
       samples,
       all,
       A.roomId,
@@ -1061,7 +1070,9 @@ export function pickFreeRimMouths(
       SLOPE_HALF_WIDTH_M
     );
     const selfOk = spineSelfClears(gradeOnly, SLOPE_HALF_WIDTH_CELLS);
-    return { waypoints, voidOk, selfOk };
+    const fits = accept ? selfOk && accept(waypoints) : false;
+    const voidOk = clearsPads && (!accept || fits);
+    return { waypoints, voidOk, selfOk, fits };
   };
 
   const pack = (
@@ -1084,11 +1095,20 @@ export function pickFreeRimMouths(
     c: null,
   };
 
+  /** Passes the exact check but comes closer to a pad than the 3m rule likes. */
+  let fitting: GPt[] | null = null;
+
   const note = (
-    got: { waypoints: GPt[]; voidOk: boolean; selfOk: boolean },
+    got: {
+      waypoints: GPt[];
+      voidOk: boolean;
+      selfOk: boolean;
+      fits: boolean;
+    },
     score: number
   ): { rimA: GPt; rimB: GPt; waypoints: GPt[]; clears: boolean } | null => {
     if (got.voidOk && got.selfOk) return pack(got.waypoints, true);
+    if (got.fits && !fitting) fitting = got.waypoints;
     if (got.voidOk) {
       const bv = bestVoidRef.c;
       if (
@@ -1154,6 +1174,7 @@ export function pickFreeRimMouths(
   }
 
   // Free-rim void mouth even if self-clear soft-fails
+  if (fitting) return pack(fitting, true);
   if (bestVoidRef.c) return pack(bestVoidRef.c.waypoints, true);
   if (bestAnyRef.c) return pack(bestAnyRef.c.waypoints, false);
 
@@ -1184,7 +1205,8 @@ function makeSlopeCorridor(
   rng: Rng,
   /** When true, require pathClearsWalkableVoid (default). */
   requireVoid = true,
-  claims: BorderMouthClaim[] = []
+  claims: BorderMouthClaim[] = [],
+  accept?: (ramp: Room) => boolean
 ): Room | null {
   // Lower story as A so y ≤ yEnd when climbing
   let A = a;
@@ -1204,7 +1226,15 @@ function makeSlopeCorridor(
   /**
    * center ──tail──▶ freeRim (border+1m) ──wind──▶ freeRim ──tail──▶ center
    */
-  const picked = pickFreeRimMouths(A, B, all, minBody, rng, claims);
+  const picked = pickFreeRimMouths(
+    A,
+    B,
+    all,
+    minBody,
+    rng,
+    claims,
+    accept && ((wps) => accept(finishSlopeRoom(A, B, { id: -1 }, halfW, wps)))
+  );
   if (requireVoid && !picked.clears) return null;
 
   claims.push(makeBorderClaim(A, picked.rimA, halfW));
@@ -1272,7 +1302,8 @@ function finishSlopeRoom(
 export function buildCorridors(
   junctions: Junction[],
   nextId: { id: number },
-  rng: Rng
+  rng: Rng,
+  acceptRamp?: (ramp: Room, corridors: readonly Room[]) => boolean
 ): Room[] {
   if (junctions.length < 2) return [];
 
@@ -1361,7 +1392,8 @@ export function buildCorridors(
         nextId,
         rng,
         true,
-        mouthClaims
+        mouthClaims,
+        acceptRamp && ((ramp) => acceptRamp(ramp, out))
       );
       if (!slope) continue;
       seenSlope.add(k);
@@ -1383,7 +1415,8 @@ export function buildCorridors(
           nextId,
           rng,
           true,
-          mouthClaims
+          mouthClaims,
+          acceptRamp && ((ramp) => acceptRamp(ramp, out))
         );
         if (!slope) continue;
         seenSlope.add(k);

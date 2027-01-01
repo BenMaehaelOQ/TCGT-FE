@@ -292,6 +292,12 @@ const PLANT_CHAIN_MAX = 6;
 const PLANT_CHAIN_GROUNDED = 2;
 const PLANT_MAX_DROP_DEFAULT = 12;
 /**
+ * How far above the feet a grounded body looks for its floor. Must cover the
+ * climb of the fastest step (a roll at 20 fps) up the steepest ramp. If the
+ * floor's top is missed, its underside half a meter down counts as ground.
+ */
+const GROUNDED_ABOVE_M = 0.75;
+/**
  * Max (bodyY − ledgeY) to accept a wall-top land.
  * ~1.15m ≈ jump land window; apex 3–5m above crown is rejected.
  */
@@ -338,10 +344,8 @@ function sampleSupportY(
   bodyY?: number,
   chainMax: number = PLANT_CHAIN_MAX,
   /**
-   * Grounded contact: only accept support slightly above feet (slope stick).
+   * Grounded contact: only accept support up to GROUNDED_ABOVE_M above the feet.
    * Air / wall-top land: allow PLANT_MAX_ABOVE_BODY_M so crowns work.
-   * Using the full 1.15m window while grounded made slope-wall climbs
-   * plant onto the face 1m uphill → unground / snap thrash (hold-jump).
    */
   groundedContact = false,
   /**
@@ -351,13 +355,13 @@ function sampleSupportY(
   rejectDeep = false
 ): number | null {
   const bottomY = fromY - maxDrop;
-  let castFromY = fromY;
-  // Grounded: only slightly above feet (slopes). Air: full wall-top land window.
-  const aboveBand = groundedContact ? 0.45 : PLANT_MAX_ABOVE_BODY_M;
+  const aboveBand = groundedContact ? GROUNDED_ABOVE_M : PLANT_MAX_ABOVE_BODY_M;
   const maxAbove =
     bodyY != null && Number.isFinite(bodyY)
       ? bodyY + aboveBand
       : Infinity;
+  // Grounded rays are few: start below any deck overhead, or it uses them up
+  let castFromY = groundedContact ? Math.min(fromY, maxAbove + 0.05) : fromY;
 
   /**
    * Prefer the **highest** walkable hit within the above band.
@@ -383,7 +387,7 @@ function sampleSupportY(
       !rejectDeep ||
       bodyY == null ||
       !Number.isFinite(bodyY) ||
-      hit.y >= bodyY - (groundedContact ? 0.5 : 14);
+      hit.y >= bodyY - (groundedContact ? 0.5 : 14) - 1e-3;
     if (walkable && nearBody && notDeep) {
       if (bestY == null || hit.y > bestY) bestY = hit.y;
     }
@@ -548,7 +552,11 @@ function lateralKeep(radius: number): number {
   return Math.max(0.05, radius) + 0.02;
 }
 
-const CAPSULE_Y_GROUNDED = [0.15, 0.95] as const;
+/**
+ * The low one clears the lip where a ramp meets a room (up to 0.28 m, the most
+ * two floors may differ and still count as joined); the feet step up onto it.
+ */
+const CAPSULE_Y_GROUNDED = [0.32, 0.95] as const;
 const CAPSULE_Y_AIR = [0.15, 0.55, 0.95, 1.35, 1.7] as const;
 const INSIDE_SHELL_SPAN = 1.95;
 
@@ -702,6 +710,7 @@ export function meshSlideMove(
 ): { x: number; z: number } {
   const steps = Math.ceil(Math.hypot(dx, dz) / maxSlideStep(radius));
   let at = { x, z };
+  let feetY = bodyY;
   for (let i = 0; i < steps; i++) {
     const next = slideStep(
       cw,
@@ -709,12 +718,21 @@ export function meshSlideMove(
       at.z,
       dx / steps,
       dz / steps,
-      bodyY,
+      feetY,
       radius,
       grounded
     );
     if (next.x === at.x && next.z === at.z) break;
     at = next;
+    // On a ramp the next part starts higher or lower; testing it at the old
+    // height would look for walls inside the floor
+    if (grounded && i < steps - 1) {
+      const floor = meshSampleFloorY(cw, at.x, at.z, feetY + 1, 2, {
+        bodyY: feetY,
+        grounded: true,
+      });
+      if (floor != null) feetY = floor;
+    }
   }
   return at;
 }
@@ -752,22 +770,100 @@ function slideStep(
     return plantMemoOk;
   };
 
-  const tryMove = (px: number, pz: number): boolean =>
-    meshCanOccupy(cw, px, pz, bodyY, radius, grounded) && tryPlant(px, pz);
+  // Test for walls at the height of the ramp there, not here: uphill, the old
+  // height is already inside the floor. A rise steeper than a ramp is a ledge.
+  const feetAt = (px: number, pz: number): number => {
+    if (!grounded) return bodyY;
+    const floor = meshSampleFloorY(cw, px, pz, bodyY + 1, 2, {
+      bodyY,
+      grounded: true,
+      floorOnly: true,
+    });
+    const rise = floor == null ? 0 : floor - bodyY;
+    const run = Math.hypot(px - x, pz - z);
+    return Math.abs(rise) <= run + 0.02 ? bodyY + rise : bodyY;
+  };
 
-  if (dz === 0) {
-    return tryMove(x + dx, z) ? { x: x + dx, z } : { x, z };
-  }
-  if (dx === 0) {
-    return tryMove(x, z + dz) ? { x, z: z + dz } : { x, z };
-  }
+  const tryMove = (px: number, pz: number): boolean =>
+    meshCanOccupy(cw, px, pz, feetAt(px, pz), radius, grounded) &&
+    tryPlant(px, pz);
 
   if (tryMove(x + dx, z + dz)) return { x: x + dx, z: z + dz };
   let nx = x;
   let nz = z;
-  if (tryMove(x + dx, z)) nx = x + dx;
-  if (tryMove(nx, z + dz)) nz = z + dz;
-  return { x: nx, z: nz };
+  if (dx !== 0 && dz !== 0) {
+    if (tryMove(x + dx, z)) nx = x + dx;
+    if (tryMove(nx, z + dz)) nz = z + dz;
+  }
+  if (nx !== x || nz !== z) return { x: nx, z: nz };
+
+  // Walls run at any angle: try sliding along one before giving up
+  for (const [cos, sin] of SLIDE_TURNS) {
+    const px = x + (dx * cos - dz * sin) * cos;
+    const pz = z + (dx * sin + dz * cos) * cos;
+    if (tryMove(px, pz)) return { x: px, z: pz };
+  }
+
+  // A roll or landing can end too close to a wall. Every spot nearby is then too
+  // close as well, so let the body back out instead of freezing it there.
+  const near = nearestWall(cw, x, z, bodyY, radius, grounded);
+  if (!near) return { x, z };
+  for (const [cos, sin] of [NO_TURN, ...SLIDE_TURNS]) {
+    const mx = (dx * cos - dz * sin) * cos;
+    const mz = (dx * sin + dz * cos) * cos;
+    const len = Math.hypot(mx, mz);
+    if (len < 1e-6 || (mx * near.dx + mz * near.dz) / len > 0.1) continue;
+    // Nothing may be crossed on the way, with a little room to spare
+    const reach = 1 + 0.1 / len;
+    const open = CAPSULE_Y_GROUNDED.every(
+      (h) =>
+        !steepBetween(cw, x, z, x + mx * reach, z + mz * reach, bodyY + h)
+    );
+    if (open && tryPlant(x + mx, z + mz)) return { x: x + mx, z: z + mz };
+  }
+  return { x, z };
+}
+
+const NO_TURN = [1, 0] as const;
+/** Turns to try when a move is blocked, smallest first: 25, 50 and 75 degrees. */
+const SLIDE_TURNS = [25, -25, 50, -50, 75, -75].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [Math.cos(a), Math.sin(a)] as const;
+});
+
+/** True when a wall (not a walkable slope) lies between two points at height `y`. */
+function steepBetween(
+  cw: MeshCollisionWorld,
+  x: number,
+  z: number,
+  toX: number,
+  toZ: number,
+  y: number
+): boolean {
+  const len = Math.hypot(toX - x, toZ - z);
+  return steepHitAt(cw, x, z, y, (toX - x) / len, (toZ - z) / len, len) != null;
+}
+
+/** Direction to the closest wall inside a body's keep-out, or null if clear. */
+function nearestWall(
+  cw: MeshCollisionWorld,
+  x: number,
+  z: number,
+  bodyY: number,
+  radius: number,
+  grounded: boolean
+): { dx: number; dz: number } | null {
+  let best = lateralKeep(radius) - 1e-5;
+  let dir: { dx: number; dz: number } | null = null;
+  for (const yOff of grounded ? CAPSULE_Y_GROUNDED : CAPSULE_Y_AIR) {
+    for (const [dx, dz] of [...CARDINAL_DIRS, ...DIAGONAL_DIRS]) {
+      const hit = steepHitAt(cw, x, z, bodyY + yOff, dx, dz, best);
+      if (!hit || hit.dist >= best) continue;
+      best = hit.dist;
+      dir = { dx, dz };
+    }
+  }
+  return dir;
 }
 
 // —— Temporary aliases (cannon-era names) — drop after call-sites migrate ——

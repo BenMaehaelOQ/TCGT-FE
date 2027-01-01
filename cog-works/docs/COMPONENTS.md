@@ -90,7 +90,7 @@ Everything on the local chain.
 
 - `swap(from, to, amount, …, minOut)` takes `waves`, `weth` or `card-<id>`.
 - `stake` takes tokens. `unstake` and `swapStake` take **shares**.
-- `batchSwapStake(fromIds, toId)` moves each whole position.
+- `batchSwapStake(fromIds, toId, minCardsOut)` moves each whole position. `swapStake` takes `minCardsOut` too.
 - `claimRewards()` with no card claims every staked card, then withdraws ETH.
 
 ### `useCardData()`

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   MAP_PALETTE_IDS,
@@ -36,13 +37,24 @@ describe('mapPalette', () => {
     expect(tileColor(p, Tile.Wall)).toBe(p.tiles.wall);
   });
 
-  it('exposes grass/dirt/sand/water texture urls and flora', () => {
+  it('exposes grass/dirt/sand/water texture urls', () => {
     const p = getMapPalette('coral_shoal');
     expect(p.textures?.grass).toContain('grass.webp');
     expect(p.textures?.dirt).toContain('dirt.webp');
     expect(p.textures?.sand).toContain('sand.webp');
     expect(p.textures?.water).toContain('water.webp');
-    expect(p.flora.canopy).toBeTypeOf('number');
     expect(p.surfaceBias).toBe('coast');
+  });
+
+  it('every surface texture exists on disk', () => {
+    for (const id of MAP_PALETTE_IDS) {
+      const { floor, wall, cliff } = getMapPalette(id).surfaces;
+      expect(floor).toHaveLength(3);
+      for (const layer of [...floor, ...wall, ...cliff]) {
+        expect(layer.sizeM).toBeGreaterThan(0);
+        const file = new URL(`../../../public${layer.url}`, import.meta.url);
+        expect(existsSync(file), layer.url).toBe(true);
+      }
+    }
   });
 });

@@ -45,6 +45,9 @@ contract CardStaking is ReentrancyGuard {
     ///      _findNewOwner scan only ever walks addresses that currently hold shares.
     mapping(uint256 => mapping(address => uint256)) internal cardStakerIndex;
 
+    /// @dev Same error as SurfSwap, so a caller handles a missed minimum one way
+    error SlippageExceeded();
+
     // ─── Events ─────────────────────────────────────────────────
     event Staked(uint256 indexed cardId, address indexed user, uint256 amount);
     event Unstaked(uint256 indexed cardId, address indexed user, uint256 amount);
@@ -199,7 +202,9 @@ contract CardStaking is ReentrancyGuard {
     // ═══════════════════════════════════════════════════════════
 
     /// @notice Swap staked position from one card to another atomically
-    function swapStake(uint256 fromCardId, uint256 toCardId, uint256 shares) external nonReentrant {
+    /// @param shares LP shares of the source card to move
+    /// @param minCardsOut Least target card tokens to accept (reverts if the swap yields less)
+    function swapStake(uint256 fromCardId, uint256 toCardId, uint256 shares, uint256 minCardsOut) external nonReentrant {
         require(shares > 0, "Zero shares");
         require(fromCardId != toCardId, "Same card");
         CardStake storage fromCs = cardStakes[fromCardId];
@@ -233,6 +238,7 @@ contract CardStaking is ReentrancyGuard {
 
         // Internal swap via SurfSwap
         uint256 cardAmountOut = ISurfSwap(surfSwap).internalSwapCardToCard(fromCardId, toCardId, cardAmountIn);
+        if (cardAmountOut < minCardsOut) revert SlippageExceeded();
 
         // Mint to-card shares
         uint256 sharesToMint;
@@ -279,7 +285,8 @@ contract CardStaking is ReentrancyGuard {
     }
 
     /// @notice Batch swap stake from multiple cards into one target card atomically
-    function batchSwapStake(uint256[] calldata fromCardIds, uint256 toCardId) external nonReentrant {
+    /// @param minCardsOut Least target card tokens to accept from all sources together
+    function batchSwapStake(uint256[] calldata fromCardIds, uint256 toCardId, uint256 minCardsOut) external nonReentrant {
         require(fromCardIds.length > 0, "Empty array");
         CardStake storage toCs = cardStakes[toCardId];
 
@@ -296,6 +303,7 @@ contract CardStaking is ReentrancyGuard {
 
         uint256 totalSharesToMintForTo;
         uint256 totalGlobalWeightRemoved;
+        uint256 totalCardsOut;
 
         for (uint256 i = 0; i < fromCardIds.length; i++) {
             uint256 fromCardId = fromCardIds[i];
@@ -322,6 +330,7 @@ contract CardStaking is ReentrancyGuard {
 
             // Internal swap
             uint256 cardAmountOut = ISurfSwap(surfSwap).internalSwapCardToCard(fromCardId, toCardId, cardAmountIn);
+            totalCardsOut += cardAmountOut;
 
             // Calculate to-card shares
             uint256 sharesToMint;
@@ -350,6 +359,8 @@ contract CardStaking is ReentrancyGuard {
 
             emit Unstaked(fromCardId, msg.sender, shares);
         }
+
+        if (totalCardsOut < minCardsOut) revert SlippageExceeded();
 
         // Mint all toCard shares at once
         userCardShares[toCardId][msg.sender] += totalSharesToMintForTo;

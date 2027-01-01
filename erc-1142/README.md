@@ -4,7 +4,7 @@
 > [SECURITY.md](SECURITY.md). New to this? Start with [Ownership](../docs/OWNERSHIP.md).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Forge Tests](https://img.shields.io/badge/tests-75%2F75%20passing-brightgreen)]()
+[![Forge Tests](https://img.shields.io/badge/tests-78%2F78%20passing-brightgreen)]()
 [![Solidity](https://img.shields.io/badge/solidity-0.8.20-blue)]()
 
 ## Overview
@@ -168,7 +168,7 @@ anvil --code-size-limit 50000 &
 forge script script/LocalDeploy.s.sol --tc LocalDeployScript --rpc-url http://127.0.0.1:8545 --broadcast
 ```
 
-**Expected test output**: `75 tests passed, 0 failed`
+**Expected test output**: `78 tests passed, 0 failed`
 
 ## Contract Sizes
 

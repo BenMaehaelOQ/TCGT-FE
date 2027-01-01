@@ -4,10 +4,6 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 ## Whirlpool pages
 
-- **Staked cards swap without a minimum.** Swapping a staked position uses `swapStake`, which takes no minimum-received
-  value, so the slippage tolerance covers only the WAVES and unstaked parts of a swap.
-- **Other failed transactions can look successful.** A swap that reverts after it is sent now shows an error. Staking,
-  unstaking, wrapping ETH and claiming do not check for this yet (`cog-works/src/hooks/useWhirlpool.ts`).
 - **The "takes ownership" hint is unreliable.** It compares tokens with the owner's shares, which are different units after
   any trade. Card tokens bought with WAVES also land in your wallet, and count only once you stake them.
 - **The price chart is made up.** The card window's Chart tab draws random points that end at the current price.
@@ -25,6 +21,9 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 - Zombie is the only card with a 3D model, so it is the only one that can be summoned. It was cut from
   the site's deck, but the game does not start without it.
+- Just under 1% of floor edges are open (about 9 m per map), mostly under ramps, where walls are left out on purpose.
+  Walking stops at the edge, but a jump or roll can carry a fighter over it. They come back at their spawn, or land on
+  the wall top of a lower floor, where they may have to jump to get off.
 - Test keys still work in matches: J and K drain health, N rebuilds the map.
 - The game has its own copy of the card list, plus Zombie, in `public/game/data/`.
 
@@ -35,7 +34,7 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 ## Contracts
 
 - No professional audit, and no testnet or mainnet deployment.
-- `swapStake` and `batchSwapStake` take no minimum-received value.
+- The old demo page in `erc-1142/frontend` still sends every swap with no minimum.
 - See [erc-1142/docs/REVIEW.md](../erc-1142/docs/REVIEW.md).
 
 ## Packages
