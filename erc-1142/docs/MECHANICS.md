@@ -86,10 +86,11 @@ stay on it.
 
 ## Moving a stake
 
-`swapStake(from, to, shares)` does card → WAVES → card in the pools' books without moving card tokens, then stakes the
-result. Fees match the two ordinary swaps. `batchSwapStake(fromIds, to)` moves the caller's whole position from each card.
+`swapStake(from, to, shares, minCardsOut)` does card → WAVES → card in the pools' books without moving card tokens, then stakes the
+result. Fees match the two ordinary swaps. `batchSwapStake(fromIds, to, minCardsOut)` moves the caller's whole position from each card.
 
-Neither takes a minimum, so the caller cannot limit slippage.
+`minCardsOut` is the least target card tokens to accept, for all sources together in a batch. Below it the whole call
+reverts with `SlippageExceeded`.
 
 ## Rewards
 

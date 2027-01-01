@@ -398,7 +398,7 @@ function App() {
         
         const hash = await writeContractAsync({
           address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'swapStake',
-          args: [BigInt(fromCardId), BigInt(toCardId), amt],
+          args: [BigInt(fromCardId), BigInt(toCardId), amt, BigInt(0)],
         });
         
         addLog(`TX submitted: ${hash}`, 'info', { hash });
@@ -532,7 +532,7 @@ function App() {
 
       const hash = await writeContractAsync({
         address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'swapStake',
-        args: [BigInt(swapStakeFrom), BigInt(swapStakeTo), amt],
+        args: [BigInt(swapStakeFrom), BigInt(swapStakeTo), amt, BigInt(0)],
       });
       addLog(`TX submitted: ${hash}`, 'info', { hash });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });

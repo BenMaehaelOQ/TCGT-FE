@@ -4,10 +4,6 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 ## Whirlpool pages
 
-- **Staked cards swap without a minimum.** Swapping a staked position uses `swapStake`, which takes no minimum-received
-  value, so the slippage tolerance covers only the WAVES and unstaked parts of a swap.
-- **Other failed transactions can look successful.** A swap that reverts after it is sent now shows an error. Staking,
-  unstaking, wrapping ETH and claiming do not check for this yet (`cog-works/src/hooks/useWhirlpool.ts`).
 - **The "takes ownership" hint is unreliable.** It compares tokens with the owner's shares, which are different units after
   any trade. Card tokens bought with WAVES also land in your wallet, and count only once you stake them.
 - **The price chart is made up.** The card window's Chart tab draws random points that end at the current price.
@@ -35,7 +31,7 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 ## Contracts
 
 - No professional audit, and no testnet or mainnet deployment.
-- `swapStake` and `batchSwapStake` take no minimum-received value.
+- The old demo page in `erc-1142/frontend` still sends every swap with no minimum.
 - See [erc-1142/docs/REVIEW.md](../erc-1142/docs/REVIEW.md).
 
 ## Packages

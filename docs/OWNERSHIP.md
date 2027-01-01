@@ -59,8 +59,8 @@ is left, it has no owner until someone stakes.
 ## Moving a stake
 
 **Swap stake** moves a position from one card to another in one transaction. You may gain one card and lose another at
-the same time. It pays the same fees as two trades. `swapStake` and `batchSwapStake` take no minimum-received value, so
-the result can be worse than quoted if someone trades just ahead of you.
+the same time. It pays the same fees as two trades. The contract refuses the move if it would bring
+less than your slippage tolerance allows, and your stake stays where it was.
 
 ## Fees and rewards
 

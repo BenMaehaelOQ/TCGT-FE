@@ -144,7 +144,7 @@ Card #3: "Surfboard of Power"
 4. Execute **SwapStake**
 
 ```
-swapStake(fromCard=3, toCard=0, shares=<Alice's shares>)
+swapStake(fromCard=3, toCard=0, shares=<Alice's shares>, minCardsOut=<quote less slippage>)
 
 Result:
 ├─ Unstaked Alice's shares from Card #3
@@ -235,7 +235,7 @@ What ERC-1142 creates:
 | Buy tokens | SurfSwap | `swapExact(tokenIn, tokenOut, amount, minOut)` | Routes through WAVES hub |
 | Stake | CardStaking | `stake(cardId, amount)` | Must approve CardToken first |
 | Unstake | CardStaking | `unstake(cardId, shares)` | Returns CardTokens |
-| Swap position | CardStaking | `swapStake(fromCard, toCard, shares)` | Atomic unstake+swap+restake |
+| Swap position | CardStaking | `swapStake(fromCard, toCard, shares, minCardsOut)` | Atomic unstake+swap+restake |
 | Check owner | CardStaking | `ownerOfCard(cardId)` | Also via BidNFT.ownerOf() |
 | Check rewards | CardStaking | `pendingRewards(cardId, user)` | Per-card rewards, in WAVES |
 | Claim rewards | CardStaking | `claimRewards(cardId)` | Sends WAVES, credits ETH. Collect it with `GlobalRewards.withdrawRewards()` |

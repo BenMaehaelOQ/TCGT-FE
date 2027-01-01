@@ -57,11 +57,27 @@ export async function readWethPool(): Promise<PoolReserves> {
   }) as [bigint, bigint])
 }
 
+/** Card tokens a user's stake is worth right now */
+export async function readStake(cardId: number, user: `0x${string}`): Promise<number> {
+  return parseFloat(formatEther(await publicClient.readContract({
+    address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'effectiveBalance', args: [BigInt(cardId), user],
+  }) as bigint))
+}
+
 /** Current wallet balance of a token, in wei */
 export async function readTokenBalance(token: `0x${string}`, owner: `0x${string}`): Promise<bigint> {
   return await publicClient.readContract({
     address: token, abi: CARD_TOKEN_ABI, functionName: 'balanceOf', args: [owner],
   }) as bigint
+}
+
+const SLIPPAGE_HINT = 'The price may have moved past your slippage tolerance.'
+
+/** Wait for a transaction and throw if it reverted. A reverted transaction is still mined, so a receipt alone is not success. */
+async function confirmTx(hash: `0x${string}`, action: string, hint = '') {
+  const receipt = await publicClient.waitForTransactionReceipt({ hash })
+  if (receipt.status !== 'success') throw new Error(`${action} failed: the transaction was reverted. ${hint}`.trim())
+  return receipt
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -348,7 +364,7 @@ export function useWhirlpool() {
       addLog(`Approving ${spender.slice(0, 10)}...`, 'info')
       try {
         const hash = await writeAnvil({ address: token, abi: CARD_TOKEN_ABI, functionName: 'approve', args: [spender, maxUint256] })
-        await publicClient.waitForTransactionReceipt({ hash })
+        await confirmTx(hash, 'Approval')
         addLog(`✓ Approval confirmed`, 'success')
       } catch (e: any) {
         // "already imported" = tx is already in Anvil's pool, re-check allowance
@@ -378,7 +394,7 @@ export function useWhirlpool() {
         address: ROUTER_ADDRESS, abi: ROUTER_ABI, functionName: 'createCard',
         args: [name, symbol, uri || ''], value: parseEther('0.05'),
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Forging')
       addLog(`✓ Card created! Block #${receipt.blockNumber}`, 'success', { hash })
       setLastCreatedCard({ name, symbol, hash, editorData })
       // Cache editor data in localStorage so staking/swap pages can use it
@@ -426,9 +442,9 @@ export function useWhirlpool() {
         addLog(`⚡ SwapStake ${amount} shares card #${fromId} → #${toId}...`, 'info')
         const hash = await writeAnvil({
           address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'swapStake',
-          args: [BigInt(fromId), BigInt(toId), amt],
+          args: [BigInt(fromId), BigInt(toId), amt, minAmountOut],
         })
-        const receipt = await publicClient.waitForTransactionReceipt({ hash })
+        const receipt = await confirmTx(hash, 'Swap', SLIPPAGE_HINT)
         addLog(`✓ SwapStake confirmed · block #${receipt.blockNumber}`, 'success', { hash })
       } else {
         const addrIn = resolveToken(tokenIn)
@@ -440,11 +456,7 @@ export function useWhirlpool() {
           address: SURFSWAP_ADDRESS, abi: SURFSWAP_ABI, functionName: 'swapExact',
           args: [addrIn, addrOut, amt, minAmountOut],
         })
-        const receipt = await publicClient.waitForTransactionReceipt({ hash })
-        // A swap that misses its minimum is still mined, as a reverted transaction
-        if (receipt.status !== 'success') {
-          throw new Error('Swap reverted. The price may have moved past your slippage tolerance.')
-        }
+        const receipt = await confirmTx(hash, 'Swap', SLIPPAGE_HINT)
         addLog(`✓ Swap confirmed · block #${receipt.blockNumber}`, 'success')
       }
       await loadCards()
@@ -467,7 +479,7 @@ export function useWhirlpool() {
       const hash = await writeAnvil({
         address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'stake', args: [BigInt(cardId), amt],
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Staking')
       addLog(`✓ Staked · block #${receipt.blockNumber}`, 'success')
       await loadCards()
     } catch (e: any) {
@@ -487,7 +499,7 @@ export function useWhirlpool() {
       const hash = await writeAnvil({
         address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'unstake', args: [BigInt(cardId), amt],
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Unstaking')
       addLog(`✓ Unstaked · block #${receipt.blockNumber}`, 'success')
       await loadCards()
     } catch (e: any) {
@@ -498,7 +510,7 @@ export function useWhirlpool() {
     setLoading(false)
   }
 
-  const swapStake = async (fromCard: number, toCard: number, shares: string) => {
+  const swapStake = async (fromCard: number, toCard: number, shares: string, minCardsOut: bigint) => {
     setLoading(true)
     try {
       await ensureAnvilChain()
@@ -506,9 +518,9 @@ export function useWhirlpool() {
       addLog(`SwapStake ${shares} shares #${fromCard} → #${toCard}...`, 'info')
       const hash = await writeAnvil({
         address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'swapStake',
-        args: [BigInt(fromCard), BigInt(toCard), amt],
+        args: [BigInt(fromCard), BigInt(toCard), amt, minCardsOut],
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Swap', SLIPPAGE_HINT)
       addLog(`✓ SwapStake confirmed · block #${receipt.blockNumber}`, 'success')
       await loadCards()
     } catch (e: any) {
@@ -519,16 +531,16 @@ export function useWhirlpool() {
     setLoading(false)
   }
 
-  const batchSwapStake = async (fromCardIds: number[], toCard: number) => {
+  const batchSwapStake = async (fromCardIds: number[], toCard: number, minCardsOut: bigint) => {
     setLoading(true)
     try {
       await ensureAnvilChain()
       addLog(`BatchSwapStake ${fromCardIds.length} cards → #${toCard}...`, 'info')
       const hash = await writeAnvil({
         address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'batchSwapStake',
-        args: [fromCardIds.map(BigInt), BigInt(toCard)],
+        args: [fromCardIds.map(BigInt), BigInt(toCard), minCardsOut],
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Swap', SLIPPAGE_HINT)
       addLog(`✓ BatchSwapStake confirmed · block #${receipt.blockNumber}`, 'success')
       await loadCards()
     } catch (e: any) {
@@ -550,7 +562,7 @@ export function useWhirlpool() {
           address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'claimRewards',
           args: [BigInt(cardId)],
         })
-        const receipt = await publicClient.waitForTransactionReceipt({ hash })
+        const receipt = await confirmTx(hash, 'Claim')
         harvested = true
         addLog(`✓ Rewards claimed · block #${receipt.blockNumber}`, 'success')
       } else {
@@ -562,7 +574,7 @@ export function useWhirlpool() {
             address: WHIRLPOOL_ADDRESS, abi: WHIRLPOOL_ABI, functionName: 'claimRewards',
             args: [BigInt(c.id)],
           })
-          await publicClient.waitForTransactionReceipt({ hash })
+          await confirmTx(hash, 'Claim')
           harvested = true
         }
         addLog(`✓ All rewards claimed (${staked.length} cards)`, 'success')
@@ -571,7 +583,7 @@ export function useWhirlpool() {
       // Withdraw the credited ETH to the wallet.
       await withdrawGlobalEth(harvested)
       await loadCards()
-    } catch (e: any) { addLog(`✗ Claim: ${e.shortMessage || e.message}`, 'error', { category: 'error' }); throw e }
+    } catch (e: any) { addLog(`✗ Claim: ${e.shortMessage || e.message}`, 'error', { category: 'error' }); setLoading(false); throw e }
     setLoading(false)
   }
 
@@ -584,7 +596,7 @@ export function useWhirlpool() {
         const h = await writeAnvil({
           address: WETH_POOL_ADDRESS, abi: WETH_POOL_ABI, functionName: 'claimWETHRewards',
         })
-        await publicClient.waitForTransactionReceipt({ hash: h })
+        await confirmTx(h, 'Claim')
       } catch { /* no WETH stake or nothing to harvest */ }
     }
     const claimable = await publicClient.readContract({
@@ -595,7 +607,7 @@ export function useWhirlpool() {
     const hash = await writeAnvil({
       address: GLOBAL_REWARDS_ADDRESS, abi: GLOBAL_REWARDS_ABI, functionName: 'withdrawRewards',
     })
-    const receipt = await publicClient.waitForTransactionReceipt({ hash })
+    const receipt = await confirmTx(hash, 'Withdrawal')
     addLog(`✓ Withdrew ${formatEther(claimable)} ETH · block #${receipt.blockNumber}`, 'success')
   }
 
@@ -608,10 +620,10 @@ export function useWhirlpool() {
         address: WETH_ADDRESS, abi: WETH_ABI, functionName: 'deposit',
         value: parseEther(amount),
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Wrapping')
       addLog(`✓ Wrapped · block #${receipt.blockNumber}`, 'success')
       await loadCards()
-    } catch (e: any) { addLog(`✗ Wrap: ${e.shortMessage || e.message}`, 'error', { category: 'error' }); throw e }
+    } catch (e: any) { addLog(`✗ Wrap: ${e.shortMessage || e.message}`, 'error', { category: 'error' }); setLoading(false); throw e }
     setLoading(false)
   }
 
@@ -625,7 +637,7 @@ export function useWhirlpool() {
       const hash = await writeAnvil({
         address: WETH_POOL_ADDRESS, abi: WETH_POOL_ABI, functionName: 'stakeWETH', args: [amt],
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Staking')
       addLog(`✓ WETH Staked · block #${receipt.blockNumber}`, 'success')
       await loadCards()
     } catch (e: any) {
@@ -645,7 +657,7 @@ export function useWhirlpool() {
       const hash = await writeAnvil({
         address: WETH_POOL_ADDRESS, abi: WETH_POOL_ABI, functionName: 'unstakeWETH', args: [amt],
       })
-      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      const receipt = await confirmTx(hash, 'Unstaking')
       addLog(`✓ WETH Unstaked · block #${receipt.blockNumber}`, 'success')
       await loadCards()
     } catch (e: any) {

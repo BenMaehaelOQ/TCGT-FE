@@ -312,7 +312,8 @@ Uses Solidity 0.8.20 built-in overflow protection.
 
 **Slippage**:
 - `swapExact` takes `minAmountOut`
-- `swapStake` and `batchSwapStake` have no minimum
+- `swapStake` and `batchSwapStake` take `minCardsOut`; the batch minimum covers all sources together
+- All three revert with `SlippageExceeded`
 
 ### stakedCards Proportional Tracking
 
@@ -343,7 +344,7 @@ O(1) gas regardless of number of stakers:
 
 ### Batch Operations
 
-- `CardStaking.batchSwapStake(fromCardIds[], toCardId)` moves all of the caller's shares from several cards into one target card in a single transaction.
+- `CardStaking.batchSwapStake(fromCardIds[], toCardId, minCardsOut)` moves all of the caller's shares from several cards into one target card in a single transaction.
 - Rewards are still claimed per card (`claimRewards(cardId)`); there is no `harvestAll()`.
 
 ### View Functions
