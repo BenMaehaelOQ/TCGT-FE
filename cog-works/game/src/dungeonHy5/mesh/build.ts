@@ -12,10 +12,7 @@ import { SURFACE_FLOOR } from '../config';
 import { buildFloorDeck } from '../floorDeck';
 import type { Hy5Dungeon } from '../types';
 import { buildHy5Floors } from './floors';
-import {
-  buildInteriorMask,
-  clipWallGeometryToMask,
-} from './interiorMask';
+import { buildInteriorMask } from './interiorMask';
 import { selectLiveWalls } from './liveWalls';
 import type { UnionWallStats } from './liveWalls';
 import { buildHy5Walls } from './walls';
@@ -179,7 +176,9 @@ export function buildUnifiedHy5Mesh(
 
   // Visual walls (fancy); collision slabs (cheap) share LiveWall plan
   const floorParts = buildHy5Floors(THREE, d);
-  const walls = buildHy5Walls(THREE, d, deck, live);
+  // Kill any extrusion into walkable: walls stay void-side of their own rim
+  const mask = buildInteriorMask(live.walls, deck);
+  const walls = buildHy5Walls(THREE, d, deck, live, mask);
   const partCount = floorParts.length + walls.geos.length;
 
   // Same weld rules as the eye: within floors, within walls, no floor↔wall weld
@@ -190,11 +189,6 @@ export function buildUnifiedHy5Mesh(
   // Collision walls: weld so shared corner verts collapse
   const collWallGeo = mergeBucket(THREE, walls.collisionSlabs, true);
   if (!collWallGeo) return null;
-
-  // Kill any extrusion into walkable: walls stay void-side of rim
-  const mask = buildInteriorMask(live.walls, deck);
-  clipWallGeometryToMask(wallsMerged, mask);
-  clipWallGeometryToMask(collWallGeo, mask);
 
   // Plant: pad floors + wide wall crowns (parapet land pads)
   // Crowns intentionally reach slightly into walk so jump plant hits reliably;

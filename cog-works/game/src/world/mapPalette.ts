@@ -78,10 +78,12 @@ export interface BiomeChunk {
   uvScale?: number;
 }
 
-export interface MapFloraTint {
-  trunk: number;
-  canopy: number;
-  shrub: number;
+export type SurfaceKind = 'floor' | 'wall' | 'cliff';
+
+/** One texture of a surface; `sizeM` is how many meters it covers. */
+export interface SurfaceLayer {
+  url: string;
+  sizeM: number;
 }
 
 export interface MapPalette {
@@ -99,13 +101,16 @@ export interface MapPalette {
   chunks?: BiomeChunk[];
   /** Equirect skybox URL (fal); solid scene.background if missing. */
   skybox?: string | null;
-  flora: MapFloraTint;
+  /** What floors (three layers) and walls (two) are made of, main one first. */
+  surfaces: Record<SurfaceKind, SurfaceLayer[]>;
   /**
    * Which surface textures dominate walkables:
    * room→grass (or sand), hall→dirt, slope→sand, etc.
    */
   surfaceBias: 'lush' | 'arid' | 'ash' | 'coast';
 }
+
+type PaletteBase = Omit<MapPalette, 'surfaces'>;
 
 const PACK_IDS: MapPaletteId[] = [
   'abyss_tide',
@@ -116,6 +121,9 @@ const PACK_IDS: MapPaletteId[] = [
 
 const TEX = (id: MapPaletteId, name: string) =>
   `/game/images/map-palettes/${id}/${name}.webp`;
+
+const chunkUrl = (id: MapPaletteId, file: string) =>
+  `/game/images/map-palettes/${id}/chunks/${file}.webp`;
 
 /** Conventional chunk layout under map-palettes/{id}/chunks/. */
 const CHUNK_LAYOUT: Array<{
@@ -153,13 +161,53 @@ const CHUNK_LAYOUT: Array<{
 function defaultChunks(id: MapPaletteId): BiomeChunk[] {
   return CHUNK_LAYOUT.map((c) => ({
     id: c.file,
-    url: `/game/images/map-palettes/${id}/chunks/${c.file}.webp`,
+    url: chunkUrl(id, c.file),
     role: c.role,
     uvScale: c.uvScale,
   }));
 }
 
-function withAssetUrls(p: MapPalette): MapPalette {
+/** Chunk file and the meters it covers, per theme. */
+const SURFACES: Record<
+  MapPaletteId,
+  Record<SurfaceKind, Array<[file: string, sizeM: number]>>
+> = {
+  abyss_tide: {
+    floor: [['stone_c', 5], ['ground_d', 6], ['grit_c', 7]],
+    wall: [['wall_c', 4], ['wall_a', 4]],
+    cliff: [['cliff_a', 6], ['cliff_b', 6]],
+  },
+  brass_foundry: {
+    floor: [['ground_b', 6], ['stone_a', 5], ['grit_c', 6]],
+    wall: [['wall_a', 4], ['wall_c', 4]],
+    cliff: [['cliff_b', 6], ['cliff_a', 5]],
+  },
+  coral_shoal: {
+    floor: [['ground_c', 6], ['stone_a', 5], ['ground_a', 6]],
+    wall: [['wall_a', 4], ['wall_b', 4]],
+    cliff: [['cliff_a', 6], ['cliff_b', 6]],
+  },
+  obsidian_rift: {
+    floor: [['stone_b', 5], ['ground_d', 6], ['grit_a', 6]],
+    wall: [['wall_b', 4], ['cliff_a', 6]],
+    cliff: [['cliff_a', 6], ['cliff_b', 6]],
+  },
+};
+
+function surfacesFor(id: MapPaletteId): Record<SurfaceKind, SurfaceLayer[]> {
+  const layers = (kind: SurfaceKind) =>
+    SURFACES[id][kind].map(([file, sizeM]) => ({
+      url: chunkUrl(id, file),
+      sizeM,
+    }));
+  return {
+    floor: layers('floor'),
+    wall: layers('wall'),
+    cliff: layers('cliff'),
+  };
+}
+
+function withAssetUrls(p: PaletteBase): MapPalette {
   const id = p.id;
   return {
     ...p,
@@ -178,6 +226,7 @@ function withAssetUrls(p: MapPalette): MapPalette {
     // Prefer attach when pack.json exists — see preferChunksIfPackPresent.
     chunks: p.chunks?.length ? p.chunks : preferChunksIfPackPresent(id),
     skybox: p.skybox ?? TEX(id, 'sky_equirect'),
+    surfaces: surfacesFor(id),
   };
 }
 
@@ -206,7 +255,7 @@ function preferChunksIfPackPresent(id: MapPaletteId): BiomeChunk[] {
 }
 
 /** Hand-authored hex packs (always available). */
-const BASE: Record<MapPaletteId, MapPalette> = {
+const BASE: Record<MapPaletteId, PaletteBase> = {
   abyss_tide: {
     id: 'abyss_tide',
     label: 'Abyss Tide',
@@ -241,7 +290,6 @@ const BASE: Record<MapPaletteId, MapPalette> = {
       fill: 0x6080b0,
       rim: 0x90b0e0,
     },
-    flora: { trunk: 0x3a2a18, canopy: 0x1a4a38, shrub: 0x2a5030 },
     surfaceBias: 'lush',
   },
   brass_foundry: {
@@ -278,7 +326,6 @@ const BASE: Record<MapPaletteId, MapPalette> = {
       fill: 0xa08060,
       rim: 0xc4a070,
     },
-    flora: { trunk: 0x4a3020, canopy: 0x3a5028, shrub: 0x5a4820 },
     surfaceBias: 'arid',
   },
   coral_shoal: {
@@ -315,7 +362,6 @@ const BASE: Record<MapPaletteId, MapPalette> = {
       fill: 0x60b0c0,
       rim: 0xffb0c0,
     },
-    flora: { trunk: 0x5a4030, canopy: 0x208060, shrub: 0xc08060 },
     surfaceBias: 'coast',
   },
   obsidian_rift: {
@@ -354,7 +400,6 @@ const BASE: Record<MapPaletteId, MapPalette> = {
       fill: 0x8870b0,
       rim: 0xc090b8,
     },
-    flora: { trunk: 0x2a1820, canopy: 0x3a2850, shrub: 0x4a3040 },
     surfaceBias: 'ash',
   },
 };

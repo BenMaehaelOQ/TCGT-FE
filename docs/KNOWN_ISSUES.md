@@ -21,6 +21,7 @@ What is unfinished or wrong today, checked against the code on 2027-01-01.
 
 - Zombie is the only card with a 3D model, so it is the only one that can be summoned. It was cut from
   the site's deck, but the game does not start without it.
+- A few connectors have no rail where they run right beside a neighboring floor, so a fighter can step off there.
 - Test keys still work in matches: J and K drain health, N rebuilds the map.
 - The game has its own copy of the card list, plus Zombie, in `public/game/data/`.
 

@@ -7,6 +7,8 @@
 import {
   DOOR_HEIGHT_M,
   DOOR_WIDTH_M,
+  FLOOR_H,
+  HY5_WALL_T,
   MAX_SEAL_ARC_M,
   STORY_RISE,
   VOID_PROBE_M,
@@ -20,6 +22,8 @@ import {
   type DeckEdge,
   type FloorDeck,
 } from '../floorDeck';
+import { CONNECTOR_HEADROOM_M } from '../mapIntegrity';
+import { corridorFloorYAt, type CorridorPath } from '../path';
 import type { Hy5Dungeon } from '../types';
 import { miterInto } from './extrude';
 
@@ -58,6 +62,8 @@ export type LiveWall = {
   intoAZ: number;
   intoBX: number;
   intoBZ: number;
+  /** How far the wall reaches outside its floor. Thinned beside a corridor. */
+  thickness?: number;
 };
 
 export type LiveWallEndcaps = { capA: boolean; capB: boolean };
@@ -178,7 +184,8 @@ export const ENDCAP_HEIGHT_MISMATCH_EPS_M = 0.2;
 export function markExposedEndcaps(
   live: readonly LiveWall[]
 ): LiveWallEndcaps[] {
-  type VertHit = { i: number; h: number };
+  type VertHit = { i: number; h: number; t: number };
+  const thick = (w: LiveWall) => w.thickness ?? HY5_WALL_T;
   const at = new Map<string, VertHit[]>();
   const add = (k: string, hit: VertHit) => {
     const arr = at.get(k);
@@ -188,16 +195,19 @@ export function markExposedEndcaps(
   for (let i = 0; i < live.length; i++) {
     const w = live[i]!;
     if (w.h < 0.15) continue;
-    add(vertKey(w.e.ax, w.e.az), { i, h: w.h });
-    add(vertKey(w.e.bx, w.e.bz), { i, h: w.h });
+    add(vertKey(w.e.ax, w.e.az), { i, h: w.h, t: thick(w) });
+    add(vertKey(w.e.bx, w.e.bz), { i, h: w.h, t: thick(w) });
   }
 
   const endNeedsCap = (wIndex: number, h: number, k: string): boolean => {
+    const own = thick(live[wIndex]!);
     const hits = at.get(k) ?? [];
     let maxOther = 0;
     let others = 0;
     for (const hit of hits) {
       if (hit.i === wIndex) continue;
+      // A thinner neighbor leaves the outer part of this end open
+      if (hit.t < own - 1e-6) continue;
       others++;
       if (hit.h > maxOther) maxOther = hit.h;
     }
@@ -346,6 +356,109 @@ function carveHangDoorways(live: LiveWall[]): {
   return { maxBottomGap, doorwayEdges };
 }
 
+/** A wall this low over the walk surface is a curb, not an obstacle. */
+const WALL_CURB_M = 0.25;
+/** A wall that enters a corridor is cut into pieces about this long. */
+const WALL_PIECE_M = 0.5;
+/**
+ * Shapes to try, in order, for a piece that would enter a corridor. `overlap`
+ * is how far it may reach over the corridor's outer edge. The last one is a thin
+ * rail that leaves the middle 3.8 m of a 5.6 m corridor clear.
+ */
+const WALL_FITS = [
+  { thickness: HY5_WALL_T, overlap: 0.35 },
+  { thickness: 0.8, overlap: 0.35 },
+  { thickness: 0.2, overlap: 0.35 },
+  { thickness: 0.2, overlap: 0.9 },
+] as const;
+
+/** True when the wall's solid footprint stands in a corridor at body height. */
+function standsInCorridor(
+  w: LiveWall,
+  paths: readonly CorridorPath[],
+  { thickness, overlap }: (typeof WALL_FITS)[number]
+): boolean {
+  const { e } = w;
+  const n = unit(e.intoX, e.intoZ);
+  for (const along of [0, 0.5, 1]) {
+    const y = e.y0 + (e.y1 - e.y0) * along;
+    // A standing wall is skirted down to the underside of its floor
+    const bottom = w.down ? y - w.h : y - FLOOR_H;
+    const top = w.down ? y : y + w.h;
+    for (const deep of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = e.ax + (e.bx - e.ax) * along - n.x * thickness * deep;
+      const z = e.az + (e.bz - e.az) * along - n.z * thickness * deep;
+      for (const path of paths) {
+        const floor = corridorFloorYAt(path, x, z, 1, false, -overlap);
+        if (floor == null) continue;
+        if (
+          top > floor + WALL_CURB_M &&
+          bottom < floor + CONNECTOR_HEADROOM_M
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Walls stand outside their own floor, so one floor's wall can land inside
+ * another corridor at a slightly different height. Cut those walls into short
+ * pieces and thin each one until it leaves the corridor open, so the edge stays
+ * closed. A piece goes only when its face itself stands in the walkway.
+ */
+function clearCorridors(
+  walls: readonly LiveWall[],
+  paths: ReadonlyMap<number, CorridorPath>
+): LiveWall[] {
+  const out: LiveWall[] = [];
+  for (const w of walls) {
+    const { e } = w;
+    const reach = edgeLen(w) * 0.5 + HY5_WALL_T;
+    const mid = edgeMid(w);
+    const near: CorridorPath[] = [];
+    // The owner counts too: on a tight bend its rail can reach back into it
+    for (const path of paths.values()) {
+      if (corridorFloorYAt(path, mid.x, mid.z, 1, false, reach) != null) {
+        near.push(path);
+      }
+    }
+    if (near.length === 0) {
+      out.push(w);
+      continue;
+    }
+    const count = Math.max(1, Math.round(edgeLen(w) / WALL_PIECE_M));
+    const pieces: LiveWall[] = [];
+    for (let i = 0; i < count; i++) {
+      const at = (t: number) => ({
+        x: e.ax + (e.bx - e.ax) * t,
+        z: e.az + (e.bz - e.az) * t,
+        y: e.y0 + (e.y1 - e.y0) * t,
+      });
+      const a = at(i / count);
+      const b = at((i + 1) / count);
+      const piece: LiveWall = {
+        ...w,
+        e: { ...e, ax: a.x, az: a.z, bx: b.x, bz: b.z, y0: a.y, y1: b.y },
+      };
+      const fit = WALL_FITS.find((f) => !standsInCorridor(piece, near, f));
+      if (!fit) continue;
+      pieces.push(
+        fit.thickness === HY5_WALL_T
+          ? piece
+          : { ...piece, thickness: fit.thickness }
+      );
+    }
+    const whole =
+      pieces.length === count && pieces.every((p) => p.thickness == null);
+    if (whole) out.push(w);
+    else out.push(...pieces);
+  }
+  return out;
+}
+
 function statsFromLive(
   deck: FloorDeck,
   live: readonly LiveWall[],
@@ -406,7 +519,7 @@ export function selectLiveWalls(
 ): LiveWallSet {
   const deckUse = deck ?? buildFloorDeck(d);
   const surfById = new Map(deckUse.surfaces.map((s) => [s.id, s]));
-  const walls: LiveWall[] = [];
+  let walls: LiveWall[] = [];
 
   for (const e of deckUse.edges) {
     const kind = surfById.get(e.ownerId)?.kind;
@@ -437,6 +550,7 @@ export function selectLiveWalls(
   }
 
   const { maxBottomGap, doorwayEdges } = carveHangDoorways(walls);
+  walls = clearCorridors(walls, deckUse.paths);
   applyMiterIntos(walls);
   const endcaps = markExposedEndcaps(walls);
   const stats = statsFromLive(

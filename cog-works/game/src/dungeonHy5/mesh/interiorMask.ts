@@ -22,7 +22,7 @@
  *
  * No 5u join band into the pad — walkSkin is only a tiny lateral skin.
  */
-import { HY5_WALL_T, UNION_CELL_M, WALL_VERT_EPS_M } from '../config';
+import { HY5_WALL_T, STORY_RISE, UNION_CELL_M, WALL_VERT_EPS_M } from '../config';
 import type { FloorDeck, FloorSurf } from '../floorDeck';
 import { pointInPoly } from '../geom2';
 import type { LiveWall } from './liveWalls';
@@ -42,6 +42,21 @@ export type RimSeg = {
   y1: number;
 };
 
+/** Rims this close in height belong to one floor: under half a story (m). */
+const SAME_LEVEL_M = STORY_RISE * 0.4;
+
+/**
+ * Floors overlap in plan, so a wall is only clipped against rims of its own
+ * floor. `level` is the floor height the wall stands on; omit it for any floor.
+ */
+function onLevel(s: { y0: number; y1: number }, level?: number): boolean {
+  return (
+    level == null ||
+    (level >= Math.min(s.y0, s.y1) - SAME_LEVEL_M &&
+      level <= Math.max(s.y0, s.y1) + SAME_LEVEL_M)
+  );
+}
+
 /** Unit into-walk of one wall at a joint. */
 export type JointInto = { x: number; z: number };
 
@@ -57,6 +72,9 @@ export type JointCrossSection = {
   intos: readonly JointInto[];
   /** Shell thickness (void extent from walk face). */
   T: number;
+  /** Lowest and highest floor of the walls that meet here. */
+  y0: number;
+  y1: number;
   /**
    * Plan corners of the joint prism. Two walls → four edges:
    * [walkWalk, voidA, voidVoid, voidB] (CCW-ish, for tests/debug).
@@ -126,17 +144,24 @@ export function buildJointCrossSections(
   liveWalls: readonly LiveWall[],
   T = HY5_WALL_T
 ): JointCrossSection[] {
-  type EndHit = { wallI: number; into: JointInto; wx: number; wz: number };
+  type EndHit = {
+    wallI: number;
+    into: JointInto;
+    wx: number;
+    wz: number;
+    y: number;
+  };
   const at = new Map<string, EndHit[]>();
 
   const add = (
     wallI: number,
     x: number,
     z: number,
+    y: number,
     intoX: number,
     intoZ: number
   ) => {
-    const k = vertKey(x, z);
+    const k = `${vertKey(x, z)},${Math.round(y)}`;
     let hits = at.get(k);
     if (!hits) {
       hits = [];
@@ -144,7 +169,13 @@ export function buildJointCrossSections(
     }
     // One entry per wall at this vertex
     if (hits.some((h) => h.wallI === wallI)) return;
-    hits.push({ wallI, into: unit(intoX, intoZ), wx: x, wz: z });
+    hits.push({
+      wallI,
+      into: unit(intoX, intoZ),
+      wx: x,
+      wz: z,
+      y,
+    });
   };
 
   for (let i = 0; i < liveWalls.length; i++) {
@@ -152,8 +183,8 @@ export function buildJointCrossSections(
     if (w.h < 0.15) continue;
     const e = w.e;
     // Edge into (pre-miter) so A/B thickness axes stay distinct at the joint
-    add(i, e.ax, e.az, e.intoX, e.intoZ);
-    add(i, e.bx, e.bz, e.intoX, e.intoZ);
+    add(i, e.ax, e.az, e.y0, e.intoX, e.intoZ);
+    add(i, e.bx, e.bz, e.y1, e.intoX, e.intoZ);
   }
 
   const joints: JointCrossSection[] = [];
@@ -186,7 +217,15 @@ export function buildJointCrossSections(
     const vz = sz / hits.length;
     const intos = hits.map((h) => h.into);
     const corners = jointFourCorners(vx, vz, n0, n1, T);
-    joints.push({ x: vx, z: vz, intos, T: Math.max(0.08, T), corners });
+    joints.push({
+      x: vx,
+      z: vz,
+      intos,
+      T: Math.max(0.08, T),
+      y0: Math.min(...hits.map((h) => h.y)),
+      y1: Math.max(...hits.map((h) => h.y)),
+      corners,
+    });
   }
   return joints;
 }
@@ -293,10 +332,11 @@ function occAt(
 export function isDeepInterior(
   mask: InteriorMask,
   x: number,
-  z: number
+  z: number,
+  level?: number
 ): boolean {
   if (!mask.occ || !occAt(mask.occ, x, z)) return false;
-  const hit = nearestRim(mask, x, z);
+  const hit = nearestRim(mask, x, z, level);
   if (!hit) return true;
   return hit.s > mask.joinMax + 1e-4;
 }
@@ -334,11 +374,13 @@ function projectOnSeg(
 export function nearestRim(
   mask: InteriorMask,
   x: number,
-  z: number
+  z: number,
+  level?: number
 ): RimHit | null {
   let best: RimHit | null = null;
   for (let i = 0; i < mask.segs.length; i++) {
     const seg = mask.segs[i]!;
+    if (!onLevel(seg, level)) continue;
     const p = projectOnSeg(seg, x, z);
     if (
       !best ||
@@ -453,12 +495,14 @@ export function clipToJointCrossSection(
 export function nearestJoint(
   mask: InteriorMask,
   x: number,
-  z: number
+  z: number,
+  level?: number
 ): JointCrossSection | null {
   let best: JointCrossSection | null = null;
   let bestD = Infinity;
   const maxR = mask.voidMax + HY5_WALL_T + 0.75;
   for (const j of mask.joints) {
+    if (!onLevel(j, level)) continue;
     const d = Math.hypot(x - j.x, z - j.z);
     if (d < bestD && d <= maxR) {
       bestD = d;
@@ -491,9 +535,10 @@ export function isInsideJointThickness(
 export function clipPointToJoinBand(
   mask: InteriorMask,
   x: number,
-  z: number
+  z: number,
+  level?: number
 ): { x: number; z: number; clipped: boolean } {
-  const j = nearestJoint(mask, x, z);
+  const j = nearestJoint(mask, x, z, level);
 
   // —— Joint cross-section: exact four-edge walk clip ——
   if (j) {
@@ -506,11 +551,11 @@ export function clipPointToJoinBand(
     }
   }
 
-  const hit = nearestRim(mask, x, z);
+  const hit = nearestRim(mask, x, z, level);
   if (!hit) return { x, z, clipped: false };
 
   const nearBand = hit.dist <= mask.voidMax + mask.joinMax + 0.35;
-  const deep = isDeepInterior(mask, x, z);
+  const deep = isDeepInterior(mask, x, z, level);
 
   // Mid-run into-walk past skin
   if (hit.s > mask.joinMax && (nearBand || deep)) {
@@ -537,7 +582,10 @@ export function clipPointToJoinBand(
 
 export function clipWallGeometryToMask(
   geo: BufferGeo,
-  mask: InteriorMask
+  mask: InteriorMask,
+  level?: number,
+  /** Farthest a vertex may move; a trim never exceeds the wall's own thickness. */
+  maxPull = HY5_WALL_T
 ): { clippedVerts: number; droppedTris: number } {
   const pos = geo.getAttribute('position');
   if (!pos || pos.count < 1) return { clippedVerts: 0, droppedTris: 0 };
@@ -547,8 +595,10 @@ export function clipWallGeometryToMask(
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const c = clipPointToJoinBand(mask, x, z);
-      if (c.clipped) {
+      const c = clipPointToJoinBand(mask, x, z, level);
+      // A trim is small. A longer pull means the nearest rim is across the floor,
+      // and following it would stretch this wall over the walkway.
+      if (c.clipped && Math.hypot(c.x - x, c.z - z) <= maxPull) {
         pos.setXYZ(i, c.x, pos.getY(i), c.z);
         if (pass === 0) clippedVerts++;
       }

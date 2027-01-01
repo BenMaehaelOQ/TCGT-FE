@@ -20,6 +20,7 @@ import {
   type LiveWallSet,
   type UnionWallStats,
 } from './liveWalls';
+import { clipWallGeometryToMask, type InteriorMask } from './interiorMask';
 import type { BufferGeo, THREE_NS } from './three';
 
 export type { UnionWallStats, LiveWall, LiveWallSet } from './liveWalls';
@@ -32,7 +33,9 @@ export function buildHy5Walls(
   THREE: THREE_NS,
   d: Hy5Dungeon,
   deck?: FloorDeck,
-  liveSet?: LiveWallSet
+  liveSet?: LiveWallSet,
+  /** Trims each wall to its own floor's rim. */
+  mask?: InteriorMask
 ): {
   geos: BufferGeo[];
   /** Solid free-end plugs — also merged into collisionSlabs. */
@@ -57,6 +60,12 @@ export function buildHy5Walls(
     const w = live.walls[i]!;
     if (w.h < 0.15) continue;
     const caps = live.endcaps[i]!;
+    const clip = (geo: BufferGeo): BufferGeo => {
+      if (mask) {
+        clipWallGeometryToMask(geo, mask, (w.e.y0 + w.e.y1) * 0.5, w.thickness);
+      }
+      return geo;
+    };
 
     // Free ends (capA/B) get flat end faces — no semicylinders
     const g = extrudeWallSeg(
@@ -77,9 +86,10 @@ export function buildHy5Walls(
       w.intoBZ,
       w.down,
       caps.capA,
-      caps.capB
+      caps.capB,
+      w.thickness
     );
-    if (g) geos.push(g);
+    if (g) geos.push(clip(g));
 
     const slab = extrudeWallSlab(
       THREE,
@@ -98,9 +108,10 @@ export function buildHy5Walls(
       w.intoBX,
       w.intoBZ,
       caps.capA,
-      caps.capB
+      caps.capB,
+      w.thickness
     );
-    if (slab) collisionSlabs.push(slab);
+    if (slab) collisionSlabs.push(clip(slab));
 
     // Solid plugs seal free ends for Trimesh lateral (paper faces slip)
     if (caps.capA || caps.capB) {
@@ -128,9 +139,11 @@ export function buildHy5Walls(
             w.e.y0,
             w.h,
             w.down,
-            HY5_FLOOR_WALL_JOIN
+            HY5_FLOOR_WALL_JOIN,
+            w.thickness
           );
           if (p) {
+            clip(p);
             endcapPlugs.push(p);
             collisionSlabs.push(p);
           }
@@ -147,9 +160,11 @@ export function buildHy5Walls(
             w.e.y1,
             w.h,
             w.down,
-            HY5_FLOOR_WALL_JOIN
+            HY5_FLOOR_WALL_JOIN,
+            w.thickness
           );
           if (p) {
+            clip(p);
             endcapPlugs.push(p);
             collisionSlabs.push(p);
           }
@@ -172,7 +187,8 @@ export function buildHy5Walls(
       w.intoAX,
       w.intoAZ,
       w.intoBX,
-      w.intoBZ
+      w.intoBZ,
+      w.thickness
     );
     if (crown) collisionCrowns.push(crown);
   }

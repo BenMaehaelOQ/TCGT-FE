@@ -205,9 +205,10 @@ export function extrudeRibbonLoft(
 function wallJoinProfile(
   _join: number,
   wallH: number,
-  down = false
+  down = false,
+  thickness = HY5_WALL_T
 ): { x: number; y: number }[] {
-  const wt = Math.max(0.08, HY5_WALL_T);
+  const wt = Math.max(0.08, thickness);
   const wh = Math.max(0.15, wallH);
   const ySink = -WALL_FLOOR_OVERLAP;
   const prof: { x: number; y: number }[] = [];
@@ -319,7 +320,8 @@ export function extrudeWallSeg(
   /** Free end at A — flat end face. */
   capA = false,
   /** Free end at B — flat end face. */
-  capB = false
+  capB = false,
+  thickness = HY5_WALL_T
 ): BufferGeo | null {
   const dx = bx - ax;
   const dz = bz - az;
@@ -332,7 +334,7 @@ export function extrudeWallSeg(
   const joinMax = Math.max(0.08, join);
 
   const wh = Math.max(0.15, wallH);
-  const prof = wallJoinProfile(join, wh, down);
+  const prof = wallJoinProfile(join, wh, down, thickness);
   const n = prof.length;
 
   // Body only: A ring + B ring (flat free-end faces fan these rings)
@@ -450,7 +452,8 @@ export function extrudeFreeEndSolidPlug(
   yFloor: number,
   wallH: number,
   down = false,
-  join = HY5_FLOOR_WALL_JOIN
+  join = HY5_FLOOR_WALL_JOIN,
+  thickness = HY5_WALL_T
 ): BufferGeo | null {
   const iL = Math.hypot(intoX, intoZ);
   const fL = Math.hypot(freeX, freeZ);
@@ -461,7 +464,7 @@ export function extrudeFreeEndSolidPlug(
   const nfz = freeZ / fL;
 
   const wh = Math.max(0.15, wallH);
-  const prof = wallJoinProfile(join, wh, down);
+  const prof = wallJoinProfile(join, wh, down, thickness);
   let xMin = Infinity;
   let xMax = -Infinity;
   let yMin = Infinity;
@@ -556,7 +559,8 @@ export function extrudeWallSlab(
   /** Free end at A — emit solid end face. */
   capA = false,
   /** Free end at B — emit solid end face. */
-  capB = false
+  capB = false,
+  thickness = HY5_WALL_T
 ): BufferGeo | null {
   const dx = bx - ax;
   const dz = bz - az;
@@ -564,7 +568,7 @@ export function extrudeWallSlab(
   if (len < 1e-4) return null;
   const nA = resolveInto(intoAX ?? intoX, intoAZ ?? intoZ, dx, dz, len);
   const nB = resolveInto(intoBX ?? intoX, intoBZ ?? intoZ, dx, dz, len);
-  const wt = Math.max(0.08, HY5_WALL_T);
+  const wt = Math.max(0.08, thickness);
   const walkSkin = 0;
   const wh = Math.max(0.15, wallH);
   const sink = WALL_FLOOR_OVERLAP;
@@ -670,7 +674,8 @@ export function extrudeWallCrown(
   intoAX?: number,
   intoAZ?: number,
   intoBX?: number,
-  intoBZ?: number
+  intoBZ?: number,
+  thickness = HY5_WALL_T
 ): BufferGeo | null {
   if (down) return null; // hang bottoms are not landable crowns
   const dx = bx - ax;
@@ -679,7 +684,7 @@ export function extrudeWallCrown(
   if (len < 1e-4) return null;
   const nA = resolveInto(intoAX ?? intoX, intoAZ ?? intoZ, dx, dz, len);
   const nB = resolveInto(intoBX ?? intoX, intoBZ ?? intoZ, dx, dz, len);
-  const wt = Math.max(0.08, HY5_WALL_T);
+  const wt = Math.max(0.08, thickness);
   const walk = WALL_CROWN_WALK_M;
   const wh = Math.max(0.15, wallH);
   const yA = y0 + wh;

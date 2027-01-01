@@ -60,6 +60,10 @@ function freeRunArcS(
   return bestS;
 }
 
+function planLen(e: { ax: number; az: number; bx: number; bz: number }): number {
+  return Math.hypot(e.bx - e.ax, e.bz - e.az);
+}
+
 describe('hy5 map integrity (void gate keeps walls)', () => {
   it('void contract is unitless hw + tight coplanar (not meters-as-slack)', () => {
     expect(CORRIDOR_Y_HW_SLACK).toBe(1);
@@ -110,8 +114,8 @@ describe('hy5 map integrity (void gate keeps walls)', () => {
 
   it('seed 42 live wall segment count is frozen (void/select must not drift)', () => {
     // Baseline after cut-off-lobe void fix (exterior-only bury). ±1 = regression.
-    // Plan ×1.5 vs v0.35.1 shifts a few void-probe edge cases
-    const SEED42_LIVE = 655;
+    // Includes walls cut into pieces where they would stand in a corridor
+    const SEED42_LIVE = 753;
     const d = generateHy5Dungeon(42, { levels: 3 });
     const walls = buildHy5Walls(THREE as never, d);
     expect(walls.stats.liveWalls).toBe(SEED42_LIVE);
@@ -125,31 +129,26 @@ describe('hy5 map integrity (void gate keeps walls)', () => {
       const d = generateHy5Dungeon(seed, { levels: 3 });
       const deck = buildFloorDeck(d);
       const walls = buildHy5Walls(THREE as never, d, deck);
-      const liveKeys = new Set(
+      // By length: a wall standing in a corridor is cut and partly dropped
+      const liveLen = (ownerId: number) =>
         walls.live.walls
-          .filter((w) => w.h >= 0.15)
-          .map(
-            (w) =>
-              `${w.e.ownerId}:${w.e.ax.toFixed(2)},${w.e.az.toFixed(2)},${w.e.bx.toFixed(2)},${w.e.bz.toFixed(2)}`
-          )
-      );
+          .filter((w) => w.e.ownerId === ownerId && w.h >= 0.15)
+          .reduce((sum, w) => sum + planLen(w.e), 0);
       for (const room of d.rooms.filter(isOpen)) {
         if (room.outline.length < 3) continue;
         // Open edges with exterior void: must mostly live
         let extVoid = 0;
-        let extLive = 0;
         for (const e of deck.edges) {
           if (e.ownerId !== room.id) continue;
           if (!deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths))
             continue;
-          extVoid++;
-          const key = `${e.ownerId}:${e.ax.toFixed(2)},${e.az.toFixed(2)},${e.bx.toFixed(2)},${e.bz.toFixed(2)}`;
-          if (liveKeys.has(key)) extLive++;
+          extVoid += planLen(e);
         }
-        if (extVoid < 4) continue;
+        if (extVoid < 8) continue;
+        const extLive = liveLen(room.id);
         expect(
           extLive / extVoid,
-          `seed ${seed} room ${room.id} open exterior live ${extLive}/${extVoid}`
+          `seed ${seed} room ${room.id} open exterior live ${extLive.toFixed(1)}/${extVoid.toFixed(1)} m`
         ).toBeGreaterThan(0.85);
       }
     }
@@ -159,17 +158,22 @@ describe('hy5 map integrity (void gate keeps walls)', () => {
     const d = generateHy5Dungeon(42, { levels: 3 });
     const deck = buildFloorDeck(d);
     let voidEdges = 0;
+    let voidLen = 0;
     let edgeLen = 0;
     for (const e of deck.edges) {
       edgeLen += Math.hypot(e.bx - e.ax, e.bz - e.az);
       if (deckEdgeTouchesVoid(e, deck.surfaces, VOID_PROBE_M, deck.paths)) {
         voidEdges++;
+        voidLen += planLen(e);
       }
     }
     const walls = buildHy5Walls(THREE as never, d, deck);
     // Doorway carve can drop a few; not half the void set
-    expect(walls.stats.liveWalls).toBeGreaterThanOrEqual(voidEdges * 0.85);
-    expect(walls.stats.liveWalls).toBeLessThanOrEqual(voidEdges + 5);
+    const liveLen = walls.live.walls
+      .filter((w) => w.h >= 0.15)
+      .reduce((sum, w) => sum + planLen(w.e), 0);
+    expect(liveLen).toBeGreaterThanOrEqual(voidLen * 0.95);
+    expect(liveLen).toBeLessThanOrEqual(voidLen + 0.01);
     expect(HY5_WALL_T).toBeCloseTo(1.875, 5); // 1.0 × HY5_XZ_SCALE
     expect(edgeLen).toBeGreaterThan(100);
     // Absolute floor — void+live must not both collapse under fat bury

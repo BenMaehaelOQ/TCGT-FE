@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Map check:** every map is tested before it is used: no connector may be blocked by a floor at a slightly different height, be too steep, or leave a room unreachable. A connector that fails is rerouted, then the layout is rerolled; the same seed still always gives the same map, but most seeds now give a different map than before. Generation takes about 0.3 s instead of 0.05 s.
+- **Walls:** a wall that would stand in another connector is thinned or cut so the way stays open, and walls are trimmed only against floors at their own height.
+- **Floors:** trees, shrubs, rocks, crates and ruins are gone, with their models and textures (about 11 MB). Shrine beacons and spawn rings stay.
+- **Map textures:** floors mix three textures in patches and walls mix two, placed by world position, so they no longer smear or visibly repeat. Added surface relief and sharper floors at a distance. Before this, floors showed one repeating texture on a first visit.
 - **Arena:** gear is out of character select and arena matches; the gear engine (`src/combat/Gear*`) stays for a separate mode.
 - **HUD:** removed the text readouts (YOU/CPU action logs, debug line, status line, key hints, chart status, "ready" note). A refused card or spell shakes instead; dev builds log the messages to the console.
 - **Character select:** spells are picked with the in-game medallions; arrows beside each preview change the fighter. On touch, medallions 1 and 2 open a spell picker, the map preview is square, and there is no Training Room button. It all fits one landscape screen: smaller previews with the arrows and deck tags outside them, and the map filling the space between.

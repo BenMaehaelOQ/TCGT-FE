@@ -37,7 +37,7 @@ import {
   freeRimGradeBand,
   maxFreeRunEdgePitchDeg,
 } from './grade';
-import { snapFreeRimsPastOutlines } from './freeRim';
+import { levelUntilClearOfPads, snapFreeRimsPastOutlines } from './freeRim';
 
 /**
  * Densify: curved center→freeRim tails (Hermite G1 into free-run) + Catmull
@@ -168,9 +168,26 @@ export function buildCorridorPath(
   let g1 = sp.gradeT1 ?? 1;
   /** When edge pitch fails, force a gentler center tan next pass. */
   let tanCCap = MAX_WALK_SLOPE_TAN;
+  const outlineOf = (id: number | undefined) =>
+    d.rooms?.find((r) => r.id === id && r.kind === 'open')?.outline;
+  const padA = outlineOf(c.linkA);
+  const padB = outlineOf(c.linkB);
+  /** FreeRim band, held level until the full width is clear of both pads. */
+  const gradeBand = (
+    ...args: Parameters<typeof freeRimGradeBand>
+  ): { g0: number; g1: number } =>
+    levelUntilClearOfPads(
+      args[0],
+      args[1],
+      args[2],
+      freeRimGradeBand(...args),
+      hw,
+      padA,
+      padB
+    );
 
   for (let pass = 0; pass < 8; pass++) {
-    ({ g0, g1 } = freeRimGradeBand(
+    ({ g0, g1 } = gradeBand(
       spine,
       cumArr,
       centerRun,
@@ -205,7 +222,7 @@ export function buildCorridorPath(
   }
 
   // Final grade band on the shaped spine (stations always match g0/g1)
-  ({ g0, g1 } = freeRimGradeBand(
+  ({ g0, g1 } = gradeBand(
     spine,
     cumArr,
     centerRun,
@@ -244,7 +261,7 @@ export function buildCorridorPath(
     if (edgePitch <= MAX_WALK_SLOPE_DEG + 0.75) break;
 
     // Re-lock freeRim after prior reshape (spine moved; fractions may drift)
-    ({ g0, g1 } = freeRimGradeBand(
+    ({ g0, g1 } = gradeBand(
       spine,
       cumArr,
       centerRun,
@@ -271,7 +288,7 @@ export function buildCorridorPath(
       spine = next;
       cumArr = prefixArc(spine);
       centerRun = Math.max(cumArr[cumArr.length - 1]!, 1e-9);
-      ({ g0, g1 } = freeRimGradeBand(
+      ({ g0, g1 } = gradeBand(
         spine,
         cumArr,
         centerRun,

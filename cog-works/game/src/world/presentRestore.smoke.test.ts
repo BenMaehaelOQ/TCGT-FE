@@ -9,7 +9,7 @@ describe('present restore smoke', () => {
     await initMeshCollision();
   });
 
-  it('has floor + wall meshes, skybox urls, and floor props', () => {
+  it('has floor + wall meshes, skybox urls, and nothing else on the floor', () => {
     const d = generateDungeon(42);
     const root = buildArenaMesh(d);
     const floor = root.getObjectByName('hy5-arena-floor') as { isMesh?: boolean; userData: { losShell?: boolean } } | undefined;
@@ -23,9 +23,8 @@ describe('present restore smoke', () => {
     expect(pal.skybox).toContain('sky_equirect');
     expect(pal.textures?.wall).toBeTruthy();
     expect(pal.textures?.grass).toBeTruthy();
-    expect(root.getObjectByName('arena-structures')).toBeTruthy();
-    const structs = root.getObjectByName('arena-structures')!;
-    expect(structs.children.length).toBeGreaterThan(5);
+    // Floor, walls, two shrine beacons (light + orb) and two spawn rings
+    expect(root.children).toHaveLength(8);
     disposeArenaMesh(root);
   });
 });

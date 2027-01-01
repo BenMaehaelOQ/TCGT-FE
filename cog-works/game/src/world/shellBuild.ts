@@ -3,39 +3,20 @@
  * Single entry: buildArenaMesh / disposeArenaMesh.
  */
 import * as THREE from 'three';
-import {
-  CELL_SIZE,
-  GRID_H,
-  GRID_W,
-  HALF_D,
-  HALF_W,
-  Tile,
-  cellIndex,
-  type DungeonMap,
-  type TileId,
-} from './dungeonTypes';
+import type { DungeonMap } from './dungeonTypes';
 import { makeShellBucket } from './shellMesh';
 import { appendWalkPadFloorToShell } from './shellFloorPads';
 import { ensureWalkableUnderShellLips } from './shellWalkExpand';
-import {
-  createCliffMaterial,
-  ensureVisibleMeshes,
-  notifyTextureReady,
-} from './biomeBlendMaterial';
+import { createSurfaceMaterial, notifyTextureReady } from './surfaceMaterial';
 import {
   getMapPalette,
   paletteForSeed,
   type MapPalette,
 } from './mapPalette';
-import { mulberry32 } from './rng';
-import { placeStructures } from './placeStructures';
 import {
   countArenaTris,
   logArenaBudget,
 } from './presentationBudget';
-import { FLORA_CATALOG, floraAllowed } from './structureCatalog';
-import { applyPropAlbedo } from './propMaterials';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { extrudeAlongWallFreePlan } from './shellPaths';
 import {
   buildSurfaceCollisionWorld,
@@ -49,7 +30,7 @@ import { buildTrainingRoomArena, isTrainingRoomMap } from './trainingRoom';
 const texLoader = new THREE.TextureLoader();
 const texCache = new Map<string, THREE.Texture>();
 /** Target mean luminance (0–255) after normalize — keep floors readable under ACES. */
-const ALBEDO_TARGET_LUM = 170;
+const ALBEDO_TARGET_LUM = 120;
 
 function loadAlbedo(url: string | undefined): THREE.Texture | null {
   if (!url) return null;
@@ -69,7 +50,6 @@ function loadAlbedo(url: string | undefined): THREE.Texture | null {
   );
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1.15, 1.15);
   texCache.set(url, t);
   return t;
 }
@@ -167,7 +147,6 @@ export function buildArenaMesh(
       loadAlbedo,
       addShrineBeacon,
       addSpawnRing,
-      scatterFlora,
     });
     if (hy5Root) return hy5Root;
     console.warn('[arena] hy5 mesh failed — empty arena');
@@ -227,12 +206,12 @@ export function buildArenaMesh(
   addShellMesh(
     wallBucket,
     'arena-shell-wall',
-    createCliffMaterial(loadAlbedo, pal, { preferWall: true })
+    createSurfaceMaterial(loadAlbedo, pal, 'wall')
   );
   addShellMesh(
     cliffBucket,
     'arena-shell-cliff',
-    createCliffMaterial(loadAlbedo, pal, { preferWall: false })
+    createSurfaceMaterial(loadAlbedo, pal, 'cliff')
   );
   // Compatibility name for tools that look for arena-shell
   if (cliffBucket.indices.length || wallBucket.indices.length) {
@@ -245,12 +224,6 @@ export function buildArenaMesh(
   addShrineBeacon(root, dungeon.fireCenter, pal.accents.shrineFire, 'fire');
   addSpawnRing(root, dungeon.playerSpawn, pal.accents.spawnPlayer);
   addSpawnRing(root, dungeon.opponentSpawn, pal.accents.spawnRival);
-
-  scatterFlora(root, dungeon, pal);
-  placeStructures(root, dungeon, pal);
-
-  // Restraint: every face paints at least readable grey (no black unloaded maps)
-  ensureVisibleMeshes(root);
 
   // Shell wall (skirts + pads) + cliffs = surface collision terrain
   // Same WallPanel[] as extrude bake — no second free-plan sample (review #8)
@@ -270,200 +243,6 @@ export function buildArenaMesh(
 /** @deprecated use paletteForSeed / getMapPalette */
 export function defaultArenaPalette(): MapPalette {
   return getMapPalette('abyss_tide');
-}
-
-const floraLoader = new GLTFLoader();
-const floraProtoCache = new Map<string, THREE.Object3D>();
-
-function loadFloraProto(url: string): Promise<THREE.Object3D | null> {
-  if (typeof document === 'undefined') return Promise.resolve(null);
-  const hit = floraProtoCache.get(url);
-  if (hit) return Promise.resolve(hit);
-  return new Promise((resolve) => {
-    floraLoader.load(
-      url,
-      (gltf) => {
-        const root = gltf.scene;
-        root.traverse((o) => {
-          const m = o as THREE.Mesh;
-          if (m.isMesh) {
-            m.castShadow = false;
-            m.receiveShadow = false;
-          }
-        });
-        floraProtoCache.set(url, root);
-        resolve(root);
-      },
-      undefined,
-      () => resolve(null)
-    );
-  });
-}
-
-/**
- * Seed-stable trees + shrubs on room/hall edges.
- * Prefer Meshy lowpoly tree GLBs when present; else procedural trunk/canopy.
- */
-function scatterFlora(
-  root: THREE.Group,
-  dungeon: DungeonMap,
-  pal: MapPalette
-): void {
-  const rng = mulberry32((dungeon.seed ^ 0x9e3779b9) >>> 0);
-  const shrubGeo = new THREE.SphereGeometry(0.35, 8, 6);
-  const shrubMat = new THREE.MeshStandardMaterial({
-    color: pal.flora.shrub,
-    roughness: 0.9,
-    metalness: 0.02,
-  });
-  const shrubs: THREE.Matrix4[] = [];
-  const dummy = new THREE.Object3D();
-
-  const px = dungeon.playerSpawn.x;
-  const pz = dungeon.playerSpawn.z;
-  const ox = dungeon.opponentSpawn.x;
-  const oz = dungeon.opponentSpawn.z;
-  const nearSpawn = (x: number, z: number) =>
-    Math.hypot(x - px, z - pz) < CELL_SIZE * 2.2 ||
-    Math.hypot(x - ox, z - oz) < CELL_SIZE * 2.2;
-
-  type TreeSpot = { x: number; y: number; z: number; rotY: number; scale: number };
-  const treeSpots: TreeSpot[] = [];
-
-  for (let gz = 0; gz < GRID_H; gz++) {
-    for (let gx = 0; gx < GRID_W; gx++) {
-      const i = cellIndex(gx, gz);
-      const tile = dungeon.tiles[i] as TileId;
-      if (tile !== Tile.Room && tile !== Tile.Hall) continue;
-      const x = -HALF_W + (gx + 0.5) * CELL_SIZE;
-      const z = -HALF_D + (gz + 0.5) * CELL_SIZE;
-      if (nearSpawn(x, z)) continue;
-      const fy = dungeon.floorHeights[i] ?? 0;
-
-      let wallN = 0;
-      for (const [dx, dz] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ] as const) {
-        const nx = gx + dx;
-        const nz = gz + dz;
-        if (nx < 0 || nz < 0 || nx >= GRID_W || nz >= GRID_H) {
-          wallN++;
-          continue;
-        }
-        const nt = dungeon.tiles[cellIndex(nx, nz)] as TileId;
-        if (nt === Tile.Wall || nt === Tile.Pillar) wallN++;
-      }
-      const edge = wallN > 0;
-      // Sparse canopy — fewer, larger trees (lush only for Meshy trees)
-      const allowTrees = floraAllowed(pal.surfaceBias);
-      const treeChance = allowTrees ? (edge ? 0.1 : 0.018) : 0;
-      const shrubChance = edge ? 0.22 : 0.05;
-
-      if (tile === Tile.Room && rng() < treeChance) {
-        const scale = 1.35 + rng() * 0.75;
-        treeSpots.push({
-          x: x + (rng() - 0.5) * 0.4,
-          y: fy,
-          z: z + (rng() - 0.5) * 0.4,
-          rotY: rng() * Math.PI * 2,
-          scale,
-        });
-      } else if (rng() < shrubChance) {
-        const s = 0.55 + rng() * 0.55;
-        dummy.position.set(
-          x + (rng() - 0.5) * 0.5,
-          fy + 0.28 * s,
-          z + (rng() - 0.5) * 0.5
-        );
-        dummy.scale.set(s, s * 0.85, s);
-        dummy.rotation.set(0, rng() * Math.PI * 2, 0);
-        dummy.updateMatrix();
-        shrubs.push(dummy.matrix.clone());
-      }
-    }
-  }
-
-  if (shrubs.length) {
-    const mesh = new THREE.InstancedMesh(shrubGeo, shrubMat, shrubs.length);
-    mesh.name = 'flora-shrubs';
-    mesh.castShadow = false;
-    shrubs.forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.instanceMatrix.needsUpdate = true;
-    root.add(mesh);
-  }
-
-  // Trees: try Meshy GLBs async; procedural fallback immediately so map isn't bare
-  const trunkGeo = new THREE.CylinderGeometry(0.12, 0.18, 1, 8);
-  const canopyGeo = new THREE.ConeGeometry(0.55, 1.1, 9);
-  const trunkMat = new THREE.MeshStandardMaterial({
-    color: pal.flora.trunk,
-    roughness: 0.92,
-  });
-  const canopyMat = new THREE.MeshStandardMaterial({
-    color: pal.flora.canopy,
-    roughness: 0.85,
-  });
-  const trunks: THREE.Matrix4[] = [];
-  const canopies: THREE.Matrix4[] = [];
-  for (const t of treeSpots) {
-    const h = 1.1 + t.scale * 0.6;
-    dummy.position.set(t.x, t.y + h * 0.5, t.z);
-    dummy.scale.set(t.scale, h, t.scale);
-    dummy.rotation.set(0, t.rotY, 0);
-    dummy.updateMatrix();
-    trunks.push(dummy.matrix.clone());
-    dummy.position.y = t.y + h + 0.35 * t.scale;
-    dummy.scale.set(t.scale * 1.1, t.scale, t.scale * 1.1);
-    dummy.updateMatrix();
-    canopies.push(dummy.matrix.clone());
-  }
-  let procTrunk: THREE.InstancedMesh | null = null;
-  let procCanopy: THREE.InstancedMesh | null = null;
-  if (trunks.length) {
-    procTrunk = new THREE.InstancedMesh(trunkGeo, trunkMat, trunks.length);
-    procTrunk.name = 'flora-trunks';
-    procTrunk.castShadow = false;
-    trunks.forEach((m, i) => procTrunk!.setMatrixAt(i, m));
-    procTrunk.instanceMatrix.needsUpdate = true;
-    root.add(procTrunk);
-  }
-  if (canopies.length) {
-    procCanopy = new THREE.InstancedMesh(canopyGeo, canopyMat, canopies.length);
-    procCanopy.name = 'flora-canopy';
-    procCanopy.castShadow = false;
-    canopies.forEach((m, i) => procCanopy!.setMatrixAt(i, m));
-    procCanopy.instanceMatrix.needsUpdate = true;
-    root.add(procCanopy);
-  }
-
-  // Upgrade to Meshy trees when files exist
-  void (async () => {
-    const pine = await loadFloraProto(FLORA_CATALOG.tree_pine);
-    const oak = await loadFloraProto(FLORA_CATALOG.tree_oak);
-    if (!pine && !oak) return;
-    const group = new THREE.Group();
-    group.name = 'flora-meshy-trees';
-    for (let i = 0; i < treeSpots.length; i++) {
-      const t = treeSpots[i]!;
-      const proto = (i % 2 === 0 ? pine : oak) ?? pine ?? oak;
-      if (!proto) continue;
-      const clone = proto.clone(true);
-      clone.position.set(t.x, t.y, t.z);
-      clone.rotation.y = t.rotY;
-      clone.scale.setScalar(t.scale * 2.85);
-      applyPropAlbedo(clone, pal.id, i % 2 === 0 ? 'tree_pine' : 'tree_oak');
-      group.add(clone);
-    }
-    if (group.children.length) {
-      root.add(group);
-      // Hide procedural stand-ins once real trees land
-      if (procTrunk) procTrunk.visible = false;
-      if (procCanopy) procCanopy.visible = false;
-    }
-  })();
 }
 
 function addShrineBeacon(
