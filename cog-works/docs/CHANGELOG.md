@@ -8,6 +8,7 @@ site as it was then.
 ### Staked swaps and success messages
 - **Staked swaps have a minimum.** `swapStake` and `batchSwapStake` take a new `minCardsOut`, and the swap page fills it from
   a live quote less your slippage tolerance. Older local chains need a fresh start, because the contract changed.
+- **Card types** on the mint page are Creature, Consumable and Counter only.
 - **Success means success.** Staking, unstaking, wrapping, claiming, approving and forging show an error when the
   transaction reverts. They used to report it as done.
 

@@ -69,7 +69,7 @@ export const CARD_PARTS: Record<string, PartSchema> = {
       type: {
         label: 'Type',
         type: 'select',
-        options: ['Creature', 'Spell', 'Artifact', 'Enchantment', 'Land', 'Hero', 'Token'],
+        options: ['Creature', 'Consumable', 'Counter'],
       },
       level: { label: 'Level', type: 'number', min: 1, max: 20 },
     },
