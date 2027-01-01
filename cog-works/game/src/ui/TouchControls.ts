@@ -6,7 +6,7 @@ import { stickAxis } from '../input/joystick';
 import type { HudLoadoutSlot } from './GameHUD';
 import { ELEMENT_GLOW, touchIcon } from './touchIcons';
 
-const STICK_RADIUS = 52;
+const STICK_RADIUS = 39;
 
 export interface TouchControlsModel {
   loadout: [HudLoadoutSlot, HudLoadoutSlot];
@@ -17,7 +17,8 @@ export interface TouchControlsModel {
 }
 
 /**
- * On-screen controls for touch devices: movement stick with ward (left),
+ * On-screen controls for touch devices: movement stick with ward and the
+ * hand's card medallions around it (left),
  * spells (bottom centre), camera stick with melee, jump, dodge and crouch
  * around it (right). Dragging the open canvas also looks around.
  * Elements are built once — a held button must survive HUD repaints.

@@ -16,7 +16,8 @@ const TITLE_H = 28;
 
 /**
  * Vertical hand on the right — full WavesCard renders spanning screen height.
- * Touch: round medallions showing only the card art.
+ * Touch: round medallions showing only the card art, fanned around the
+ * movement stick by CSS.
  */
 export class HandPanel {
   readonly root: HTMLElement;
@@ -78,7 +79,7 @@ export class HandPanel {
   private recomputeWidth(): void {
     if (isTouchDevice()) {
       const size = Math.round(window.innerHeight * 0.12);
-      this.setWidth(Math.min(59, Math.max(39, size)), 20);
+      this.setWidth(Math.min(59, Math.max(39, size)), 0);
       return;
     }
     const chrome = PAD_Y * 2 + TITLE_H;
@@ -90,12 +91,14 @@ export class HandPanel {
       Math.floor(slotH * (3 / 4)),
       Math.floor(window.innerWidth * 0.28)
     );
-    this.setWidth(Math.max(110, width), 26);
+    const card = Math.max(110, width);
+    this.setWidth(card, card + 26);
   }
 
-  private setWidth(width: number, margin: number): void {
+  /** `rail`: how much of the right edge the hand takes up. */
+  private setWidth(width: number, rail: number): void {
     this.width = width;
-    document.body.style.setProperty('--hand-rail-w', `${width + margin}px`);
+    document.body.style.setProperty('--hand-rail-w', `${rail}px`);
     this.root.style.setProperty('--hand-card-w', `${this.width}px`);
     this.root.style.setProperty('--hand-gap', `${GAP_PX}px`);
   }

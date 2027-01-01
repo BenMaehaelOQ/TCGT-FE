@@ -4,10 +4,10 @@
 
 - **Arena:** gear is out of character select and arena matches; the gear engine (`src/combat/Gear*`) stays for a separate mode.
 - **HUD:** removed the text readouts (YOU/CPU action logs, debug line, status line, key hints, chart status, "ready" note). A refused card or spell shakes instead; dev builds log the messages to the console.
-- **Character select:** spells are picked with the in-game medallions; arrows beside each preview change the fighter. On touch, medallions 1 and 2 open a spell picker, the map preview is square, and there is no Training Room button.
+- **Character select:** spells are picked with the in-game medallions; arrows beside each preview change the fighter. On touch, medallions 1 and 2 open a spell picker, the map preview is square, and there is no Training Room button. It all fits one landscape screen: smaller previews with the arrows and deck tags outside them, and the map filling the space between.
 - **Loading:** a loading screen after character select brings in both fighters, every animation, the deck's summons and the spell props before the match opens.
 - **Walls:** fast moves are checked in short steps, so a blast can't carry a fighter into a wall at low frame rates.
-- **Touch:** landscape only (locked where the browser allows, otherwise a rotate screen), movement stick with ward, camera stick with melee, jump, dodge and crouch around it, spells bottom centre, cards as art medallions (tap to summon). Pushing or dragging up looks up. Matches run fullscreen where the browser allows, and leave it on pause. Buttons are engraved medallions with a symbol per element. `?touch=1` forces the touch UI on desktop.
+- **Touch:** landscape only (locked where the browser allows, otherwise a rotate screen), movement stick with ward and the hand around it, camera stick with melee, jump, dodge and crouch around it, spells bottom centre, cards as art medallions (tap to summon). Pushing or dragging up looks up. Matches run fullscreen where the browser allows, and leave it on pause. Buttons are engraved medallions with a symbol per element. `?touch=1` forces the touch UI on desktop.
 - **Plant:** `sampleFloorHeight` without `bodyY` no longer rejects decks more than 14m below a synthesized body Y.
 - **Y store:** grounded walk steps inside `MESH_STEP_BUDGET` stay grounded and seat; tight stick remains for continuous contact.
 - **Typecheck:** ship `tsc` is green (hy4 toy THREE surface, unused locals, test fixtures).

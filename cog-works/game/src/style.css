@@ -2035,6 +2035,8 @@ kbd {
 }
 
 .touch {
+  /* Stick centre, measured in from its corner */
+  --stick-in: 72px;
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -2086,15 +2088,15 @@ kbd {
   touch-action: none;
 }
 
-/* Camera stick: same thing, mirrored beside the hand */
+/* Camera stick: same thing, mirrored */
 .tc-stick-zone.tc-look {
   left: auto;
-  right: calc(var(--hand-rail-w, 110px) + var(--safe-r));
-  width: 26vw;
+  right: var(--safe-r);
+  width: 32vw;
 }
 
 .tc-look .tc-stick {
-  left: calc(100% - 78px);
+  left: calc(100% - var(--stick-in));
 }
 
 .tc-look .tc-icon {
@@ -2107,11 +2109,11 @@ kbd {
 
 .tc-stick {
   position: absolute;
-  left: calc(var(--safe-l) + 84px);
-  top: calc(100% - 84px - var(--safe-b));
-  width: 120px;
-  height: 120px;
-  margin: -60px 0 0 -60px;
+  left: calc(var(--safe-l) + var(--stick-in));
+  top: calc(100% - var(--stick-in) - var(--safe-b));
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
   border-radius: 50%;
   background: radial-gradient(rgba(10, 17, 25, 0.67), rgba(10, 17, 25, 0.87));
   box-shadow:
@@ -2135,7 +2137,7 @@ kbd {
 
 .tc-knob {
   position: absolute;
-  inset: 36px;
+  inset: 27px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 32%, #f0dc9a, #8a7340);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
@@ -2243,20 +2245,21 @@ kbd {
 
 /* Buttons fan around a stick: --a is the angle, 0 = right, 90deg = up */
 .tc-arc {
-  --arc-r: 92px;
+  --arc-r: 86px;
   --btn: 39px;
   position: absolute;
-  bottom: calc(84px + var(--safe-b));
+  bottom: calc(var(--stick-in) + var(--safe-b));
   width: 0;
   height: 0;
 }
 
 .tc-arc-move {
-  left: calc(84px + var(--safe-l));
+  --arc-r: 92px;
+  left: calc(var(--stick-in) + var(--safe-l));
 }
 
 .tc-arc-look {
-  right: calc(var(--hand-rail-w, 110px) + 78px + var(--safe-r));
+  right: calc(var(--stick-in) + var(--safe-r));
 }
 
 #touch-controls .tc-arc > button {
@@ -2269,23 +2272,23 @@ kbd {
 
 #touch-controls [data-ward] {
   --lo: #8fd0ff;
-  --a: 55deg;
+  --a: 102deg;
 }
 
 #touch-controls [data-dodge] {
-  --a: 124deg;
+  --a: 134deg;
 }
 
 #touch-controls [data-crouch] {
-  --a: 52deg;
+  --a: 62deg;
 }
 
 #touch-controls [data-melee] {
-  --a: 88deg;
+  --a: 98deg;
 }
 
 #touch-controls [data-jump] {
-  --a: 160deg;
+  --a: 170deg;
 }
 
 .tc-spell.pressed,
@@ -2332,22 +2335,42 @@ kbd {
   display: none;
 }
 
-/* Cards: art-only medallions, tap to summon */
+/* Cards: art-only medallions around the movement stick, tap to summon */
 .touch #hand-panel {
-  right: var(--safe-r);
-  width: var(--hand-rail-w);
+  top: auto;
+  right: auto;
+  left: calc(var(--stick-in) + var(--safe-l));
+  bottom: calc(var(--stick-in) + var(--safe-b));
+  z-index: 5; /* above the stick's touch zone */
+  display: block;
+  width: 0;
+  height: 0;
   padding: 0;
 }
 
 .touch .hand-panel-list {
-  justify-content: center;
-  gap: 24px;
+  display: block;
+  overflow: visible;
   padding: 0;
 }
 
 .touch .hand-slot {
-  flex: 0 0 auto;
-  justify-content: center;
+  --arc-r: 96px;
+  position: absolute;
+  left: calc(cos(var(--a)) * var(--arc-r) - var(--hand-card-w) / 2);
+  top: calc(sin(var(--a)) * var(--arc-r) * -1 - var(--hand-card-w) / 2);
+}
+
+.touch .hand-slot:nth-child(1) {
+  --a: 64deg;
+}
+
+.touch .hand-slot:nth-child(2) {
+  --a: 26deg;
+}
+
+.touch .hand-slot:nth-child(3) {
+  --a: -12deg;
 }
 
 .hand-slot-body.hand-med {
@@ -2434,18 +2457,118 @@ kbd {
   overflow: auto;
 }
 
-/* Character select: scrolls, with the enter button always in reach */
+/* Character select: one landscape screen; scrolls only if it can't fit */
 .touch #enter-overlay {
   justify-content: flex-start;
   overflow: hidden auto;
   touch-action: pan-y;
+  padding-top: 0.5rem;
   padding-left: calc(0.75rem + var(--safe-l));
   padding-right: calc(0.75rem + var(--safe-r));
   padding-bottom: 0;
 }
 
 .touch .char-select {
+  flex: 1 0 auto;
+  height: 100%;
+  min-height: 300px;
   max-height: none;
+  gap: 0.4rem;
+}
+
+.touch .cs-duel {
+  flex: 1 1 0;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* Preview in the middle, arrows and deck tag in the gutters beside it */
+.touch .cs-dossier {
+  --pv: min(30.7vh, 293px);
+  --out: 34px;
+  --in: 62px;
+  flex: none;
+  align-self: flex-start;
+  width: calc(var(--pv) + var(--out) + var(--in));
+  max-width: none;
+  gap: 0;
+  padding-top: 8px;
+}
+
+.touch .cs-preview-stage {
+  width: var(--pv);
+  max-height: none;
+  margin: 0 var(--in) 0 var(--out);
+  overflow: visible;
+}
+
+.touch .cs-dossier-rival .cs-preview-stage {
+  margin: 0 var(--out) 0 var(--in);
+}
+
+.touch .cs-dossier-body {
+  border-top: 0;
+  overflow: visible;
+}
+
+.touch .cs-model-arrow {
+  padding: 8px 1px;
+}
+
+.touch .cs-model-arrow.is-prev {
+  right: 100%;
+  left: auto;
+}
+
+.touch .cs-model-arrow.is-next {
+  right: auto;
+  left: 100%;
+}
+
+/* Map takes whatever the two sides and the controls leave */
+.touch .cs-chart {
+  flex: 1 1 0;
+  order: 0;
+  align-self: stretch;
+  display: grid;
+  grid-template: 'floors map map legend' minmax(0, 1fr) 'seed seed cpu cpu' auto / 52px 1.6fr 1fr 52px;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 6px;
+}
+
+.touch .cs-chart-head,
+.touch .cs-chart-floor-status {
+  display: none;
+}
+
+.touch .cs-chart-floors {
+  grid-area: floors;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.touch .cs-floor-chip {
+  padding: 0.5rem 0.3rem;
+}
+
+.touch .cs-chart-legend {
+  grid-area: legend;
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.touch .cs-chart-seed {
+  grid-area: seed;
+}
+
+.touch .cs-chart-cpu {
+  grid-area: cpu;
+  margin: 0;
 }
 
 .touch .cs-nav-hint,
@@ -2469,7 +2592,6 @@ kbd {
   }
 
   .tc-arc {
-    --arc-r: 90px;
     --btn: 34px;
   }
 
@@ -2478,10 +2600,11 @@ kbd {
   }
 }
 
-/* Small previews: just the label, so it doesn't cover the face */
+/* Just the label, outside the preview on the side facing the map */
 .touch .cs-deck-tag {
-  top: 0.4rem;
-  right: 0.4rem;
+  top: 0;
+  right: auto;
+  left: calc(100% + 4px);
   width: auto;
   height: auto;
 }
@@ -2494,10 +2617,13 @@ kbd {
   position: static;
   display: block;
   transform: none;
-  width: 3.9rem;
+  width: 54px;
+  box-sizing: border-box;
+  padding: 2px;
+  font-size: 7px;
   white-space: normal;
   text-align: center;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .touch .cs-deck-dot {
@@ -2513,7 +2639,8 @@ kbd {
 }
 
 .touch .cs-dossier-rival .cs-deck-tag {
-  left: 0.4rem;
+  left: auto;
+  right: calc(100% + 4px);
 }
 
 /* Fighter arrows either side of the preview */
@@ -2699,8 +2826,8 @@ kbd {
 .touch .cs-slots {
   display: flex;
   justify-content: center;
-  gap: 2.4rem;
-  padding: 0.7rem 0 1rem;
+  gap: 1.9rem;
+  padding: 0.5rem 0 0.8rem;
 }
 
 .touch .cs-dossier-body .cs-field,
@@ -2709,8 +2836,8 @@ kbd {
 }
 
 .touch .cs-slots .cs-med {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   font-size: 9px;
 }
 
@@ -2776,16 +2903,45 @@ kbd {
   font-size: 10px;
 }
 
-/* Touch: square map, small enough to see whole above the enter button */
+/* Touch: the largest square that fits the space the grid gives it */
 .touch .cs-chart-map-wrap {
-  width: min(100%, 48vh);
-  aspect-ratio: 1 / 1;
-  box-sizing: border-box;
+  grid-area: map;
+  container-type: size;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .touch .cs-chart-map {
-  width: 100% !important;
-  height: 100% !important;
+  width: min(100cqw, 100cqh) !important;
+  height: min(100cqw, 100cqh) !important;
+}
+
+/* Narrow phones: the map needs the full width, so its labels stack */
+@media (max-width: 760px) {
+  .touch .cs-chart {
+    grid-template: 'floors' auto 'map' minmax(0, 1fr) 'legend' auto 'seed' auto 'cpu' auto / minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .touch .cs-chart-floors,
+  .touch .cs-chart-legend {
+    flex-direction: row;
+  }
+
+  .touch .cs-chart-legend {
+    gap: 0.4rem;
+  }
+
+  .touch .cs-leg {
+    letter-spacing: 0;
+  }
+
+  .touch .cs-floor-chip {
+    padding: 0.3rem 0.6rem;
+  }
 }
 
 @media (orientation: portrait) {
