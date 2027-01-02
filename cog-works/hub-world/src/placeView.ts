@@ -8,18 +8,22 @@ import {
   AREAS,
   BUILDINGS,
   CANOPIES,
+  CLIFF,
+  DOOR,
   HALF,
   LAND,
   PADS,
   RAMPS,
   ROADS,
   SEA_Y,
+  TRAIL,
   TREES,
+  WHIRLPOOL,
   isInside,
   landAt,
   type Building,
-  type Solid,
 } from './layout';
+import { topAt } from './physics';
 
 const HAZE = 0xcfe4ee;
 /** Width of one piece of wall, with its door or window. */
@@ -58,6 +62,8 @@ const AREA_COLOR: Record<string, string> = {
   lot: '#55565c',
   pool: '#4cc4dc',
 };
+
+const TRAIL_COLOR = '#b0623f';
 
 /** Everything flat, in one picture of the whole place. */
 function groundTexture(): THREE.Texture {
@@ -116,6 +122,7 @@ function groundTexture(): THREE.Texture {
       }
     }
     for (const r of ROADS) if (r.kind === 'path') stroke(r, r.width, '#cfc3ac');
+    stroke(TRAIL, TRAIL.width, TRAIL_COLOR);
     for (const r of ROADS) if (r.kind === 'road') stroke(r, r.width + 1.2, '#c9c2b2');
     for (const r of aisles) stroke(r, r.width, '#4b4c52');
     for (const r of ROADS) if (r.kind === 'road') stroke(r, r.width, '#3f4046');
@@ -305,6 +312,8 @@ function createBuildings(): THREE.Object3D[] {
         [u[0], 0, u[1], 1],
         tint
       );
+      // Cut off by the edge of the map: the cliff is already there
+      if (Math.min(Math.abs(ax), Math.abs(bx)) >= HALF || Math.min(Math.abs(az), Math.abs(bz)) >= HALF) return;
       plain.quad(
         [[ax, b.level - ROOTS, az], [bx, b.level - ROOTS, bz], [bx, b.level, bz], [ax, b.level, az]],
         [0, 0, 1, 1],
@@ -337,12 +346,8 @@ function createBuildings(): THREE.Object3D[] {
 function createRamps(): THREE.Object3D[] {
   const sides = new Faces();
   const tops = new Faces();
-  const at = (s: Solid) => (x: number, z: number) => {
-    const { x0, z0, y0, dx, dz, length } = s.slope!;
-    return y0 + ((s.top - y0) * ((x - x0) * dx + (z - z0) * dz)) / length;
-  };
   for (const r of RAMPS) {
-    const h = at(r);
+    const h = (x: number, z: number) => topAt(r, x, z);
     eachSide(r.points, (ax, az, bx, bz) =>
       sides.quad(
         [[ax, landAt(ax, az) - 1, az], [bx, landAt(bx, bz) - 1, bz], [bx, h(bx, bz), bz], [ax, h(ax, az), az]],
@@ -363,6 +368,86 @@ function createRamps(): THREE.Object3D[] {
     sides.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })),
     tops.mesh(new THREE.MeshLambertMaterial({ map: stripes, vertexColors: true })),
   ];
+}
+
+/** The lava shelf with the end of the path, and the whirlpool in its cove. */
+function createCliff(): { parts: THREE.Object3D[]; update: (time: number) => void } {
+  const sides = new Faces();
+  const tops = new Faces();
+  const path = new Faces();
+  for (const s of CLIFF) {
+    const h = (x: number, z: number) => topAt(s, x, z);
+    eachSide(s.points, (ax, az, bx, bz, length) => {
+      // Broken up, so a long wall does not look poured
+      const n = Math.max(1, Math.round(length / 4));
+      for (let i = 0; i < n; i++) {
+        const at = (t: number, y?: number): Triple => {
+          const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
+          return [x, y ?? h(x, z), z];
+        };
+        const [t0, t1] = [i / n, (i + 1) / n];
+        sides.quad([at(t0, SEA_Y - 5), at(t1, SEA_Y - 5), at(t1), at(t0)], [0, 0, 1, 1], [0x3a322c, 0x463b33, 0x322c28][i % 3]!);
+      }
+    });
+    addTop(tops, s.points, h, 0xffffff);
+    const { points, width } = TRAIL;
+    for (let i = 2; i < points.length; i += 2) {
+      const [ax, az, bx, bz] = points.slice(i - 2, i + 2) as [number, number, number, number];
+      if (!isInside(s.points, (ax + bx) / 2, (az + bz) / 2)) continue;
+      const l = Math.hypot(bx - ax, bz - az) * 2;
+      const [ox, oz] = [((bz - az) * width) / l, (-(bx - ax) * width) / l];
+      const at = (x: number, z: number): Triple => [x, h(x, z) + 0.06, z];
+      path.quad([at(ax + ox, az + oz), at(bx + ox, bz + oz), at(bx - ox, bz - oz), at(ax - ox, az - oz)], [0, 0, 1, 1], new THREE.Color(TRAIL_COLOR).getHex());
+    }
+  }
+  const lava = paint(256, 256, (c) => {
+    c.fillStyle = '#453c37';
+    c.fillRect(0, 0, 256, 256);
+    const roll = dice(5);
+    for (let i = 0; i < 260; i++) {
+      c.fillStyle = ['#574b43', '#352e2b', '#64564b'][i % 3]!;
+      c.fillRect(roll() * 256, roll() * 256, 4 + roll() * 18, 3 + roll() * 8);
+    }
+  });
+  lava.wrapT = THREE.RepeatWrapping;
+
+  const pool = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: /* glsl */ `varying vec2 vAt;
+void main() {
+  vAt = uv * 2.0 - 1.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`,
+    fragmentShader: /* glsl */ `varying vec2 vAt;
+uniform float uTime;
+void main() {
+  float r = length(vAt);
+  float turn = atan(vAt.y, vAt.x);
+  // Arms that wind tighter and run faster toward the middle
+  float arms = sin(turn * 4.0 + 9.0 * log(r + 0.06) + uTime * 3.0);
+  float fine = sin(turn * 11.0 + 16.0 * log(r + 0.06) + uTime * 5.0);
+  float foam = smoothstep(0.35, 0.95, arms * 0.75 + fine * 0.35) * smoothstep(0.1, 0.35, r);
+  vec3 c = mix(vec3(0.01, 0.06, 0.12), vec3(0.08, 0.42, 0.55), smoothstep(0.05, 0.9, r));
+  c = mix(c, vec3(0.92, 0.98, 1.0), foam);
+  gl_FragColor = vec4(c, 1.0 - smoothstep(0.82, 1.0, r));
+  #include <colorspace_fragment>
+}`,
+  });
+  const whirl = new THREE.Mesh(new THREE.PlaneGeometry(WHIRLPOOL.r * 2, WHIRLPOOL.r * 2).rotateX(-Math.PI / 2), pool);
+  whirl.position.set(WHIRLPOOL.x, SEA_Y + 0.4, WHIRLPOOL.z);
+  return {
+    parts: [
+      sides.mesh(new THREE.MeshLambertMaterial({ vertexColors: true })),
+      tops.mesh(new THREE.MeshLambertMaterial({ map: lava, vertexColors: true })),
+      path.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })),
+      whirl,
+    ],
+    update(time) {
+      pool.uniforms.uTime!.value = time;
+    },
+  };
 }
 
 interface Spot {
@@ -393,6 +478,22 @@ function board(wide: number, high: number, face: THREE.Material): THREE.Group {
   return group;
 }
 
+/** A wooden name plate. */
+const plate = (big: string, small: string) =>
+  paint(1024, 256, (c) => {
+    c.fillStyle = '#4a3222';
+    c.fillRect(0, 0, 1024, 256);
+    c.strokeStyle = '#e9cf9a';
+    c.lineWidth = 8;
+    c.strokeRect(16, 16, 992, 224);
+    c.fillStyle = '#f7ead0';
+    c.textAlign = 'center';
+    c.font = "700 92px Cinzel, Georgia, serif";
+    c.fillText(big, 512, 118, 940);
+    c.font = "700 62px Cinzel, Georgia, serif";
+    c.fillText(small, 512, 200, 940);
+  });
+
 /** Card art above the shop fronts, and the center's name where visitors land. */
 function createSigns(): THREE.Object3D[] {
   const loader = new THREE.TextureLoader();
@@ -415,22 +516,16 @@ function createSigns(): THREE.Object3D[] {
       out.push(poster);
     }
   }
-  const name = paint(1024, 256, (c) => {
-    c.fillStyle = '#4a3222';
-    c.fillRect(0, 0, 1024, 256);
-    c.strokeStyle = '#e9cf9a';
-    c.lineWidth = 8;
-    c.strokeRect(16, 16, 992, 224);
-    c.fillStyle = '#f7ead0';
-    c.textAlign = 'center';
-    c.font = "700 92px Cinzel, Georgia, serif";
-    c.fillText('Keauhou', 512, 118, 940);
-    c.font = "700 62px Cinzel, Georgia, serif";
-    c.fillText('Shopping Center', 512, 200, 940);
-  });
-  // Beside the way from the big lot to the shops, and at the south corner
-  for (const [x, z, yaw] of [[-22, -3, Math.PI * 1.1], [14, 226, 0]] as const) {
-    const sign = board(9, 2.25, new THREE.MeshBasicMaterial({ map: name }));
+  const name = new THREE.MeshBasicMaterial({ map: plate('Keauhou', 'Shopping Center') });
+  const cliff = new THREE.MeshBasicMaterial({ map: plate('End of the World', 'Follow the red path') });
+  // Beside the way from the big lot to the shops, at the south corner, and along the path
+  for (const [x, z, yaw, face] of [
+    [-22, -3, Math.PI * 1.1, name],
+    [14, 226, 0, name],
+    [-92, -50, Math.PI / 2, cliff],
+    [-266, -55, Math.PI / 2, cliff],
+  ] as const) {
+    const sign = board(9, 2.25, face);
     sign.position.set(x, landAt(x, z) + 2.2, z);
     sign.rotation.y = yaw;
     out.push(sign);
@@ -464,6 +559,24 @@ function createPalms(): THREE.Object3D[] {
     crowns.setMatrixAt(i, m);
   });
   return [trunks, crowns];
+}
+
+/** The way into the card shop: a glowing doorway, a mat and a sign above. */
+function createDoor(): THREE.Object3D[] {
+  const { x, z, yaw, r } = DOOR;
+  const y = landAt(x, z);
+  const light = new THREE.MeshBasicMaterial({ color: 0xffb454 });
+  const mat = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, 0.3, 28), light);
+  mat.position.set(x, y, z);
+  const door = new THREE.Group();
+  const opening = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3), light);
+  opening.position.set(0, 1.5, -1.05);
+  const sign = board(6, 1.5, new THREE.MeshBasicMaterial({ map: plate('Card Shop', 'Walk in') }));
+  sign.position.set(0, 4.1, -0.9);
+  door.add(opening, sign);
+  door.position.set(x, y, z);
+  door.rotation.y = yaw;
+  return [mat, door];
 }
 
 /** Afternoon sky with a few clouds, seen from inside. */
@@ -503,8 +616,19 @@ void main() {
   return mesh;
 }
 
-export function createPlace(): { scene: THREE.Scene; update: (time: number) => void } {
+export interface PlaceView {
+  readonly scene: THREE.Scene;
+  /** All there is under the sky. */
+  readonly outside: THREE.Group;
+  /** Hides the outside while the player is in a room. */
+  setIndoors(indoors: boolean): void;
+  update(time: number): void;
+}
+
+export function createPlace(): PlaceView {
   const scene = new THREE.Scene();
+  const outside = new THREE.Group();
+  const cliff = createCliff();
   scene.background = new THREE.Color(HAZE);
   scene.fog = new THREE.Fog(HAZE, 250, 2600);
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.6);
@@ -513,10 +637,15 @@ export function createPlace(): { scene: THREE.Scene; update: (time: number) => v
   scene.add(
     new THREE.HemisphereLight(0xd8ecff, 0x8a7a5a, 1.7),
     sun,
+    outside
+  );
+  outside.add(
+    ...createDoor(),
     createSky(),
     ...createLand(),
     ...createBuildings(),
     ...createRamps(),
+    ...cliff.parts,
     ...createSigns(),
     ...createPalms()
   );
@@ -534,12 +663,19 @@ export function createPlace(): { scene: THREE.Scene; update: (time: number) => v
     disc.position.set(p.x, p.y - 0.1, p.z);
     const glow = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.9, p.r * 0.9, 5, 28, 1, true), beam);
     glow.position.set(p.x, p.y + 2.5, p.z);
-    scene.add(disc, glow);
+    outside.add(disc, glow);
   }
 
   return {
     scene,
+    outside,
+    setIndoors(indoors) {
+      outside.visible = !indoors;
+      // What shows past the walls of a room
+      scene.background = new THREE.Color(indoors ? 0x150e20 : HAZE);
+    },
     update(time) {
+      cliff.update(time);
       beam.opacity = 0.25 + 0.1 * Math.sin(time * 4);
     },
   };

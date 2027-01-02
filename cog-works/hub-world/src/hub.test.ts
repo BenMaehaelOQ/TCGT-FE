@@ -1,21 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { FEEL } from '../../game/src/data/feel';
+import cardData from '../../public/data/cardData.json';
+import { CARD, ROOM, ROOM_START, cardSlots } from './shop';
 import {
   BUILDINGS,
   CARS,
   CREDIT,
+  DOOR,
   DROPS,
   HALF,
+  LIP,
   PADS,
   RAMPS,
   ROADS,
+  TRAIL,
   TREES,
   isInside,
   landAt,
   nearestEdge,
 } from './layout';
 import { HubLink, type VisitorState, type Wire } from './link';
-import { CAR, Car, LOST_Y, Runner, clearShare, floorAt, pushOut } from './physics';
+import { CAR, Car, LOST_Y, Runner, clearShare, floorAt, isInWhirlpool, pushOut } from './physics';
 
 const DT = 1 / 60;
 const STILL = { x: 0, z: 0 };
@@ -111,6 +116,99 @@ describe('on foot', () => {
     r.place({ x: HALF - 1, z: 0, yaw: 0 }, 0);
     for (let i = 0; i < 300 && r.at.y > LOST_Y; i++) r.update(DT, { x: 1, z: 0 }, false);
     expect(r.at.y).toBeLessThanOrEqual(LOST_Y);
+  });
+});
+
+describe('the End of the World', () => {
+  const steps = TRAIL.points.flatMap((v, i, all) => (i % 2 ? [] : [{ x: v, z: all[i + 1]! }]));
+
+  it('is reached on foot along the path, without a jump', () => {
+    const r = runner();
+    r.place({ ...steps[0]!, yaw: 0 }, 0);
+    r.update(DT, STILL, false);
+    let t = 0;
+    for (const goal of steps.slice(1, -1)) {
+      for (; Math.hypot(goal.x - r.at.x, goal.z - r.at.z) > 1 && t < 60; t += DT) {
+        const d = Math.hypot(goal.x - r.at.x, goal.z - r.at.z);
+        r.update(DT, { x: (goal.x - r.at.x) / d, z: (goal.z - r.at.z) / d }, false);
+        expect(r.grounded, `at ${r.at.x} ${r.at.z}`).toBe(true);
+      }
+    }
+    expect(Math.abs(r.at.y - LIP.y)).toBeLessThan(0.5);
+    expect(t).toBeLessThan(30);
+  });
+
+  it('is reached by car, which flies into the whirlpool', () => {
+    const c = new Car({ ...steps[0]!, yaw: -Math.PI / 2 });
+    let t = 0;
+    for (const goal of [...steps.slice(1, -2), { x: -400, z: -40 }]) {
+      for (; Math.hypot(goal.x - c.at.x, goal.z - c.at.z) > 14 && c.at.y >= LOST_Y; t += DT) {
+        const off = Math.atan2(goal.x - c.at.x, goal.z - c.at.z) - c.yaw;
+        const turn = -4 * Math.atan2(Math.sin(off), Math.cos(off));
+        c.update(DT, c.at.x < -245 && c.speed > 16 ? -1 : 1, Math.max(-1, Math.min(1, turn)));
+      }
+    }
+    expect(isInWhirlpool(c.at.x, c.at.z), `lands at ${c.at.x} ${c.at.z}`).toBe(true);
+    expect(t).toBeLessThan(13);
+  });
+
+  it('drops a runner into the whirlpool, at a walk or with a double jump', () => {
+    for (const [speed, jumps] of [[0.2, 0], [1, 0], [1, 2]] as const) {
+      const r = runner();
+      r.put(LIP, LIP.y);
+      for (let i = 0; i < 600 && r.at.y >= LOST_Y; i++) {
+        const jump = r.at.x < LIP.x - 1 && i % 12 === 0 && jumps > 0;
+        r.update(DT, { x: -speed, z: 0 }, jump);
+      }
+      expect(r.at.y).toBeLessThan(LOST_Y);
+      expect(isInWhirlpool(r.at.x, r.at.z), `speed ${speed}, lands at ${r.at.x}`).toBe(true);
+    }
+  });
+
+  it('cannot be climbed or walked into from the water side', () => {
+    const at = { x: -302, y: 2, z: -40 };
+    expect(pushOut(at, 0.45, 0.6)).not.toBeNull();
+  });
+});
+
+describe('the card shop', () => {
+  it('has a door in the open that a runner from the lot reaches', () => {
+    const at = { x: DOOR.x, y: landAt(DOOR.x, DOOR.z), z: DOOR.z };
+    expect(pushOut(at, 0.45, 0.6)).toBeNull();
+    expect(PADS.every((p) => Math.hypot(p.x - DOOR.x, p.z - DOOR.z) > p.r + DOOR.r)).toBe(true);
+    const r = runner();
+    r.place({ x: DOOR.x + Math.sin(DOOR.yaw) * 20, z: DOOR.z + Math.cos(DOOR.yaw) * 20, yaw: 0 }, 0);
+    let t = 0;
+    for (; Math.hypot(DOOR.x - r.at.x, DOOR.z - r.at.z) > DOOR.r && t < 5; t += DT) {
+      r.update(DT, { x: -Math.sin(DOOR.yaw), z: -Math.cos(DOOR.yaw) }, false);
+    }
+    expect(t).toBeLessThan(3);
+  });
+
+  it('keeps people in the room, however they jump', () => {
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const r = runner();
+      r.put(ROOM_START, ROOM_START.y);
+      for (let i = 0; i < 300; i++) r.update(DT, { x, z }, i % 15 === 0);
+      expect(Math.abs(r.at.x - ROOM.x)).toBeLessThan(ROOM.width / 2);
+      expect(Math.abs(r.at.z - ROOM.z)).toBeLessThan(ROOM.depth / 2);
+      expect(r.at.y).toBeGreaterThanOrEqual(ROOM.y);
+    }
+  });
+
+  it('has room for every card and some more, without overlap', () => {
+    for (const count of [1, cardData.length, 105]) {
+      const slots = cardSlots(count);
+      expect(slots).toHaveLength(count);
+      slots.forEach((a, i) => {
+        expect(a.y - CARD.height / 2).toBeGreaterThan(ROOM.y);
+        expect(a.y + CARD.height / 2).toBeLessThan(ROOM.y + ROOM.height);
+        for (const b of slots.slice(i + 1)) {
+          const apart = Math.hypot(a.x - b.x, a.z - b.z) >= CARD.width || Math.abs(a.y - b.y) >= CARD.height;
+          expect(apart, `${count} cards`).toBe(true);
+        }
+      });
+    }
   });
 });
 

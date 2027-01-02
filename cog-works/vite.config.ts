@@ -203,8 +203,9 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  // Four pages: Cog Works at /, the game at /game/ (source in game/, assets in public/game/),
-  // the MOBA at /moba/ and bodyboarding at /bodyboard/ (sources in moba/ and bodyboard/, sharing the game's assets).
+  // Five pages: Cog Works at /, the game at /game/ (source in game/, assets in public/game/),
+  // the MOBA at /moba/ and bodyboarding at /bodyboard/ and the hub world
+  // at /hub-world/ (sources in the folders of the same names, sharing the game's assets).
   build: {
     rollupOptions: {
       input: {
@@ -212,6 +213,7 @@ export default defineConfig({
         game: path.resolve(__dirname, 'game/index.html'),
         moba: path.resolve(__dirname, 'moba/index.html'),
         bodyboard: path.resolve(__dirname, 'bodyboard/index.html'),
+        hubWorld: path.resolve(__dirname, 'hub-world/index.html'),
       },
     },
   },

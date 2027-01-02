@@ -35,7 +35,8 @@ there. Pages slide up over the hub, which never moves. To go back, scroll up or 
 | `#whirlpool-stake?card=<name>` | Staking, with one card open |
 | `#whirlpool-swap` | Swap market |
 | `/game/` | The game |
-| `/bodyboard/` | The [bodyboarding game](bodyboard/README.md), not linked from the hub |
+| `/hub-world/` | The [hub world](hub-world/README.md), opened from **island → road**. `?at=shop` starts in the card shop, `?at=barrel` in bodyboarding |
+| `/bodyboard/` | The [bodyboarding game](bodyboard/README.md), also opened from the whirlpool in the [hub world](hub-world/README.md) |
 | `/moba/` | The MOBA's [three-lane map](moba/README.md), in progress, opened from **ᛦ → controller** |
 
 Back and forward work as usual.

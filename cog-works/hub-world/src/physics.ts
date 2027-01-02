@@ -5,6 +5,7 @@ import {
   SEA_Y,
   SOLIDS,
   WALLS,
+  WHIRLPOOL,
   isInside,
   landAt,
   nearestEdge,
@@ -43,6 +44,10 @@ const isNear = (s: Solid, x: number, z: number, r: number) => {
 const isOver = (s: Solid, x: number, z: number) => isNear(s, x, z, 0) && isInside(s.points, x, z);
 
 const isOnLand = (x: number, z: number) => Math.abs(x) <= HALF && Math.abs(z) <= HALF;
+
+/** Whether the sea at x, z is the whirlpool. */
+export const isInWhirlpool = (x: number, z: number) =>
+  Math.hypot(x - WHIRLPOOL.x, z - WHIRLPOOL.z) < WHIRLPOOL.r;
 
 /** The highest floor no more than `step` above `y`, or -Infinity past the cliff. */
 export function floorAt(x: number, z: number, y: number, step: number): number {

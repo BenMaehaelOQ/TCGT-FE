@@ -5,14 +5,21 @@ site as it was then.
 
 ## 2027-01-02
 
+### Hub world launcher
+- **Island cog:** a new cog at the bottom of the ring. The shop opens the 3D card shop, the road the Shopping Center, and
+  the barrel the bodyboarding game.
+- **Effects cog:** moved to the bottom right, in place of an empty placeholder.
+- **Card shop:** a room with all cards on its walls, entered from the launcher or the parking lot.
+
 ### Bodyboarding
-- **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It is made to open from a whirlpool
-  in the respawn hub, which is not connected yet, and the hub does not link to it.
+- **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It also opens from
+  the whirlpool at the End of the World.
 
 ### Hub world
 - **Dead players** in the arena and on the MOBA map drop into Keauhou Shopping Center, built from open map data, until they respawn. See
   [hub-world](../hub-world/README.md).
 - **MOBA map:** 12 pits to fall into.
+- **End of the World:** a path from the parking lot to a lava cliff with a whirlpool below it.
 
 ### ᛦ menu
 - **ᛦ cog:** in full color, with working cogs inside: the controller opens the MOBA at `/moba/`, and the other two open its

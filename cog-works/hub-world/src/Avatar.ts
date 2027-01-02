@@ -6,8 +6,16 @@ import type { HomeGame, Motion } from './link';
 
 /** The running clip looks right at about this speed. */
 const RUN_CLIP_SPEED = 10.9;
-export const HOME_COLOR: Record<HomeGame, string> = { arena: '#ffb454', moba: '#5ec8ff' };
-const HOME_NAME: Record<HomeGame, string> = { arena: 'Arena', moba: 'MOBA' };
+export const HOME_COLOR: Record<HomeGame, string> = {
+  arena: '#ffb454',
+  moba: '#5ec8ff',
+  visit: '#9be37a',
+};
+const HOME_NAME: Record<HomeGame, string> = {
+  arena: 'From the Arena',
+  moba: 'From the MOBA',
+  visit: 'Just visiting',
+};
 
 export class Avatar {
   readonly root = new THREE.Group();
@@ -24,7 +32,7 @@ export class Avatar {
     );
     this.root.add(this.standIn);
     if (named) {
-      this.label = createLabel(`From the ${HOME_NAME[from]}`, HOME_COLOR[from]);
+      this.label = createLabel(HOME_NAME[from], HOME_COLOR[from]);
       this.root.add(this.label);
     }
   }
