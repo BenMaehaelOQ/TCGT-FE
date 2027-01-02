@@ -1,5 +1,5 @@
 /** The map from above, with the fighter and what the camera sees. */
-import { groundClearance, type GroundKind, type MobaMap, type Point } from '../map';
+import { groundClearance, voidDepth, type GroundKind, type MobaMap, type Point } from '../map';
 import { TEAM_COLOR } from './structures';
 
 const PIXELS = 460;
@@ -10,6 +10,7 @@ const COLOR: Record<GroundKind | 'wall', [number, number, number]> = {
   lane: [150, 122, 88],
   base: [122, 136, 156],
 };
+const PIT_COLOR: [number, number, number] = [138, 63, 224];
 /** Later ones cover earlier ones, as on the ground itself. */
 const LAYERS: readonly GroundKind[] = ['jungle', 'river', 'lane', 'base'];
 
@@ -64,6 +65,7 @@ export class Minimap {
       for (const layer of layers) {
         if (groundClearance(layer.map, x, z) > 0) color = layer.color;
       }
+      if (voidDepth(map, x, z) > 0) color = PIT_COLOR;
       image.data.set([...color, 255], i * 4);
     }
     context.putImageData(image, 0, 0);

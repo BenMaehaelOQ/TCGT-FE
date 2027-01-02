@@ -15,6 +15,9 @@ You and the rival have the same pools.
 Bring the rival to 0 HP and you take the round. About four seconds later the next one begins, with both sides back at
 full health and mana.
 
+If you lose the round, you roam the hub world for 12 seconds first. Press Enter to go back early. Falling off the map
+loses the round too, for you and for the rival.
+
 Running out of mana does not lose the round. You just can't cast until it returns.
 
 ## Ways to get mana back

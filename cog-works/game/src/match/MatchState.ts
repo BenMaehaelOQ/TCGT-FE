@@ -22,6 +22,8 @@ export interface MatchStateOpts {
   roundsToWin?: number;
   roundEndPause?: number;
   respawnDuration?: number;
+  /** Used in place of `respawnDuration` when the player was defeated. */
+  playerRespawnDuration?: number;
   onRoundStart?: () => void;
   onMatchEnd?: (winner: 'player' | 'enemy') => void;
   onPhaseChange?: (phase: MatchPhase) => void;
@@ -45,6 +47,7 @@ export class MatchState {
   private roundEndPauseLeft = 0;
   private readonly roundEndPause: number;
   private readonly respawnDuration: number;
+  private readonly playerRespawnDuration: number;
   private readonly onRoundStart?: () => void;
   private readonly onMatchEnd?: (winner: 'player' | 'enemy') => void;
   private readonly onPhaseChange?: (phase: MatchPhase) => void;
@@ -53,6 +56,8 @@ export class MatchState {
     this.roundsToWin = opts.roundsToWin ?? FEEL.roundsToWin;
     this.roundEndPause = opts.roundEndPause ?? FEEL.roundEndPause;
     this.respawnDuration = opts.respawnDuration ?? FEEL.respawnDuration;
+    this.playerRespawnDuration =
+      opts.playerRespawnDuration ?? this.respawnDuration;
     this.onRoundStart = opts.onRoundStart;
     this.onMatchEnd = opts.onMatchEnd;
     this.onPhaseChange = opts.onPhaseChange;
@@ -77,7 +82,10 @@ export class MatchState {
     if (this.phase === 'round_end') {
       this.roundEndPauseLeft -= delta;
       if (this.roundEndPauseLeft <= 0) {
-        this.respawnCountdown = this.respawnDuration;
+        this.respawnCountdown =
+          this.lastDefeated === 'player'
+            ? this.playerRespawnDuration
+            : this.respawnDuration;
         this.setPhase('respawning');
       }
       return;
@@ -89,6 +97,16 @@ export class MatchState {
         this.beginNextRound();
       }
     }
+  }
+
+  /** The defeated player waits for the next round. */
+  get isPlayerAway(): boolean {
+    return this.phase === 'respawning' && this.lastDefeated === 'player';
+  }
+
+  /** Start the next round on the next update. */
+  skipRespawn(): void {
+    if (this.phase === 'respawning') this.respawnCountdown = 0;
   }
 
   onPlayerHpZero(): void {

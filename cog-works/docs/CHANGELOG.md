@@ -5,6 +5,11 @@ site as it was then.
 
 ## 2027-01-02
 
+### Hub world
+- **Dead players** in the arena and on the MOBA map drop into one open city until they respawn. See
+  [hub-world](../hub-world/README.md).
+- **MOBA map:** 12 pits to fall into.
+
 ### Three-lane map
 - **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet, and the hub does not link to it.
 

@@ -11,7 +11,9 @@
     "test:game": "vitest run --root game --testTimeout=30000 --exclude src/world/shellFrames.test.ts",
     "typecheck:game": "tsc -p game",
     "test:moba": "vitest run --root moba",
-    "typecheck:moba": "tsc -p moba"
+    "typecheck:moba": "tsc -p moba",
+    "test:hub": "vitest run --root hub-world",
+    "typecheck:hub": "tsc -p hub-world"
   },
   "keywords": [],
   "author": "",

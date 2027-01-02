@@ -99,6 +99,7 @@ forge test                # 78 contract tests
 | [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) | What is unfinished or wrong today |
 | [cog-works/game/README.md](cog-works/game/README.md) | Playing and building the game |
 | [cog-works/moba/README.md](cog-works/moba/README.md) | The MOBA's three-lane map, in progress |
+| [cog-works/hub-world/README.md](cog-works/hub-world/README.md) | The open city where dead players of both games wait |
 | [cog-works/README.md](cog-works/README.md) | Working on the site |
 | [cog-works/docs/](cog-works/docs/) | Site architecture, components, changelog |
 | [erc-1142/README.md](erc-1142/README.md) | The contracts |

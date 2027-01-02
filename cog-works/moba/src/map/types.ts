@@ -12,10 +12,16 @@ export type GroundKind = 'base' | 'lane' | 'river' | 'jungle';
 
 /**
  * A piece of walkable ground: everything within `r` of the line through
- * `points`. One point makes a disc. Whatever no piece covers is wall.
+ * `points`. One point makes a disc. Whatever no piece or pit covers is wall.
  */
 export interface Ground {
   readonly kind: GroundKind;
+  readonly r: number;
+  readonly points: readonly Point[];
+}
+
+/** A hole in the terrain, shaped like `Ground`. It replaces ground and wall alike. */
+export interface VoidPit {
   readonly r: number;
   readonly points: readonly Point[];
 }
@@ -51,6 +57,8 @@ export interface MobaMap {
   /** The map runs from -halfSize to +halfSize on x and z. */
   readonly halfSize: number;
   readonly ground: readonly Ground[];
+  /** Walkers keep clear of these, but a push or a jump carries a unit in. */
+  readonly voids: readonly VoidPit[];
   readonly structures: readonly Structure[];
   readonly camps: readonly Camp[];
   /** Waypoints from the blue side to the red side. */
