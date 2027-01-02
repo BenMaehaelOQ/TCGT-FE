@@ -9,3 +9,4 @@ Lossless originals. They stay out of `public/` because everything in there is de
 - `logos/logo-sheet.jpeg` is the sheet of ten gold logos, made with Google's Nano Banana. The site uses the round 256 px
   cut-outs in `public/icons/logos/`, in the same order: wallet, game, algiz, identity, artwork, stats, flavor, dice,
   palette, forge.
+- `logos/yr.png` is the ᛦ medallion, made to match the sheet: disc and gears from its art, with a newly drawn rune.

@@ -8,6 +8,7 @@ site as it was then.
 ### ᛉ menu and player guide
 - **ᛉ cog:** the Game cog now carries ᛉ and is named TᛉCᛉGᛉT. Inside it, the controller launches the game, and two new
   cogs open the player guide and the GitHub repo.
+- **ᛦ cog:** a grey placeholder at the bottom left for the next game. It shows the same three cogs, which do nothing yet.
 - **Keyboard:** every cog that opens a link can be reached with Tab and opened with Enter.
 - **Player guide:** `docs/gitbook/` explains the game as it works today. `docs/GAME_GAPS.md` lists what is missing.
 
