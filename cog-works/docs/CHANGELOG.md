@@ -9,8 +9,13 @@ site as it was then.
 - **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It is made to open from a whirlpool
   in the respawn hub, which is not connected yet, and the hub does not link to it.
 
+### ᛦ menu
+- **ᛦ cog:** in full color, with working cogs inside: the controller opens the MOBA at `/moba/`, and the other two open its
+  GitBook and its folder on GitHub.
+- **ᛉ cog:** the book opens the published GitBook. It used to open the guide's folder on GitHub.
+
 ### Three-lane map
-- **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet, and the hub does not link to it.
+- **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet.
 
 ## 2027-01-01
 
