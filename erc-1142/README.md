@@ -3,7 +3,7 @@
 > Under review: no professional audit, and no testnet or mainnet deployment. See [REVIEW.md](docs/REVIEW.md) and
 > [SECURITY.md](SECURITY.md). New to this? Start with [Ownership](../docs/OWNERSHIP.md).
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![Forge Tests](https://img.shields.io/badge/tests-78%2F78%20passing-brightgreen)]()
 [![Solidity](https://img.shields.io/badge/solidity-0.8.20-blue)]()
 
@@ -202,7 +202,7 @@ be patched.
 
 ## License
 
-[MIT](../LICENSE)
+[GNU General Public License, version 3](../LICENSE)
 
 ## Credits
 
