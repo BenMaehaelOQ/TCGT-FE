@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "thumbs": "node scripts/generate-thumbs.mjs",
     "test:game": "vitest run --root game --testTimeout=30000 --exclude src/world/shellFrames.test.ts",
-    "typecheck:game": "tsc -p game"
+    "typecheck:game": "tsc -p game",
+    "test:moba": "vitest run --root moba",
+    "typecheck:moba": "tsc -p moba"
   },
   "keywords": [],
   "author": "",

@@ -21,7 +21,7 @@ export interface Vec2 {
 
 /** What a unit is trying to do. It keeps its order until told otherwise or finished. */
 export type Order =
-  /** Stand still, but fight foes within attack range. */
+  /** Stand still, but attack foes within attack range. */
   | { type: 'idle' }
   /** Walk to a point and ignore foes. */
   | { type: 'move'; x: number; z: number }
@@ -73,7 +73,7 @@ export interface UnitStats {
   manaRegen: number;
   /** 0 never moves. */
   moveSpeed: number;
-  /** HP removed per hit, before curse and shields. There is no hidden multiplier. */
+  /** HP removed per hit, before curse and shields. No hidden multiplier. 0 never attacks. */
   attackDamage: number;
   /** Measured to the target's edge, see `radius`. */
   attackRange: number;
