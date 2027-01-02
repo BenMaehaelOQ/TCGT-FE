@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online test</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #14181d; color: #e8e6df; font: 14px/1.5 system-ui, sans-serif; }
+      canvas { display: block; }
+      #panel { position: fixed; top: 12px; left: 12px; max-width: 300px; padding: 10px 14px; background: #14181dcc; border-radius: 6px; }
+      #status { font-weight: 600; }
+      #net { font-variant-numeric: tabular-nums; white-space: pre-line; }
+      #help { color: #aeb4ba; }
+    </style>
+  </head>
+  <body>
+    <div id="panel">
+      <div id="status" role="status">Connecting…</div>
+      <div id="net"></div>
+      <div id="help">Right-click or WASD to move. Hold Q to charge a Fireball, release to throw it at the pointer. Shift to dodge.</div>
+    </div>
+    <script type="module" src="../src/online/client/main.ts"></script>
+  </body>
+</html>

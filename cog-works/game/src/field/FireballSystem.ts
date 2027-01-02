@@ -4,6 +4,14 @@ import type { ClassDef } from '../ability/AbilityCatalog';
 import type { Fireball } from '../ability/abilityTypes';
 import type { AbilityRuntime } from '../ability/AbilityRuntime';
 import type { FieldZoneSystem } from './FieldZoneSystem';
+import {
+  FIREBALL_FLOOR_GAP,
+  FIREBALL_HIT_RADIUS,
+  FIREBALL_LAUNCH_Y,
+  fireballRadius,
+  launchFireball,
+  stepFireball,
+} from './fireballFlight';
 import { fireImpactPlume } from './firePatch';
 import {
   firstBlockingPoolWall,
@@ -50,21 +58,10 @@ export class FireballSystem {
     const spell = def.spell;
     const dmg = fireballDamage(frac);
     const origin = this.rt.cbs.casterPos().clone();
-    origin.y += 1.25;
-    const aim = target.clone();
-    aim.y = Math.max(aim.y, origin.y - 0.1);
-    const to = aim.sub(origin);
-    const flatDist = Math.hypot(to.x, to.z);
-    if (flatDist < 0.4) to.set(0, 0.2, -1);
-    const speed = 11 + frac * 4;
-    const flightT = Math.max(0.35, flatDist / speed);
-    const g = 14;
-    const loft = (0.5 * g * flightT) / 2 + Math.min(2.2, flatDist * 0.08);
-    const dir = new THREE.Vector3(to.x, 0, to.z);
-    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1);
-    dir.normalize().multiplyScalar(speed);
-    dir.y = loft;
-    const r = 0.22 + frac * 0.38;
+    origin.y += FIREBALL_LAUNCH_Y;
+    const v = launchFireball(origin, target, frac);
+    const dir = new THREE.Vector3(v.x, v.y, v.z);
+    const r = fireballRadius(frac);
 
     const group = new THREE.Group();
     group.position.copy(origin);
@@ -181,11 +178,8 @@ export class FireballSystem {
     for (const f of this.fireballs) {
       if (!f.alive) continue;
       f.age += dt;
-      // Ballistic arc — hold loft a beat, then gravity
-      const g = f.age < 0.08 ? 4 : 14;
-      f.vel.y -= g * dt;
       this._prev.copy(f.mesh.position);
-      f.mesh.position.addScaledVector(f.vel, dt);
+      stepFireball(f.mesh.position, f.vel, f.age, dt);
 
       const hitWall =
         walls.length > 0
@@ -255,12 +249,12 @@ export class FireballSystem {
       smokeMat.opacity = 0.35 + Math.sin(f.age * 5) * 0.08;
 
       let hit = false;
-      if (foe && f.mesh.position.distanceTo(foe) < 1.2) {
+      if (foe && f.mesh.position.distanceTo(foe) < FIREBALL_HIT_RADIUS) {
         this.rt.cbs!.onDamageFoeHp(f.damage);
         hit = true;
       }
       const groundY = this.rt.floorY(f.mesh.position.x, f.mesh.position.z) ?? 0;
-      if (hit || f.mesh.position.y <= groundY + 0.2) {
+      if (hit || f.mesh.position.y <= groundY + FIREBALL_FLOOR_GAP) {
         this._impact.copy(f.mesh.position);
         this.rt.snapFloor(this._impact);
         this.spawnImpactBurst(this._impact, f.patchR);
