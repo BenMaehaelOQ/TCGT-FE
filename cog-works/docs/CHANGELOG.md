@@ -3,6 +3,11 @@
 What changed on the site, newest first. The game has [its own changelog](../game/CHANGELOG.md). Older entries describe the
 site as it was then.
 
+## 2027-01-02
+
+### Three-lane map
+- **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet, and the hub does not link to it.
+
 ## 2027-01-01
 
 ### ᛉ menu and player guide
