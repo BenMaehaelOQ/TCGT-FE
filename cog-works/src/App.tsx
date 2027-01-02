@@ -98,6 +98,9 @@ function writeEffects(next: Record<string, boolean>) {
 const GITHUB_URL = 'https://github.com/BenMaehaelOQ/TCGT-FE'
 /** The guide's source pages. Swap in the published GitBook address once the site exists. */
 const GITBOOK_URL = `${GITHUB_URL}/tree/main/docs/gitbook`
+/** The MOBA's own code folder; it shares the repo with the arena game. */
+const MOBA_GITHUB_URL = `${GITHUB_URL}/tree/main/cog-works/moba`
+const MOBA_GITBOOK_URL: string | undefined = undefined // PENDING
 
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
@@ -127,11 +130,11 @@ const heroItems: GearNavItem[] = [
     { id: 'g3-sub2', label: 'Sub 2', icon: '○' },
     { id: 'g3-sub3', label: 'Sub 3', icon: '○' },
   ]},
-  // Placeholder for the next game. Same cogs as ᛉ; drop comingSoon and add the links once work starts.
-  { label: 'ᛦ', icon: 'ᛦ', innardSrc: logoUrl('yr'), comingSoon: true, subItems: [
-    { id: 'next-gitbook', label: 'GitBook', icon: '📖', innardSrc: '/icons/logos/gitbook.svg' },
-    { id: 'next-launch', label: 'Launch game', icon: '🎮', innardSrc: logoUrl('game') },
-    { id: 'next-github', label: 'GitHub', icon: '🐙', innardSrc: '/icons/logos/github.svg' },
+  // The MOBA. Same cogs as ᛉ.
+  { label: 'ᛦ', icon: 'ᛦ', innardSrc: logoUrl('yr'), subItems: [
+    { id: 'moba-gitbook', label: 'MOBA GitBook', icon: '📖', innardSrc: '/icons/logos/gitbook.svg', href: MOBA_GITBOOK_URL },
+    { id: 'moba-launch', label: 'Launch MOBA', icon: '🎮', innardSrc: logoUrl('game'), href: '/moba/' },
+    { id: 'moba-github', label: 'MOBA on GitHub', icon: '🐙', innardSrc: '/icons/logos/github.svg', href: MOBA_GITHUB_URL },
   ]},
   { label: 'xLinks', icon: '✖', innardSrc: '/images/xLogo.png', subItems: [
     { id: 'x-benmaehael', label: 'BenMaehaelOQ', icon: '👤', innardSrc: '/images/pfp_BenMaehaelOQ.webp', href: 'https://x.com/BenMaehaelOQ' },
@@ -184,7 +187,6 @@ export default function App() {
   // Resolve a sub-cog ID from heroItems
   const findPageById = useCallback((subId: string) => {
     for (const parent of heroItems) {
-      if (parent.comingSoon) continue
       const sub = parent.subItems?.find(s => s.id === subId)
       if (sub && !sub.href && !sub.keepMenu) return { parent, sub }
     }

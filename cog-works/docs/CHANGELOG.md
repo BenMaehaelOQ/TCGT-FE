@@ -5,8 +5,12 @@ site as it was then.
 
 ## 2027-01-02
 
+### ᛦ menu
+- **ᛦ cog:** in full color, with working cogs inside: the controller opens the MOBA at `/moba/`, and the other two open its
+  guide and its folder on GitHub.
+
 ### Three-lane map
-- **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet, and the hub does not link to it.
+- **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet.
 
 ## 2027-01-01
 

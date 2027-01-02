@@ -15,7 +15,8 @@ market, two NFT mints and a 3D arena game.
 | Whirlpool → swap | `#whirlpool-swap` | Trade cards, buy WAVES, cash out | [Ownership](docs/OWNERSHIP.md) |
 | ᛉ → controller | `/game/` | Fight a rival summoner in a generated arena | [Player guide](docs/gitbook/README.md) |
 | ᛉ → book, GitHub | | Read the player guide, see the code | |
-| ᛦ | | Placeholder for the next game. Not started | |
+| ᛦ → controller | `/moba/` | Look around the 5v5 MOBA's three-lane map. No fights yet | [Map guide](cog-works/moba/README.md) |
+| ᛦ → book, GitHub | | Read the MOBA's guide, see its code | |
 | Connect Wallet | | MetaMask, Coinbase Wallet or Rabby | [Site guide](cog-works/README.md#wallets) |
 | Effects | | Turn the medallions, lightning and twitch on or off | [Site guide](cog-works/README.md#effects) |
 
