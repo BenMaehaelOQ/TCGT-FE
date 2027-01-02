@@ -11,7 +11,9 @@
     "test:game": "vitest run --root game --testTimeout=30000 --exclude src/world/shellFrames.test.ts",
     "typecheck:game": "tsc -p game",
     "test:moba": "vitest run --root moba",
-    "typecheck:moba": "tsc -p moba"
+    "typecheck:moba": "tsc -p moba",
+    "test:bodyboard": "vitest run --root bodyboard",
+    "typecheck:bodyboard": "tsc -p bodyboard"
   },
   "keywords": [],
   "author": "",

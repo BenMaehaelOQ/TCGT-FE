@@ -35,6 +35,7 @@ there. Pages slide up over the hub, which never moves. To go back, scroll up or 
 | `#whirlpool-stake?card=<name>` | Staking, with one card open |
 | `#whirlpool-swap` | Swap market |
 | `/game/` | The game |
+| `/bodyboard/` | The [bodyboarding game](bodyboard/README.md), not linked from the hub |
 | `/moba/` | The MOBA's [three-lane map](moba/README.md), in progress and not linked from the hub |
 
 Back and forward work as usual.

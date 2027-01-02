@@ -98,6 +98,7 @@ forge test                # 78 contract tests
 | [docs/GAME_GAPS.md](docs/GAME_GAPS.md) | What the game and its guide still need |
 | [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) | What is unfinished or wrong today |
 | [cog-works/game/README.md](cog-works/game/README.md) | Playing and building the game |
+| [cog-works/bodyboard/README.md](cog-works/bodyboard/README.md) | The bodyboarding game |
 | [cog-works/moba/README.md](cog-works/moba/README.md) | The MOBA's three-lane map, in progress |
 | [cog-works/README.md](cog-works/README.md) | Working on the site |
 | [cog-works/docs/](cog-works/docs/) | Site architecture, components, changelog |
