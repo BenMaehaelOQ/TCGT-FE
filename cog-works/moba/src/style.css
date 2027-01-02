@@ -1,0 +1,104 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #071018;
+  color: #e8e0d0;
+  font: 16px/1.3 'Crimson Text', Georgia, serif;
+}
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#panel,
+#help,
+#minimap {
+  position: fixed;
+  background: rgb(7 16 24 / 82%);
+  border: 1px solid #8a7340;
+}
+
+#panel {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  padding: 10px 12px;
+  width: 246px;
+  display: grid;
+  gap: 8px;
+}
+
+h1 {
+  font: 700 17px Cinzel, Georgia, serif;
+  color: #c4a35a;
+}
+
+#fighters,
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: #0c2438;
+  border: 1px solid #2a6e6a;
+  padding: 5px 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #5ec8c0;
+}
+
+button:focus-visible {
+  outline: 2px solid #5ec8c0;
+  outline-offset: 2px;
+}
+
+button[aria-pressed='true'] {
+  background: #c4a35a;
+  border-color: #c4a35a;
+  color: #071018;
+}
+
+#status:empty {
+  display: none;
+}
+
+#help {
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 5px 10px;
+}
+
+#minimap {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(230px, 34vmin);
+  aspect-ratio: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+
+@media (max-width: 760px), (max-height: 480px) {
+  #help {
+    display: none;
+  }
+
+  #panel {
+    padding: 8px;
+    font-size: 14px;
+  }
+}

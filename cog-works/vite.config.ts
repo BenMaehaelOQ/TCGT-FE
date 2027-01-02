@@ -203,12 +203,14 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  // Two pages: Cog Works at / and the game at /game/ (source in game/, assets in public/game/).
+  // Three pages: Cog Works at /, the game at /game/ (source in game/, assets in public/game/)
+  // and the MOBA at /moba/ (source in moba/, sharing the game's assets).
   build: {
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'index.html'),
         game: path.resolve(__dirname, 'game/index.html'),
+        moba: path.resolve(__dirname, 'moba/index.html'),
       },
     },
   },
