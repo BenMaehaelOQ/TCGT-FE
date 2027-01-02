@@ -25,7 +25,7 @@ export function buildFallbackCard(name: string, _symbol?: string, editorData?: a
       type: ed.type || 'Creature',
       category: ed.category,
       flavorText: ed.flavorText || 'A newly forged card enters the Whirlpool.',
-      artist: ed.artist || 'WHIRLPOOL',
+      artist: ed.artist || '',
       rarity: ed.rarity || 'Common',
       hp: { value: String(ed.stats?.hp ?? '?'), color: 'radial-gradient(circle, #dc143c, #8b0000)', textColor: '#ffffff' },
       manaCost: Array.isArray(ed.manaCost) && ed.manaCost.length > 0
@@ -46,7 +46,7 @@ export function buildFallbackCard(name: string, _symbol?: string, editorData?: a
     category: 'Combat',
     rarity: 'Common',
     flavorText: 'A newly forged card enters the Whirlpool.',
-    artist: 'WHIRLPOOL',
+    artist: '',
     hp: { value: '?', color: 'radial-gradient(circle, #dc143c, #8b0000)', textColor: '#ffffff' },
     manaCost: { value: '?', color: 'radial-gradient(circle, #4169e1, #0000cd)', textColor: '#ffffff' },
     crit: { value: '?', color: 'linear-gradient(135deg, gold, orange)', textColor: '#1a1a1a' },
