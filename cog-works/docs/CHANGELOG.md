@@ -7,7 +7,8 @@ site as it was then.
 
 ### ᛦ menu
 - **ᛦ cog:** in full color, with working cogs inside: the controller opens the MOBA at `/moba/`, and the other two open its
-  guide and its folder on GitHub.
+  GitBook and its folder on GitHub.
+- **ᛉ cog:** the book opens the published GitBook. It used to open the guide's folder on GitHub.
 
 ### Three-lane map
 - **`/moba/`:** a first map for the MOBA, to look around and walk on. Nothing fights yet.

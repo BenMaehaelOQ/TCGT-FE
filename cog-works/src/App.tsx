@@ -96,12 +96,12 @@ function writeEffects(next: Record<string, boolean>) {
 }
 
 const GITHUB_URL = 'https://github.com/BenMaehaelOQ/TCGT-FE'
-/** The guide's source pages. Swap in the published GitBook address once the site exists. */
-const GITBOOK_URL = `${GITHUB_URL}/tree/main/docs/gitbook`
+/** The published player guide. Its source pages are in docs/gitbook/. */
+const GITBOOK_URL = 'https://t-c-g-t.gitbook.io/t-c-g-t-player-guide/'
 /** The MOBA's own code folder; it shares the repo with the arena game. */
 const MOBA_GITHUB_URL = `${GITHUB_URL}/tree/main/cog-works/moba`
-/** The MOBA guide's source pages. Swap in the published GitBook address once the site is live. */
-const MOBA_GITBOOK_URL = `${GITHUB_URL}/tree/main/docs/gitbook-moba`
+/** The MOBA's guide. Its source pages are in docs/gitbook-moba/. */
+const MOBA_GITBOOK_URL = 'https://t-c-g-t.gitbook.io/card-summoner-moba-guide/'
 
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
