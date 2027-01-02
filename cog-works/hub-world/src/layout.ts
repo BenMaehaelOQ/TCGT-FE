@@ -8,6 +8,7 @@
  * So is the End of the World: see `CLIFF`.
  */
 import data from './keauhou.json';
+import { ROOM_SOLIDS } from './shop';
 
 /** x and z by turns. */
 type Flat = readonly number[];
@@ -319,6 +320,19 @@ export const LIP = { x: -301, y: LIP_Y, z: -40, yaw: -EAST } as const;
 /** Whoever falls into the sea this near is swallowed. */
 export const WHIRLPOOL = { x: -320, z: -40, r: 17 } as const;
 
+/** The card shop's door, in the shop wall that faces the drops in the big lot. */
+function findDoor(): Place & { readonly r: number } {
+  const from = { x: -36, z: -36 };
+  const shops = BUILDINGS.filter((b) => b.kind === 'shop' && b !== LONG && b.z > 0);
+  const near = shops
+    .map((b) => nearestEdge(b.points, from.x, from.z))
+    .reduce((a, b) => (b.d < a.d ? b : a));
+  const yaw = Math.atan2(from.x - near.x, from.z - near.z);
+  return { x: near.x + Math.sin(yaw) * 1.3, z: near.z + Math.cos(yaw) * 1.3, yaw, r: 1.2 };
+}
+/** Faces away from the shop. */
+export const DOOR = findDoor();
+
 /** What hides the view from the camera. */
 export const WALLS: readonly Solid[] = [...BUILDINGS, ...RAMPS, ...CLIFF];
-export const SOLIDS: readonly Solid[] = [...WALLS, ...TRUNKS];
+export const SOLIDS: readonly Solid[] = [...WALLS, ...TRUNKS, ...ROOM_SOLIDS];

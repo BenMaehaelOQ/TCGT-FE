@@ -5,6 +5,12 @@ site as it was then.
 
 ## 2027-01-02
 
+### Hub world launcher
+- **Island cog:** a new cog at the bottom of the ring. The shop opens the 3D card shop, the road the Shopping Center, and
+  the barrel the bodyboarding game.
+- **Effects cog:** moved to the bottom right, in place of an empty placeholder.
+- **Card shop:** a room with all cards on its walls, entered from the launcher or the parking lot.
+
 ### Bodyboarding
 - **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It also opens from
   the whirlpool at the End of the World.

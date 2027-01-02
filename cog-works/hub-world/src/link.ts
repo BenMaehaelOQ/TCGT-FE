@@ -6,7 +6,7 @@
  * internet, give `HubLink` another `Wire` that goes through the game server.
  */
 
-export type HomeGame = 'arena' | 'moba';
+export type HomeGame = 'arena' | 'moba' | 'visit';
 export type Motion = 'idle' | 'run' | 'air' | 'drive';
 
 export interface VisitorState {
@@ -47,6 +47,7 @@ export function tabWire(): Wire | null {
   };
 }
 
+const HOMES: readonly unknown[] = ['arena', 'moba', 'visit'];
 const MOTIONS: readonly unknown[] = ['idle', 'run', 'air', 'drive'];
 
 /** Never trust what arrives: the same check has to hold for a server later. */
@@ -57,7 +58,7 @@ function read(data: unknown): (VisitorState & { id: string }) | { id: string; by
   if (m.bye === true) return { id: m.id, bye: true };
   const numbers = [m.x, m.y, m.z, m.yaw, m.car];
   if (!numbers.every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
-  if (m.from !== 'arena' && m.from !== 'moba') return null;
+  if (!HOMES.includes(m.from)) return null;
   if (typeof m.fighter !== 'string' || !MOTIONS.includes(m.motion)) return null;
   return data as VisitorState & { id: string };
 }

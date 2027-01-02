@@ -9,6 +9,7 @@ import {
   BUILDINGS,
   CANOPIES,
   CLIFF,
+  DOOR,
   HALF,
   LAND,
   PADS,
@@ -477,6 +478,22 @@ function board(wide: number, high: number, face: THREE.Material): THREE.Group {
   return group;
 }
 
+/** A wooden name plate. */
+const plate = (big: string, small: string) =>
+  paint(1024, 256, (c) => {
+    c.fillStyle = '#4a3222';
+    c.fillRect(0, 0, 1024, 256);
+    c.strokeStyle = '#e9cf9a';
+    c.lineWidth = 8;
+    c.strokeRect(16, 16, 992, 224);
+    c.fillStyle = '#f7ead0';
+    c.textAlign = 'center';
+    c.font = "700 92px Cinzel, Georgia, serif";
+    c.fillText(big, 512, 118, 940);
+    c.font = "700 62px Cinzel, Georgia, serif";
+    c.fillText(small, 512, 200, 940);
+  });
+
 /** Card art above the shop fronts, and the center's name where visitors land. */
 function createSigns(): THREE.Object3D[] {
   const loader = new THREE.TextureLoader();
@@ -499,19 +516,6 @@ function createSigns(): THREE.Object3D[] {
       out.push(poster);
     }
   }
-  const plate = (big: string, small: string) => paint(1024, 256, (c) => {
-    c.fillStyle = '#4a3222';
-    c.fillRect(0, 0, 1024, 256);
-    c.strokeStyle = '#e9cf9a';
-    c.lineWidth = 8;
-    c.strokeRect(16, 16, 992, 224);
-    c.fillStyle = '#f7ead0';
-    c.textAlign = 'center';
-    c.font = "700 92px Cinzel, Georgia, serif";
-    c.fillText(big, 512, 118, 940);
-    c.font = "700 62px Cinzel, Georgia, serif";
-    c.fillText(small, 512, 200, 940);
-  });
   const name = new THREE.MeshBasicMaterial({ map: plate('Keauhou', 'Shopping Center') });
   const cliff = new THREE.MeshBasicMaterial({ map: plate('End of the World', 'Follow the red path') });
   // Beside the way from the big lot to the shops, at the south corner, and along the path
@@ -557,6 +561,24 @@ function createPalms(): THREE.Object3D[] {
   return [trunks, crowns];
 }
 
+/** The way into the card shop: a glowing doorway, a mat and a sign above. */
+function createDoor(): THREE.Object3D[] {
+  const { x, z, yaw, r } = DOOR;
+  const y = landAt(x, z);
+  const light = new THREE.MeshBasicMaterial({ color: 0xffb454 });
+  const mat = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, 0.3, 28), light);
+  mat.position.set(x, y, z);
+  const door = new THREE.Group();
+  const opening = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3), light);
+  opening.position.set(0, 1.5, -1.05);
+  const sign = board(6, 1.5, new THREE.MeshBasicMaterial({ map: plate('Card Shop', 'Walk in') }));
+  sign.position.set(0, 4.1, -0.9);
+  door.add(opening, sign);
+  door.position.set(x, y, z);
+  door.rotation.y = yaw;
+  return [mat, door];
+}
+
 /** Afternoon sky with a few clouds, seen from inside. */
 function createSky(): THREE.Mesh {
   const mesh = new THREE.Mesh(
@@ -594,8 +616,18 @@ void main() {
   return mesh;
 }
 
-export function createPlace(): { scene: THREE.Scene; update: (time: number) => void } {
+export interface PlaceView {
+  readonly scene: THREE.Scene;
+  /** All there is under the sky. */
+  readonly outside: THREE.Group;
+  /** Hides the outside while the player is in a room. */
+  setIndoors(indoors: boolean): void;
+  update(time: number): void;
+}
+
+export function createPlace(): PlaceView {
   const scene = new THREE.Scene();
+  const outside = new THREE.Group();
   const cliff = createCliff();
   scene.background = new THREE.Color(HAZE);
   scene.fog = new THREE.Fog(HAZE, 250, 2600);
@@ -605,6 +637,10 @@ export function createPlace(): { scene: THREE.Scene; update: (time: number) => v
   scene.add(
     new THREE.HemisphereLight(0xd8ecff, 0x8a7a5a, 1.7),
     sun,
+    outside
+  );
+  outside.add(
+    ...createDoor(),
     createSky(),
     ...createLand(),
     ...createBuildings(),
@@ -627,11 +663,17 @@ export function createPlace(): { scene: THREE.Scene; update: (time: number) => v
     disc.position.set(p.x, p.y - 0.1, p.z);
     const glow = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.9, p.r * 0.9, 5, 28, 1, true), beam);
     glow.position.set(p.x, p.y + 2.5, p.z);
-    scene.add(disc, glow);
+    outside.add(disc, glow);
   }
 
   return {
     scene,
+    outside,
+    setIndoors(indoors) {
+      outside.visible = !indoors;
+      // What shows past the walls of a room
+      scene.background = new THREE.Color(indoors ? 0x150e20 : HAZE);
+    },
     update(time) {
       cliff.update(time);
       beam.opacity = 0.25 + 0.1 * Math.sin(time * 4);

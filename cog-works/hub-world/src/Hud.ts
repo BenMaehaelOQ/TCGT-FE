@@ -9,7 +9,8 @@ const FLASH_MS = 650;
 export interface HudEvents {
   onLeave: () => void;
   onJump: () => void;
-  onRide: () => void;
+  /** E, or its button: whatever `use` in `render` offers. */
+  onUse: () => void;
   onMove: (x: number, z: number) => void;
 }
 
@@ -20,7 +21,7 @@ export class Hud {
   private readonly note: HTMLElement;
   private readonly keys: HTMLElement;
   private readonly leave: HTMLElement;
-  private readonly ride: HTMLElement | null;
+  private readonly use: HTMLElement | null;
   private readonly touch = isTouchDevice();
 
   constructor(events: HudEvents) {
@@ -39,7 +40,7 @@ export class Hud {
         this.touch
           ? `<div class="hub-stick" data-stick><i></i></div>
              <div class="hub-buttons">
-               <button type="button" data-ride>Drive</button>
+               <button type="button" data-use></button>
                <button type="button" data-jump>Jump</button>
              </div>`
           : ''
@@ -50,9 +51,9 @@ export class Hud {
     this.note = q('note')!;
     this.keys = q('keys')!;
     this.leave = q('leave')!;
-    this.ride = q('ride');
+    this.use = q('use');
     this.leave.addEventListener('click', events.onLeave);
-    this.ride?.addEventListener('pointerdown', events.onRide);
+    this.use?.addEventListener('pointerdown', events.onUse);
     q('jump')?.addEventListener('pointerdown', events.onJump);
     const stick = q('stick');
     if (stick) bindStick(stick, events.onMove);
@@ -80,13 +81,21 @@ export class Hud {
     });
   }
 
-  render(m: { seconds: number; others: number; driving: boolean; nearCar: boolean }): void {
-    set(this.time, `Back in ${Math.max(0, Math.ceil(m.seconds))}`);
+  /** `seconds` is Infinity for a visit without an end. */
+  render(m: {
+    seconds: number;
+    others: number;
+    driving: boolean;
+    use: { does: string; button: string } | null;
+  }): void {
+    const timed = Number.isFinite(m.seconds);
+    this.time.hidden = !timed;
+    if (timed) set(this.time, `Back in ${Math.max(0, Math.ceil(m.seconds))}`);
     const company = m.others ? ` · ${m.others} other${m.others > 1 ? 's' : ''} here` : '';
     set(this.note, `${this.note.dataset.reason}${company}`);
-    if (this.ride) {
-      this.ride.hidden = !m.driving && !m.nearCar;
-      set(this.ride, m.driving ? 'Get out' : 'Drive');
+    if (this.use) {
+      this.use.hidden = !m.driving && !m.use;
+      set(this.use, m.driving ? 'Get out' : (m.use?.button ?? ''));
       this.keys.hidden = true;
       return;
     }
@@ -94,9 +103,9 @@ export class Hud {
       this.keys,
       m.driving
         ? 'W S: gas and brake · A D: steer · E: get out'
-        : m.nearCar
-          ? 'E: drive this car'
-          : 'W A S D: run · Space: jump · Mouse or arrow keys: look · E by a car: drive'
+        : m.use
+          ? `E: ${m.use.does}`
+          : 'W A S D: run · Space: jump · Mouse or arrow keys: look'
     );
   }
 }

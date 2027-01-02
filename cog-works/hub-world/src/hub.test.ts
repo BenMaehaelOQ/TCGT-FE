@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { FEEL } from '../../game/src/data/feel';
+import cardData from '../../public/data/cardData.json';
+import { CARD, ROOM, ROOM_START, cardSlots } from './shop';
 import {
   BUILDINGS,
   CARS,
   CREDIT,
+  DOOR,
   DROPS,
   HALF,
   LIP,
@@ -165,6 +168,47 @@ describe('the End of the World', () => {
   it('cannot be climbed or walked into from the water side', () => {
     const at = { x: -302, y: 2, z: -40 };
     expect(pushOut(at, 0.45, 0.6)).not.toBeNull();
+  });
+});
+
+describe('the card shop', () => {
+  it('has a door in the open that a runner from the lot reaches', () => {
+    const at = { x: DOOR.x, y: landAt(DOOR.x, DOOR.z), z: DOOR.z };
+    expect(pushOut(at, 0.45, 0.6)).toBeNull();
+    expect(PADS.every((p) => Math.hypot(p.x - DOOR.x, p.z - DOOR.z) > p.r + DOOR.r)).toBe(true);
+    const r = runner();
+    r.place({ x: DOOR.x + Math.sin(DOOR.yaw) * 20, z: DOOR.z + Math.cos(DOOR.yaw) * 20, yaw: 0 }, 0);
+    let t = 0;
+    for (; Math.hypot(DOOR.x - r.at.x, DOOR.z - r.at.z) > DOOR.r && t < 5; t += DT) {
+      r.update(DT, { x: -Math.sin(DOOR.yaw), z: -Math.cos(DOOR.yaw) }, false);
+    }
+    expect(t).toBeLessThan(3);
+  });
+
+  it('keeps people in the room, however they jump', () => {
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const r = runner();
+      r.put(ROOM_START, ROOM_START.y);
+      for (let i = 0; i < 300; i++) r.update(DT, { x, z }, i % 15 === 0);
+      expect(Math.abs(r.at.x - ROOM.x)).toBeLessThan(ROOM.width / 2);
+      expect(Math.abs(r.at.z - ROOM.z)).toBeLessThan(ROOM.depth / 2);
+      expect(r.at.y).toBeGreaterThanOrEqual(ROOM.y);
+    }
+  });
+
+  it('has room for every card and some more, without overlap', () => {
+    for (const count of [1, cardData.length, 105]) {
+      const slots = cardSlots(count);
+      expect(slots).toHaveLength(count);
+      slots.forEach((a, i) => {
+        expect(a.y - CARD.height / 2).toBeGreaterThan(ROOM.y);
+        expect(a.y + CARD.height / 2).toBeLessThan(ROOM.y + ROOM.height);
+        for (const b of slots.slice(i + 1)) {
+          const apart = Math.hypot(a.x - b.x, a.z - b.z) >= CARD.width || Math.abs(a.y - b.y) >= CARD.height;
+          expect(apart, `${count} cards`).toBe(true);
+        }
+      });
+    }
   });
 });
 

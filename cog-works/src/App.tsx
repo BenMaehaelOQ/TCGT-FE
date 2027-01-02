@@ -126,10 +126,11 @@ const heroItems: GearNavItem[] = [
     { id: 'wallet-coinbase', label: 'Coinbase Wallet', icon: '🔵', innardSrc: '/icons/wallets/coinbase-wallet.png', innardBg: '#0a0b0d', keepMenu: true },
     { id: 'wallet-rabby', label: 'Rabby', icon: '🐰', innardSrc: '/icons/wallets/rabby.svg', innardBg: '#ffffff', keepMenu: true },
   ]},
-  { label: 'Generic-3', icon: '⚙️', subItems: [
-    { id: 'g3-sub1', label: 'Sub 1', icon: '○' },
-    { id: 'g3-sub2', label: 'Sub 2', icon: '○' },
-    { id: 'g3-sub3', label: 'Sub 3', icon: '○' },
+  // The hub world's own page (hub-world/index.html). Each cog starts somewhere else in it.
+  { label: 'Hub world', icon: '🌴', innardSrc: '/icons/hub/island.svg', subItems: [
+    { id: 'hub-shop', label: 'Card shop', icon: '🃏', innardSrc: '/icons/hub/shop.svg', href: '/hub-world/?at=shop' },
+    { id: 'hub-road', label: 'Shopping Center', icon: '🛣️', innardSrc: '/icons/hub/road.svg', href: '/hub-world/' },
+    { id: 'hub-barrel', label: 'Bodyboarding', icon: '🏄', innardSrc: '/icons/hub/barrel.svg', href: '/hub-world/?at=barrel' },
   ]},
   // The MOBA. Same cogs as ᛉ.
   { label: 'ᛦ', icon: 'ᛦ', innardSrc: logoUrl('yr'), subItems: [
@@ -320,7 +321,7 @@ export default function App() {
         twitch: next.twitch ?? twitchOn,
       })
     }
-    // Eight satellites: index 5 sits at the bottom of the wheel.
+    // Eight satellites: index 4 sits at the bottom right of the wheel, 5 at the bottom.
     const effects: GearNavItem = {
       label: 'Effects',
       icon: '✨',
@@ -369,7 +370,7 @@ export default function App() {
     }
     const shortAddress = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : undefined
     const activeWallet = isConnected ? connectedWalletId() : null
-    const withWallet = [...heroItems.slice(0, 5), effects, ...heroItems.slice(5)].map((item) => {
+    const withWallet = [...heroItems.slice(0, 4), effects, ...heroItems.slice(4)].map((item) => {
       if (item.label !== 'Connect Wallet') return item
       return {
         ...item,
