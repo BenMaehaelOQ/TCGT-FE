@@ -1,5 +1,16 @@
 /** Moving on foot and by car. No graphics, so it can be tested alone. */
-import { CITY, SOLIDS, type City, type Place, type Solid } from './layout';
+import {
+  HALF,
+  PADS,
+  SEA_Y,
+  SOLIDS,
+  WALLS,
+  isInside,
+  landAt,
+  nearestEdge,
+  type Place,
+  type Solid,
+} from './layout';
 
 export interface Spot {
   x: number;
@@ -9,33 +20,35 @@ export interface Spot {
 
 /** Longest step; a faster mover is moved in several. */
 const STEP = 1 / 60;
-/** Below this, a mover has left the island for good. */
-export const LOST_Y = -30;
+/** In the sea: below the cliffs on every side. */
+export const LOST_Y = SEA_Y;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** Height of a solid's top at a place on it. */
 export function topAt(s: Solid, x: number, z: number): number {
-  if (!s.rise) return s.top;
-  const along = s.rise[1] === 'x' ? (x - s.x) / s.hx : (z - s.z) / s.hz;
-  return (s.top * (1 + clamp(s.rise[0] === '+' ? along : -along, -1, 1))) / 2;
+  if (!s.slope) return s.top;
+  const { x0, z0, y0, dx, dz, length } = s.slope;
+  return y0 + (s.top - y0) * clamp(((x - x0) * dx + (z - z0) * dz) / length, 0, 1);
 }
 
-const isOver = (s: Solid, x: number, z: number) =>
-  Math.abs(x - s.x) <= s.hx && Math.abs(z - s.z) <= s.hz;
+const isNear = (s: Solid, x: number, z: number, r: number) => {
+  const reach = s.r + r;
+  const dx = x - s.x;
+  const dz = z - s.z;
+  return dx * dx + dz * dz <= reach * reach;
+};
 
-/** The highest floor no more than `step` above `y`, or -Infinity past the edge. */
-export function floorAt(
-  x: number,
-  z: number,
-  y: number,
-  step: number,
-  solids: readonly Solid[] = SOLIDS,
-  half = CITY.half
-): number {
-  let floor = Math.abs(x) <= half && Math.abs(z) <= half && y >= -step ? 0 : -Infinity;
-  for (const s of solids) {
+const isOver = (s: Solid, x: number, z: number) => isNear(s, x, z, 0) && isInside(s.points, x, z);
+
+const isOnLand = (x: number, z: number) => Math.abs(x) <= HALF && Math.abs(z) <= HALF;
+
+/** The highest floor no more than `step` above `y`, or -Infinity past the cliff. */
+export function floorAt(x: number, z: number, y: number, step: number): number {
+  const land = isOnLand(x, z) ? landAt(x, z) : -Infinity;
+  let floor = land <= y + step ? land : -Infinity;
+  for (const s of SOLIDS) {
     if (!isOver(s, x, z)) continue;
     const top = topAt(s, x, z);
     if (top <= y + step && top > floor) floor = top;
@@ -44,52 +57,37 @@ export function floorAt(
 }
 
 /** Moves a disc out of every solid that is higher than `step` above its feet. */
-export function pushOut(
-  at: Spot,
-  r: number,
-  step: number,
-  solids: readonly Solid[] = SOLIDS
-): { x: number; z: number } | null {
+export function pushOut(at: Spot, r: number, step: number): { x: number; z: number } | null {
   let hit: { x: number; z: number } | null = null;
-  for (const s of solids) {
-    const dx = at.x - s.x;
-    const dz = at.z - s.z;
-    if (Math.abs(dx) >= s.hx + r || Math.abs(dz) >= s.hz + r) continue;
-    const nx = clamp(dx, -s.hx, s.hx);
-    const nz = clamp(dz, -s.hz, s.hz);
-    if (topAt(s, s.x + nx, s.z + nz) <= at.y + step) continue;
-    let ox = dx - nx;
-    let oz = dz - nz;
-    const d = Math.hypot(ox, oz);
-    if (d >= r) continue;
-    let out = r - d;
-    if (d > 0) {
-      ox /= d;
-      oz /= d;
-    } else {
-      // Center inside: leave by the nearest side
-      const roomX = s.hx - Math.abs(dx);
-      const roomZ = s.hz - Math.abs(dz);
-      ox = roomX < roomZ ? Math.sign(dx) || 1 : 0;
-      oz = roomX < roomZ ? 0 : Math.sign(dz) || 1;
-      out = Math.min(roomX, roomZ) + r;
-    }
-    at.x += ox * out;
-    at.z += oz * out;
-    hit = { x: ox, z: oz };
+  for (const s of SOLIDS) {
+    if (at.y + step >= s.top || !isNear(s, at.x, at.z, r)) continue;
+    const inside = isInside(s.points, at.x, at.z);
+    const edge = nearestEdge(s.points, at.x, at.z);
+    if (!inside && edge.d >= r) continue;
+    const top = inside ? topAt(s, at.x, at.z) : topAt(s, edge.x, edge.z);
+    if (top <= at.y + step || edge.d === 0) continue;
+    // Away from the wall, or through it when the center got inside
+    const way = (inside ? -1 : 1) / edge.d;
+    const out = { x: (at.x - edge.x) * way, z: (at.z - edge.z) * way };
+    at.x = edge.x + out.x * r;
+    at.z = edge.z + out.z * r;
+    hit = out;
   }
   return hit;
 }
 
-/** Share of the way from `from` to `to` that is free of solids. */
-export function clearShare(from: Spot, to: Spot, solids: readonly Solid[] = SOLIDS): number {
+/** Share of the way from `from` to `to` that no building, ramp or hillside covers. */
+export function clearShare(from: Spot, to: Spot): number {
+  const reach = Math.hypot(to.x - from.x, to.z - from.z);
+  const walls = WALLS.filter((s) => isNear(s, from.x, from.z, reach));
   const n = 24;
   for (let i = 1; i <= n; i++) {
     const t = i / n;
     const x = from.x + (to.x - from.x) * t;
     const y = from.y + (to.y - from.y) * t;
     const z = from.z + (to.z - from.z) * t;
-    if (solids.some((s) => isOver(s, x, z) && y < topAt(s, x, z))) return (i - 1) / n;
+    if (isOnLand(x, z) && y < landAt(x, z) + 0.25) return (i - 1) / n;
+    if (walls.some((s) => y < s.top && isOver(s, x, z) && y < topAt(s, x, z))) return (i - 1) / n;
   }
   return 1;
 }
@@ -118,18 +116,21 @@ export class Runner {
   private vz = 0;
   private jumpsLeft = 2;
   private readonly feel: RunnerFeel;
-  private readonly city: City;
 
-  constructor(feel: RunnerFeel, city: City = CITY) {
+  constructor(feel: RunnerFeel) {
     this.feel = feel;
-    this.city = city;
   }
 
   get speed(): number {
     return Math.hypot(this.vx, this.vz);
   }
 
-  place(p: Place, y: number): void {
+  /** `height` is above the ground there. */
+  place(p: Place, height: number): void {
+    this.put(p, landAt(p.x, p.z) + height);
+  }
+
+  put(p: Place, y: number): void {
     Object.assign(this.at, { x: p.x, y, z: p.z });
     this.yaw = p.yaw;
     this.vx = this.vy = this.vz = 0;
@@ -172,8 +173,8 @@ export class Runner {
       this.vy = 0;
       this.grounded = true;
       this.jumpsLeft = 2;
-      const pad = this.city.pads.find(
-        (p) => floor < 0.1 && Math.hypot(p.x - at.x, p.z - at.z) < p.r
+      const pad = PADS.find(
+        (p) => Math.abs(floor - p.y) < 1 && Math.hypot(p.x - at.x, p.z - at.z) < p.r
       );
       if (pad) {
         this.vy = pad.power;
@@ -215,7 +216,7 @@ export class Car {
   }
 
   place(p: Place): void {
-    Object.assign(this.at, { x: p.x, y: 0, z: p.z });
+    Object.assign(this.at, { x: p.x, y: landAt(p.x, p.z), z: p.z });
     this.yaw = p.yaw;
     this.speed = this.vy = this.pitch = 0;
     this.grounded = true;

@@ -16,12 +16,12 @@ import {
 import type { InputMap } from '../../game/src/input/InputMap';
 import { Avatar } from './Avatar';
 import { Hud } from './Hud';
-import { createCarView, createCity } from './cityView';
-import { CITY } from './layout';
+import { createCarView, createPlace } from './placeView';
+import { CARS, DROPS } from './layout';
 import { HubLink, tabWire, type HomeGame, type Motion, type VisitorState } from './link';
 import { Car, LOST_Y, Runner, clearShare, type Spot } from './physics';
 
-/** GUESS: how high above the city a visitor drops in. */
+/** GUESS: how high above the ground a visitor drops in. */
 const DROP_HEIGHT = 32;
 /** How near a car has to be to get in. */
 const REACH = 3.6;
@@ -44,7 +44,7 @@ interface Other {
 }
 
 export class HubWorld {
-  readonly camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
+  readonly camera = new THREE.PerspectiveCamera(55, 1, 0.2, 4000);
   private readonly canvas: HTMLCanvasElement;
   private readonly input: InputMap;
   private readonly home: HomeGame;
@@ -58,7 +58,7 @@ export class HubWorld {
     secondJumpSpeed: FEEL.doubleJumpSpeed,
     gravity: FEEL.gravity,
   });
-  private readonly cars = CITY.cars.map((p) => new Car(p));
+  private readonly cars = CARS.map((p) => new Car(p));
   private readonly others = new Map<string, Other>();
   /** Built on the first visit, so a match that nobody loses never pays for it. */
   private built: {
@@ -155,7 +155,7 @@ export class HubWorld {
     // Cars that were left rolling come to a stop
     this.cars.forEach((car, i) => {
       if (i !== this.driving && (car.speed || !car.grounded)) car.update(dt, 0, 0);
-      if (car.at.y < LOST_Y && i !== this.driving) car.place(CITY.cars[i]!);
+      if (car.at.y < LOST_Y && i !== this.driving) car.place(CARS[i]!);
     });
     this.link.update(dt, this.state());
     this.drawOthers(dt);
@@ -171,18 +171,18 @@ export class HubWorld {
 
   private build() {
     if (!this.built) {
-      const city = createCity();
+      const place = createPlace();
       const cars = this.cars.map((_, i) => createCarView(i));
-      city.scene.add(this.me.root, ...cars.map((c) => c.root));
-      this.built = { ...city, cars };
+      place.scene.add(this.me.root, ...cars.map((c) => c.root));
+      this.built = { ...place, cars };
     }
     return this.built;
   }
 
   private dropIn(): void {
     // Spread visitors out; who lands where does not matter to a match
-    this.drop = (this.drop + 1 + Math.floor(Math.random() * 3)) % CITY.drops.length;
-    const place = CITY.drops[this.drop]!;
+    this.drop = (this.drop + 1 + Math.floor(Math.random() * 3)) % DROPS.length;
+    const place = DROPS[this.drop]!;
     this.driving = -1;
     this.runner.place(place, DROP_HEIGHT);
     this.look.yaw = place.yaw + Math.PI;
@@ -221,7 +221,7 @@ export class HubWorld {
     this.input.consumeJumpTap();
     car.update(dt, -axis.z, axis.x);
     if (car.at.y < LOST_Y) {
-      car.place(CITY.cars[this.driving]!);
+      car.place(CARS[this.driving]!);
       this.dropIn();
       return;
     }
@@ -262,7 +262,7 @@ export class HubWorld {
     const car = this.cars[this.driving]!;
     this.driving = -1;
     const side = { x: Math.cos(car.yaw) * 1.8, z: -Math.sin(car.yaw) * 1.8 };
-    this.runner.place(
+    this.runner.put(
       { x: car.at.x + side.x, z: car.at.z + side.z, yaw: car.yaw },
       car.at.y + 0.3
     );
@@ -351,6 +351,5 @@ export class HubWorld {
     const from = { x, y: y + this.look.height, z };
     const share = clearShare(from, eye);
     if (share < 1) eye.lerpVectors(this.focus.set(from.x, from.y, from.z), eye, Math.max(0.12, share));
-    eye.y = Math.max(eye.y, y > -1 ? 0.3 : -Infinity);
   }
 }

@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { FEEL } from '../../game/src/data/feel';
-import { CITY, SOLIDS } from './layout';
+import {
+  BUILDINGS,
+  CARS,
+  CREDIT,
+  DROPS,
+  HALF,
+  PADS,
+  RAMPS,
+  ROADS,
+  TREES,
+  isInside,
+  landAt,
+  nearestEdge,
+} from './layout';
 import { HubLink, type VisitorState, type Wire } from './link';
 import { CAR, Car, LOST_Y, Runner, clearShare, floorAt, pushOut } from './physics';
 
@@ -13,46 +26,55 @@ const runner = () =>
     secondJumpSpeed: FEEL.doubleJumpSpeed,
     gravity: FEEL.gravity,
   });
-const isFree = (x: number, z: number, r: number) => pushOut({ x, y: 0, z }, r, 0.1) === null;
 
-describe('the city', () => {
-  it('has no solids inside each other or on a street', () => {
-    for (const [i, a] of SOLIDS.entries()) {
-      for (const b of SOLIDS.slice(i + 1)) {
-        const apart =
-          Math.abs(a.x - b.x) >= a.hx + b.hx - 1e-9 || Math.abs(a.z - b.z) >= a.hz + b.hz - 1e-9;
-        expect(apart, `${i}`).toBe(true);
-      }
-      for (const s of CITY.streets) {
-        expect(Math.abs(a.x - s)).toBeGreaterThanOrEqual(a.hx + CITY.streetWidth / 2);
-        expect(Math.abs(a.z - s)).toBeGreaterThanOrEqual(a.hz + CITY.streetWidth / 2);
-      }
-    }
+const highest = (x: number, z: number) => floorAt(x, z, 1e4, 0);
+
+describe('the place', () => {
+  it('has the real shops, streets and slope', () => {
+    expect(BUILDINGS.filter((b) => b.kind === 'shop').length).toBeGreaterThan(8);
+    expect(new Set(ROADS.map((r) => r.name))).toContain('Aliʻi Drive');
+    expect(new Set(ROADS.map((r) => r.name))).toContain('Kamehameha III Road');
+    // The land climbs from the sea side to the mountain side
+    expect(landAt(HALF, 0) - landAt(-HALF, 0)).toBeGreaterThan(40);
+    expect(CREDIT).toContain('OpenStreetMap');
   });
 
-  it('keeps drops, pads and cars in the open', () => {
-    for (const d of CITY.drops) expect(isFree(d.x, d.z, 1)).toBe(true);
-    for (const p of CITY.pads) expect(isFree(p.x, p.z, 0.45)).toBe(true);
-    for (const c of CITY.cars) expect(isFree(c.x, c.z, CAR.r)).toBe(true);
+  it('keeps drops, pads and cars in the open, on the ground', () => {
+    const isFree = (x: number, z: number, r: number) => {
+      const at = { x, y: landAt(x, z), z };
+      return pushOut(at, r, 0.3) === null && highest(x, z) === landAt(x, z);
+    };
+    for (const d of DROPS) expect(isFree(d.x, d.z, 1), `drop ${d.x}`).toBe(true);
+    for (const p of PADS) expect(isFree(p.x, p.z, 0.45), `pad ${p.x}`).toBe(true);
+    for (const c of CARS) expect(isFree(c.x, c.z, CAR.r), `car ${c.x}`).toBe(true);
+  });
+
+  it('puts no tree in a street or a building', () => {
+    expect(TREES.length).toBeGreaterThan(40);
+    for (const [x, z] of TREES) {
+      expect(BUILDINGS.some((b) => isInside(b.points, x, z))).toBe(false);
+    }
   });
 });
 
 describe('on foot', () => {
-  it('lands from the drop and runs', () => {
+  it('lands from the drop and runs, uphill too', () => {
     const r = runner();
-    r.place(CITY.drops[0]!, 32);
+    r.place(DROPS[0]!, 32);
     let t = 0;
     for (; !r.grounded && t < 5; t += DT) r.update(DT, STILL, false);
-    expect(r.at.y).toBe(0);
+    expect(r.at.y).toBeCloseTo(landAt(r.at.x, r.at.z), 6);
     expect(t).toBeLessThan(1.5);
-    r.update(DT, STILL, false);
-    for (let i = 0; i < 60; i++) r.update(DT, { x: 0, z: 1 }, false);
-    expect(r.speed).toBeCloseTo(FEEL.moveSpeed * FEEL.sprintMult, 1);
+    for (let i = 0; i < 60; i++) {
+      r.update(DT, { x: 1, z: 0 }, false);
+      expect(r.grounded).toBe(true);
+    }
+    expect(r.speed).toBeGreaterThan(9);
   });
 
   it('jumps twice, not three times', () => {
     const r = runner();
-    r.place({ x: 24, z: 24, yaw: 0 }, 0);
+    r.place(DROPS[0]!, 0);
     r.update(DT, STILL, false);
     r.update(DT, STILL, true);
     const first = r.vy;
@@ -64,72 +86,79 @@ describe('on foot', () => {
     expect(r.vy).toBeLessThan(before);
   });
 
-  it('does not enter a building, and reaches a roof from its pad', () => {
-    let reached = 0;
-    const roofPads = CITY.pads.filter((p) => p.power === 36);
-    for (const pad of roofPads) {
+  it('never enters a building, and reaches a roof from every pad', () => {
+    expect(PADS.length).toBeGreaterThan(7);
+    for (const pad of PADS) {
+      const wall = BUILDINGS.filter((b) => b.kind === 'shop')
+        .map((b) => ({ b, edge: nearestEdge(b.points, pad.x, pad.z) }))
+        .sort((a, b) => a.edge.d - b.edge.d)[0]!;
+      const way = { x: (wall.edge.x - pad.x) / wall.edge.d, z: (wall.edge.z - pad.z) / wall.edge.d };
       const r = runner();
       r.place({ x: pad.x, z: pad.z, yaw: 0 }, 0.1);
-      for (let i = 0; i < 150; i++) {
-        // Press on to the wall, and let go once over the roof
-        r.update(DT, pad.z - r.at.z < 5 ? { x: 0, z: -1 } : STILL, false);
-        expect(floorAt(r.at.x, r.at.z, r.at.y, 0.61)).toBeLessThanOrEqual(r.at.y + 1e-6);
-        if (r.grounded && r.at.y > 5) {
-          reached++;
-          break;
-        }
+      let roof = false;
+      for (let i = 0; i < 150 && !roof; i++) {
+        const gone = Math.hypot(r.at.x - pad.x, r.at.z - pad.z);
+        r.update(DT, gone < 5 ? way : STILL, false);
+        expect(isInside(wall.b.points, r.at.x, r.at.z) && r.at.y < wall.b.top - 0.7).toBe(false);
+        roof = r.grounded && r.at.y === wall.b.top;
       }
+      expect(roof, `pad ${pad.x} ${pad.z}`).toBe(true);
     }
-    expect(roofPads.length).toBeGreaterThan(5);
-    expect(reached).toBe(roofPads.length);
   });
 
-  it('falls off the edge of the island', () => {
+  it('falls off the cliff into the sea', () => {
     const r = runner();
-    r.place({ x: CITY.half - 1, z: 24, yaw: 0 }, 0);
-    for (let i = 0; i < 180 && r.at.y > LOST_Y; i++) r.update(DT, { x: 1, z: 0 }, false);
+    r.place({ x: HALF - 1, z: 0, yaw: 0 }, 0);
+    for (let i = 0; i < 300 && r.at.y > LOST_Y; i++) r.update(DT, { x: 1, z: 0 }, false);
     expect(r.at.y).toBeLessThanOrEqual(LOST_Y);
   });
 });
 
 describe('by car', () => {
-  it('drives, turns right for a positive turn, and stops at a wall', () => {
-    const c = new Car({ x: 24, z: 24, yaw: Math.PI });
+  it('drives and turns right for a positive turn', () => {
+    const c = new Car({ x: -45, z: -40, yaw: Math.PI });
     for (let i = 0; i < 30; i++) c.update(DT, 1, 0);
-    expect(c.at.z).toBeLessThan(23);
+    expect(c.at.z).toBeLessThan(-41);
     c.update(0.2, 1, 1);
     // Facing north (-z), right is east (+x)
     expect(Math.sin(c.yaw)).toBeGreaterThan(0);
+  });
 
-    const hall = CITY.buildings.find((b) => b.top === 5)!;
-    const d = new Car({ x: hall.x, z: hall.z + hall.hz + 12, yaw: Math.PI });
+  it('is stopped by a wall', () => {
+    const c = new Car({ x: -12, z: -60, yaw: Math.PI / 2 });
     for (let i = 0; i < 120; i++) {
-      d.update(DT, 1, 0);
-      expect(d.at.z).toBeGreaterThan(hall.z + hall.hz + CAR.r - 0.01);
+      c.update(DT, 1, 0);
+      expect(BUILDINGS.some((b) => isInside(b.points, c.at.x, c.at.z))).toBe(false);
     }
   });
 
-  it('flies off a ramp and lands', () => {
-    const ramp = CITY.ramps.find((r) => r.rise === '+x' && r.top < 4)!;
-    const c = new Car({ x: ramp.x - 40, z: ramp.z, yaw: Math.PI / 2 });
-    let air = 0;
-    let high = 0;
-    for (let i = 0; i < 240; i++) {
-      c.update(DT, 1, 0);
-      if (!c.grounded) air += DT;
-      high = Math.max(high, c.at.y);
-    }
-    expect(high).toBeGreaterThan(ramp.top + 0.5);
-    expect(air).toBeGreaterThan(0.6);
-    expect(c.grounded).toBe(true);
+  it('drives up the ramp onto the long roof, and flies off a jump', () => {
+    const run = (i: number, back: number) => {
+      const s = RAMPS[i]!.slope!;
+      const c = new Car({ x: s.x0 - s.dx * back, z: s.z0 - s.dz * back, yaw: Math.atan2(s.dx, s.dz) });
+      let high = -Infinity;
+      let air = 0;
+      for (let n = 0; n < 200; n++) {
+        c.update(DT, 1, 0);
+        if (!c.grounded) air += DT;
+        if (n < 130) high = Math.max(high, c.at.y);
+      }
+      return { high, air };
+    };
+    expect(run(0, 12).high).toBeGreaterThan(RAMPS[0]!.top - 0.1);
+    const jump = run(1, 24);
+    expect(jump.high).toBeGreaterThan(RAMPS[1]!.top + 0.4);
+    expect(jump.air).toBeGreaterThan(0.6);
   });
 });
 
 it('the camera stops short of a building', () => {
-  const b = CITY.buildings[0]!;
-  const from = { x: b.x + b.hx + 1, y: 1.5, z: b.z };
-  expect(clearShare(from, { ...from, x: b.x })).toBeLessThan(0.3);
-  expect(clearShare(from, { ...from, y: 9 })).toBe(1);
+  const b = BUILDINGS.find((o) => o.kind === 'shop')!;
+  const edge = nearestEdge(b.points, b.x, b.z);
+  const way = { x: (edge.x - b.x) / edge.d, z: (edge.z - b.z) / edge.d };
+  const from = { x: edge.x + way.x, y: b.level + 1.5, z: edge.z + way.z };
+  expect(clearShare(from, { x: b.x, y: b.level + 1.5, z: b.z })).toBeLessThan(0.3);
+  expect(clearShare(from, { ...from, y: b.top + 9 })).toBe(1);
 });
 
 describe('meeting others', () => {

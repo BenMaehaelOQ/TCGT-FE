@@ -34,6 +34,7 @@ export class Hud {
         <button type="button" class="hub-leave" data-leave>${this.touch ? 'Go back now' : 'Go back now (Enter)'}</button>
       </div>
       <p class="hub-keys" data-keys></p>
+      <p class="hub-credit">Map: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, Microsoft, Overture Maps · USGS</p>
       ${
         this.touch
           ? `<div class="hub-stick" data-stick><i></i></div>

@@ -39,7 +39,7 @@ const SILENT = 3;
 
 export function tabWire(): Wire | null {
   if (typeof BroadcastChannel === 'undefined') return null;
-  const channel = new BroadcastChannel('card-summoner-hub-world-1');
+  const channel = new BroadcastChannel('card-summoner-hub-world-2');
   return {
     send: (m) => channel.postMessage(m),
     listen: (on) => channel.addEventListener('message', (e) => on(e.data)),
