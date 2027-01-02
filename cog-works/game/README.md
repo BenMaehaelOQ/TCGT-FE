@@ -7,7 +7,8 @@ from the hub: **ᛉ → controller**. You fight a computer rival.
 
 1. Pick your fighter, your two spells and a map. Fighters: Pepe, Mumu, Dark Mage, Water Wizard.
 2. Spend mana on spells, wards and summons. You start with 35 and regain 0.65 a second.
-3. Bring the rival's 100 HP to zero to take the round. Three rounds win the match.
+3. Bring the rival's 100 HP to zero to take the round. Three rounds win the match. Falling off the map loses the round.
+4. If you lose a round, you roam the [hub world](../hub-world/README.md) for 12 s before the next one. Enter goes back early.
 
 Maps are generated from a seed in one of four looks: Abyss Tide, Brass Foundry, Coral Shoal and Obsidian Rift. The same
 seed gives the same map. `?seed=` in the address sets it.

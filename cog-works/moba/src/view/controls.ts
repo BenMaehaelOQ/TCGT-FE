@@ -17,6 +17,8 @@ export interface ControlEvents {
   /** The person moved the view by hand. */
   onPan: () => void;
   onFollow: () => void;
+  /** False while the person is somewhere else, such as the hub world. */
+  isOn: () => boolean;
 }
 
 export function createControls(
@@ -45,6 +47,7 @@ export function createControls(
   };
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (!events.isOn()) return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
     dragging = pointers.size > 1;
@@ -84,12 +87,13 @@ export function createControls(
     'wheel',
     (e) => {
       e.preventDefault();
-      view.zoom(Math.exp(e.deltaY * 0.001));
+      if (events.isOn()) view.zoom(Math.exp(e.deltaY * 0.001));
     },
     { passive: false }
   );
 
   window.addEventListener('keydown', (e) => {
+    if (!events.isOn()) return;
     if (e.code === 'Space') {
       // Space would also press a focused button
       e.preventDefault();

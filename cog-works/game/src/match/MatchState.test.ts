@@ -29,6 +29,29 @@ describe('MatchState', () => {
     expect(onRound).toHaveBeenCalledTimes(2);
   });
 
+  it('gives a defeated player a longer wait, which can be cut short', () => {
+    const m = new MatchState({
+      roundEndPause: 0.5,
+      respawnDuration: 1,
+      playerRespawnDuration: 12,
+    });
+    m.forceNewMatch();
+    m.onEnemyHpZero();
+    m.update(0.6);
+    expect(m.respawnCountdown).toBe(1);
+    expect(m.isPlayerAway).toBe(false);
+    m.update(1.1);
+
+    m.onPlayerHpZero();
+    m.update(0.6);
+    expect(m.respawnCountdown).toBe(12);
+    expect(m.isPlayerAway).toBe(true);
+    m.skipRespawn();
+    m.update(0.01);
+    expect(m.phase).toBe('playing');
+    expect(m.isPlayerAway).toBe(false);
+  });
+
   it('first to 3 ends the match', () => {
     const onEnd = vi.fn();
     const m = new MatchState({ roundsToWin: 3, onMatchEnd: onEnd });

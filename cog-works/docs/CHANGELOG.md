@@ -9,6 +9,11 @@ site as it was then.
 - **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It is made to open from a whirlpool
   in the respawn hub, which is not connected yet, and the hub does not link to it.
 
+### Hub world
+- **Dead players** in the arena and on the MOBA map drop into Keauhou Shopping Center, built from open map data, until they respawn. See
+  [hub-world](../hub-world/README.md).
+- **MOBA map:** 12 pits to fall into.
+
 ### ᛦ menu
 - **ᛦ cog:** in full color, with working cogs inside: the controller opens the MOBA at `/moba/`, and the other two open its
   GitBook and its folder on GitHub.

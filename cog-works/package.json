@@ -14,6 +14,8 @@
     "typecheck:moba": "tsc -p moba",
     "test:bodyboard": "vitest run --root bodyboard",
     "typecheck:bodyboard": "tsc -p bodyboard",
+    "test:hub": "vitest run --root hub-world",
+    "typecheck:hub": "tsc -p hub-world",
     "online": "node moba/online/start.mjs",
     "online:bench": "node moba/online/bench.mjs"
   },
