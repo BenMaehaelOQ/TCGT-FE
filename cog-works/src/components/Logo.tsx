@@ -1,6 +1,6 @@
 /** One of the engraved gold logos in public/icons/logos/. Decorative: always pair it with a text label or title. */
 export type LogoName =
-  | 'wallet' | 'game' | 'algiz' | 'identity' | 'artwork'
+  | 'wallet' | 'game' | 'algiz' | 'yr' | 'identity' | 'artwork'
   | 'stats' | 'flavor' | 'dice' | 'palette' | 'forge'
 
 export const logoUrl = (name: LogoName) => `/icons/logos/${name}.webp`

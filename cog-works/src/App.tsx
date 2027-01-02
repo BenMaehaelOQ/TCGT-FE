@@ -95,6 +95,10 @@ function writeEffects(next: Record<string, boolean>) {
   window.localStorage.setItem(EFFECT_KEY, JSON.stringify(next))
 }
 
+const GITHUB_URL = 'https://github.com/BenMaehaelOQ/TCGT-FE'
+/** The guide's source pages. Swap in the published GitBook address once the site exists. */
+const GITBOOK_URL = `${GITHUB_URL}/tree/main/docs/gitbook`
+
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
   { label: 'mumuFrens', icon: '🐄', innardSrc: '/images/bznz-typewriter.gif', innardWebp: '/images/bznz-typewriter.webp', innardPoster: '/images/bznz-typewriter-poster.webp', subItems: [
@@ -107,9 +111,11 @@ const heroItems: GearNavItem[] = [
     { id: 'whirlpool-stake', label: 'stake', icon: '🔄', innardSrc: '/images/stakeLogo.png' },
     { id: 'whirlpool-swap', label: 'swap', icon: '🔀', innardSrc: '/images/surfSwap.png' },
   ]},
-  { label: 'Game', icon: '🎮', innardSrc: logoUrl('game'), subItems: [
+  { label: 'TᛉCᛉGᛉT', icon: 'ᛉ', innardSrc: logoUrl('algiz'), subItems: [
+    { id: 'game-gitbook', label: 'GitBook', icon: '📖', innardSrc: '/icons/logos/gitbook.svg', href: GITBOOK_URL },
     // Separate page (game/index.html), so it opens like the other outbound links.
-    { id: 'game-launch', label: 'ᛉ', icon: 'ᛉ', innardSrc: logoUrl('algiz'), href: '/game/' },
+    { id: 'game-launch', label: 'Launch game', icon: '🎮', innardSrc: logoUrl('game'), href: '/game/' },
+    { id: 'game-github', label: 'GitHub', icon: '🐙', innardSrc: '/icons/logos/github.svg', href: GITHUB_URL },
   ]},
   { label: 'Connect Wallet', icon: '👛', innardSrc: logoUrl('wallet'), subItems: [
     { id: 'wallet-metamask', label: 'MetaMask', icon: '🦊', innardSrc: '/icons/wallets/metamask.svg', innardBg: '#ffffff', keepMenu: true },
@@ -121,10 +127,11 @@ const heroItems: GearNavItem[] = [
     { id: 'g3-sub2', label: 'Sub 2', icon: '○' },
     { id: 'g3-sub3', label: 'Sub 3', icon: '○' },
   ]},
-  { label: 'Generic-4', icon: '⚙️', subItems: [
-    { id: 'g4-sub1', label: 'Sub 1', icon: '○' },
-    { id: 'g4-sub2', label: 'Sub 2', icon: '○' },
-    { id: 'g4-sub3', label: 'Sub 3', icon: '○' },
+  // Placeholder for the next game. Same cogs as ᛉ; drop comingSoon and add the links once work starts.
+  { label: 'ᛦ', icon: 'ᛦ', innardSrc: logoUrl('yr'), comingSoon: true, subItems: [
+    { id: 'next-gitbook', label: 'GitBook', icon: '📖', innardSrc: '/icons/logos/gitbook.svg' },
+    { id: 'next-launch', label: 'Launch game', icon: '🎮', innardSrc: logoUrl('game') },
+    { id: 'next-github', label: 'GitHub', icon: '🐙', innardSrc: '/icons/logos/github.svg' },
   ]},
   { label: 'xLinks', icon: '✖', innardSrc: '/images/xLogo.png', subItems: [
     { id: 'x-benmaehael', label: 'BenMaehaelOQ', icon: '👤', innardSrc: '/images/pfp_BenMaehaelOQ.webp', href: 'https://x.com/BenMaehaelOQ' },
@@ -177,6 +184,7 @@ export default function App() {
   // Resolve a sub-cog ID from heroItems
   const findPageById = useCallback((subId: string) => {
     for (const parent of heroItems) {
+      if (parent.comingSoon) continue
       const sub = parent.subItems?.find(s => s.id === subId)
       if (sub && !sub.href && !sub.keepMenu) return { parent, sub }
     }

@@ -49,6 +49,8 @@ export interface GearNavItem {
   innardPosition?: string
   /** Short text drawn on the satellite, used for the connected address. */
   badge?: string
+  /** Placeholder: drawn in grey, opens to show its sub-cogs, but they do nothing. */
+  comingSoon?: boolean
 }
 
 export interface GearHeroProps {
@@ -71,6 +73,8 @@ export interface GearHeroProps {
 const COG_FACE_RATIO = 0.688
 /** Slightly larger than the measured opening so the image edge sits under the rim. */
 const COG_INNARD_RATIO = COG_FACE_RATIO + 0.024
+
+const COMING_SOON_STYLE: React.CSSProperties = { filter: 'grayscale(1) brightness(0.82)', opacity: 0.78 }
 
 /** Picture-ready innard. The image covers the measured face circle. */
 function CogInnard({
@@ -232,6 +236,7 @@ export default function GearHero({
   }
 
   const handleSubClick = (subItem: GearSubItem, subIdx: number) => {
+    if (activeSubmenu !== null && items[activeSubmenu]?.comingSoon) return
     // Sub-cog: clockwise (+), parent satellite reacts counter-clockwise (-)
     setSubRotations(prev => {
       const next = [...prev]
@@ -417,9 +422,11 @@ export default function GearHero({
                   }}
                 >
                   <div
-                    className="cursor-pointer pointer-events-auto"
+                    className={`${item.comingSoon ? 'cursor-not-allowed' : 'cursor-pointer'} pointer-events-auto`}
+                    title={item.comingSoon ? `${sub.label}: not started yet` : undefined}
                     style={{
                       touchAction: 'pan-y',
+                      ...(item.comingSoon ? COMING_SOON_STYLE : {}),
                       ...(item.label === 'Effects' ? {
                         filter: sub.label.endsWith(' off') ? 'grayscale(1) brightness(0.82)' : 'none',
                         opacity: sub.label.endsWith(' off') ? 0.78 : 1,
@@ -427,12 +434,12 @@ export default function GearHero({
                       } : {}),
                       ...(sub.highlighted ? { filter: 'drop-shadow(0 0 8px #e8c56a)' } : {}),
                     }}
-                    role={item.label === 'Effects' ? 'button' : item.label === 'Game' ? 'link' : undefined}
-                    tabIndex={item.label === 'Effects' || item.label === 'Game' ? 0 : undefined}
+                    role={item.label === 'Effects' ? 'button' : sub.href ? 'link' : undefined}
+                    tabIndex={item.label === 'Effects' || sub.href ? 0 : undefined}
                     aria-pressed={item.label === 'Effects' ? !sub.label.endsWith(' off') : undefined}
-                    aria-label={item.label === 'Game' ? 'Launch game' : item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
+                    aria-label={sub.href || item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
                     data-wallet-sub={item.label === 'Connect Wallet' ? sub.id : undefined}
-                    onKeyDown={item.label === 'Effects' || item.label === 'Game' ? (e) => {
+                    onKeyDown={item.label === 'Effects' || sub.href ? (e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault()
                         handleSubClick(sub, si)
@@ -440,7 +447,7 @@ export default function GearHero({
                     } : undefined}
                     onClick={() => handleSubClick(sub, si)}
                   >
-                    <motion.div whileHover={{ scale: 1.12 }}>
+                    <motion.div whileHover={item.comingSoon ? undefined : { scale: 1.12 }}>
                       <Cog size={subSize} cogSrc={cogSrc} innardSrc={sub.innardSrc || innardSrc} innardSpin={sub.innardSpin} innardBg={sub.innardBg} innardPosition={sub.innardPosition} rotation={subRotations[si]} />
                     </motion.div>
                   </div>
@@ -484,9 +491,10 @@ export default function GearHero({
               >
                 <div
                   className="cursor-pointer pointer-events-auto"
-                  style={{ touchAction: 'pan-y' }}
+                  style={{ touchAction: 'pan-y', ...(item.comingSoon ? COMING_SOON_STYLE : {}) }}
                   onClick={() => handleSatelliteClick(i, item)}
-                  aria-label={item.badge ? `${item.label} ${item.badge}` : item.label}
+                  title={item.comingSoon ? 'Next game: not started yet' : undefined}
+                  aria-label={item.comingSoon ? `${item.label}, next game, not started yet` : item.badge ? `${item.label} ${item.badge}` : item.label}
                 >
                   <motion.div
                     animate={{ scale: isActive ? 0.9 : 1 }}

@@ -5,6 +5,13 @@ site as it was then.
 
 ## 2027-01-01
 
+### ᛉ menu and player guide
+- **ᛉ cog:** the Game cog now carries ᛉ and is named TᛉCᛉGᛉT. Inside it, the controller launches the game, and two new
+  cogs open the player guide and the GitHub repo.
+- **ᛦ cog:** a grey placeholder at the bottom left for the next game. It shows the same three cogs, which do nothing yet.
+- **Keyboard:** every cog that opens a link can be reached with Tab and opened with Enter.
+- **Player guide:** `docs/gitbook/` explains the game as it works today. `docs/GAME_GAPS.md` lists what is missing.
+
 ### Staked swaps and success messages
 - **Staked swaps have a minimum.** `swapStake` and `batchSwapStake` take a new `minCardsOut`, and the swap page fills it from
   a live quote less your slippage tolerance. Older local chains need a fresh start, because the contract changed.
