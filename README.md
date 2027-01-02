@@ -95,6 +95,7 @@ forge test                # 78 contract tests
 | [docs/OWNERSHIP.md](docs/OWNERSHIP.md) | How you win, hold and lose a card, with real numbers |
 | [docs/MUMU_FRENS.md](docs/MUMU_FRENS.md) | The v1 and v2 mints |
 | [docs/gitbook/](docs/gitbook/README.md) | The player guide, in GitBook format |
+| [docs/gitbook-moba/](docs/gitbook-moba/README.md) | The MOBA's guide, in GitBook format |
 | [docs/GAME_GAPS.md](docs/GAME_GAPS.md) | What the game and its guide still need |
 | [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) | What is unfinished or wrong today |
 | [cog-works/game/README.md](cog-works/game/README.md) | Playing and building the game |
