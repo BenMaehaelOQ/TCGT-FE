@@ -313,7 +313,7 @@ export default function WavesCard({ card, width: widthProp = 400, artSrc, artQua
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           minWidth: 0,
         }}>
-          {card.artist || '◆Waves TCG◆'}
+          {card.artist}
         </div>
         <div style={{
           padding: `${4*s}px ${10*s}px`, borderRadius: 8 * s,

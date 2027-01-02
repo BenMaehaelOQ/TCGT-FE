@@ -93,7 +93,7 @@ function cardMintApi(): Plugin {
               })(),
               stats: Object.keys(stats).length > 0 ? stats : null,
               flavorText: editorData.flavorText || 'A newly forged card enters the Whirlpool.',
-              artist: editorData.artist || 'WHIRLPOOL',
+              artist: editorData.artist || '',
               rarity: editorData.rarity || 'Common',
               hp: {
                 value: String(stats.hp ?? '?'),
