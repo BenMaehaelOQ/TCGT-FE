@@ -6,7 +6,7 @@ site as it was then.
 ## 2027-01-02
 
 ### Hub world
-- **Dead players** in the arena and on the MOBA map drop into one open city until they respawn. See
+- **Dead players** in the arena and on the MOBA map drop into Keauhou Shopping Center, built from open map data, until they respawn. See
   [hub-world](../hub-world/README.md).
 - **MOBA map:** 12 pits to fall into.
 
