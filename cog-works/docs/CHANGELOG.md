@@ -6,13 +6,14 @@ site as it was then.
 ## 2027-01-02
 
 ### Bodyboarding
-- **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It is made to open from a whirlpool
-  in the respawn hub, which is not connected yet, and the hub does not link to it.
+- **`/bodyboard/`:** ride an endless wave for a minute: barrels, jumps, tricks and combos. It also opens from
+  the whirlpool at the End of the World.
 
 ### Hub world
 - **Dead players** in the arena and on the MOBA map drop into Keauhou Shopping Center, built from open map data, until they respawn. See
   [hub-world](../hub-world/README.md).
 - **MOBA map:** 12 pits to fall into.
+- **End of the World:** a path from the parking lot to a lava cliff with a whirlpool below it.
 
 ### ᛦ menu
 - **ᛦ cog:** in full color, with working cogs inside: the controller opens the MOBA at `/moba/`, and the other two open its

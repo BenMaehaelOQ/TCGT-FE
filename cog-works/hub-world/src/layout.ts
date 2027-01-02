@@ -5,6 +5,7 @@
  * Streets, lots, buildings' outlines and the slope of the land are real and come
  * from `keauhou.json`, made by `tools/build-map.py`. What this file adds is not:
  * ramps, pads, cars, drops and the palms along the streets are DESIGN GUESSES.
+ * So is the End of the World: see `CLIFF`.
  */
 import data from './keauhou.json';
 
@@ -71,7 +72,16 @@ export const HALF = data.half;
 export const SEA_Y = 0;
 export const CREDIT = data.credit;
 export const AREAS: readonly Area[] = data.areas;
-export const ROADS: readonly Road[] = data.roads;
+/** From the big lot, beside Aliʻi Drive, to the cliff. Invented, like the cliff. */
+export const TRAIL: Road = {
+  kind: 'trail',
+  width: 4,
+  points: [
+    -46, -40, -84, -44, -104, -36, -140, -19, -165, -11.5, -190, -9, -212, -13, -236, -24, -258, -37,
+    -270, -40, -300, -40, -303, -40,
+  ],
+};
+export const ROADS: readonly Road[] = [...data.roads, TRAIL];
 
 /** Corners of the land's triangles, row by row from the north-west. */
 export const LAND = {
@@ -283,6 +293,32 @@ const TRUNKS: readonly Solid[] = TREES.map(([x, z]) => {
   return { points: [x - r, z - r, x + r, z - r, x + r, z + r, x - r, z + r], x, z, r: r * 1.5, top: landAt(x, z) + 7 };
 });
 
+/**
+ * The End of the World, a shelf of lava that juts out past the west edge, around
+ * a cove. The real one lies 2.6 km further south beside the graves of the battle
+ * of Kuamoʻo. That is too far for a visit, and no place to play on, so this
+ * stands in for it and copies nothing but the height, about 11 m (30 to 40 feet).
+ */
+const LIP_Y = 11;
+const shelf = (points: Flat, top: number): Solid => ({ points, ...around(points), top });
+export const CLIFF: readonly Solid[] = [
+  {
+    ...shelf([-270, -60, -270, -20, -300, -12, -300, -66], 21.3),
+    slope: { x0: -300, z0: -40, y0: LIP_Y, dx: 1, dz: 0, length: 30 },
+  },
+  shelf(
+    [
+      -300, -66, -300, -12, -320, -5, -333, -10, -330, -18, -314, -22, -305, -30, -303, -40, -305, -50,
+      -314, -57, -330, -60, -334, -70, -322, -74,
+    ],
+    LIP_Y
+  ),
+];
+/** Where the path ends, looking out to sea. */
+export const LIP = { x: -301, y: LIP_Y, z: -40, yaw: -EAST } as const;
+/** Whoever falls into the sea this near is swallowed. */
+export const WHIRLPOOL = { x: -320, z: -40, r: 17 } as const;
+
 /** What hides the view from the camera. */
-export const WALLS: readonly Solid[] = [...BUILDINGS, ...RAMPS];
+export const WALLS: readonly Solid[] = [...BUILDINGS, ...RAMPS, ...CLIFF];
 export const SOLIDS: readonly Solid[] = [...WALLS, ...TRUNKS];

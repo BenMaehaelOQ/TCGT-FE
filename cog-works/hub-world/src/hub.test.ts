@@ -6,16 +6,18 @@ import {
   CREDIT,
   DROPS,
   HALF,
+  LIP,
   PADS,
   RAMPS,
   ROADS,
+  TRAIL,
   TREES,
   isInside,
   landAt,
   nearestEdge,
 } from './layout';
 import { HubLink, type VisitorState, type Wire } from './link';
-import { CAR, Car, LOST_Y, Runner, clearShare, floorAt, pushOut } from './physics';
+import { CAR, Car, LOST_Y, Runner, clearShare, floorAt, isInWhirlpool, pushOut } from './physics';
 
 const DT = 1 / 60;
 const STILL = { x: 0, z: 0 };
@@ -111,6 +113,58 @@ describe('on foot', () => {
     r.place({ x: HALF - 1, z: 0, yaw: 0 }, 0);
     for (let i = 0; i < 300 && r.at.y > LOST_Y; i++) r.update(DT, { x: 1, z: 0 }, false);
     expect(r.at.y).toBeLessThanOrEqual(LOST_Y);
+  });
+});
+
+describe('the End of the World', () => {
+  const steps = TRAIL.points.flatMap((v, i, all) => (i % 2 ? [] : [{ x: v, z: all[i + 1]! }]));
+
+  it('is reached on foot along the path, without a jump', () => {
+    const r = runner();
+    r.place({ ...steps[0]!, yaw: 0 }, 0);
+    r.update(DT, STILL, false);
+    let t = 0;
+    for (const goal of steps.slice(1, -1)) {
+      for (; Math.hypot(goal.x - r.at.x, goal.z - r.at.z) > 1 && t < 60; t += DT) {
+        const d = Math.hypot(goal.x - r.at.x, goal.z - r.at.z);
+        r.update(DT, { x: (goal.x - r.at.x) / d, z: (goal.z - r.at.z) / d }, false);
+        expect(r.grounded, `at ${r.at.x} ${r.at.z}`).toBe(true);
+      }
+    }
+    expect(Math.abs(r.at.y - LIP.y)).toBeLessThan(0.5);
+    expect(t).toBeLessThan(30);
+  });
+
+  it('is reached by car, which flies into the whirlpool', () => {
+    const c = new Car({ ...steps[0]!, yaw: -Math.PI / 2 });
+    let t = 0;
+    for (const goal of [...steps.slice(1, -2), { x: -400, z: -40 }]) {
+      for (; Math.hypot(goal.x - c.at.x, goal.z - c.at.z) > 14 && c.at.y >= LOST_Y; t += DT) {
+        const off = Math.atan2(goal.x - c.at.x, goal.z - c.at.z) - c.yaw;
+        const turn = -4 * Math.atan2(Math.sin(off), Math.cos(off));
+        c.update(DT, c.at.x < -245 && c.speed > 16 ? -1 : 1, Math.max(-1, Math.min(1, turn)));
+      }
+    }
+    expect(isInWhirlpool(c.at.x, c.at.z), `lands at ${c.at.x} ${c.at.z}`).toBe(true);
+    expect(t).toBeLessThan(13);
+  });
+
+  it('drops a runner into the whirlpool, at a walk or with a double jump', () => {
+    for (const [speed, jumps] of [[0.2, 0], [1, 0], [1, 2]] as const) {
+      const r = runner();
+      r.put(LIP, LIP.y);
+      for (let i = 0; i < 600 && r.at.y >= LOST_Y; i++) {
+        const jump = r.at.x < LIP.x - 1 && i % 12 === 0 && jumps > 0;
+        r.update(DT, { x: -speed, z: 0 }, jump);
+      }
+      expect(r.at.y).toBeLessThan(LOST_Y);
+      expect(isInWhirlpool(r.at.x, r.at.z), `speed ${speed}, lands at ${r.at.x}`).toBe(true);
+    }
+  });
+
+  it('cannot be climbed or walked into from the water side', () => {
+    const at = { x: -302, y: 2, z: -40 };
+    expect(pushOut(at, 0.45, 0.6)).not.toBeNull();
   });
 });
 

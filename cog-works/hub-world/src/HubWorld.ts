@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { ThirdPersonCamera } from '../../game/src/camera/ThirdPersonCamera';
+import { BodyboardGame } from '../../bodyboard/src';
 import { FEEL } from '../../game/src/data/feel';
 import {
   BINDINGS,
@@ -17,9 +18,9 @@ import type { InputMap } from '../../game/src/input/InputMap';
 import { Avatar } from './Avatar';
 import { Hud } from './Hud';
 import { createCarView, createPlace } from './placeView';
-import { CARS, DROPS } from './layout';
+import { CARS, DROPS, LIP } from './layout';
 import { HubLink, tabWire, type HomeGame, type Motion, type VisitorState } from './link';
-import { Car, LOST_Y, Runner, clearShare, type Spot } from './physics';
+import { Car, LOST_Y, Runner, clearShare, isInWhirlpool, type Spot } from './physics';
 
 /** GUESS: how high above the ground a visitor drops in. */
 const DROP_HEIGHT = 32;
@@ -44,7 +45,9 @@ interface Other {
 }
 
 export class HubWorld {
-  readonly camera = new THREE.PerspectiveCamera(55, 1, 0.2, 4000);
+  private readonly eye = new THREE.PerspectiveCamera(55, 1, 0.2, 4000);
+  /** The game inside the whirlpool. While `active` it is drawn in place of the hub. */
+  private readonly ride: BodyboardGame;
   private readonly canvas: HTMLCanvasElement;
   private readonly input: InputMap;
   private readonly home: HomeGame;
@@ -77,7 +80,7 @@ export class HubWorld {
   private readonly focus = new THREE.Vector3();
   private readonly onKey = (e: KeyboardEvent) => {
     if (e.repeat) return;
-    if (e.code === RIDE_KEY) this.ride();
+    if (e.code === RIDE_KEY) this.useCar();
     if (e.code === 'Enter' && this.visit?.onLeaveEarly) {
       // Enter would also press a focused button
       e.preventDefault();
@@ -86,15 +89,16 @@ export class HubWorld {
   };
 
   constructor(opts: { canvas: HTMLCanvasElement; input: InputMap; home: HomeGame }) {
+    this.ride = new BodyboardGame(opts);
     this.canvas = opts.canvas;
     this.input = opts.input;
     this.home = opts.home;
-    this.look = new ThirdPersonCamera(this.camera, { distance: 8.5, maxPitch: 1.3, minPitch: -0.1 });
+    this.look = new ThirdPersonCamera(this.eye, { distance: 8.5, maxPitch: 1.3, minPitch: -0.1 });
     this.me = new Avatar(opts.home, false);
     this.hud = new Hud({
       onLeave: () => this.visit?.onLeaveEarly?.(),
       onJump: () => this.input.handleKeyDown(BINDINGS.jump),
-      onRide: () => this.ride(),
+      onRide: () => this.useCar(),
       onMove: (x, z) => this.input.setTouchAxis(x, z),
     });
   }
@@ -104,7 +108,11 @@ export class HubWorld {
   }
 
   get scene(): THREE.Scene {
-    return this.build().scene;
+    return this.ride.active ? this.ride.scene : this.build().scene;
+  }
+
+  get camera(): THREE.PerspectiveCamera {
+    return this.ride.active ? this.ride.camera : this.eye;
   }
 
   /** Where the visitor is now, for tests and debugging. */
@@ -115,6 +123,7 @@ export class HubWorld {
   /** Load the fighter ahead of time, so it is there when they die. */
   prepare(fighter: string): void {
     void this.me.setFighter(fighter);
+    this.ride.prepare(fighter);
   }
 
   enter(visit: Visit): void {
@@ -123,14 +132,14 @@ export class HubWorld {
     this.prepare(visit.fighter);
     this.input.clearStuck();
     this.dropIn();
-    // A finger dragged on the canvas, or the mouse once it is caught, looks around
-    this.detachLook = this.look.attachLook(this.canvas);
+    this.catchLook();
     window.addEventListener('keydown', this.onKey);
     this.hud.show(visit.reason, !!visit.onLeaveEarly);
   }
 
   leave(): void {
     if (!this.visit) return;
+    if (this.ride.active) this.ride.leave();
     this.visit = null;
     this.driving = -1;
     this.detachLook?.();
@@ -140,6 +149,31 @@ export class HubWorld {
     this.hud.hide();
   }
 
+  /** A finger dragged on the canvas, or the mouse once it is caught, looks around. */
+  private catchLook(): void {
+    this.detachLook = this.look.attachLook(this.canvas);
+  }
+
+  /** Into the whirlpool: the ride starts, and ends at the top of the cliff. */
+  private swallow(): void {
+    this.driving = -1;
+    const visit = this.visit!;
+    this.hud.hide();
+    this.detachLook?.();
+    this.detachLook = null;
+    this.input.clearStuck();
+    this.ride.enter({
+      fighter: visit.fighter,
+      onExit: ({ score }) => {
+        this.input.clearStuck();
+        this.runner.put(LIP, LIP.y + 6);
+        this.look.yaw = LIP.yaw + Math.PI;
+        this.catchLook();
+        this.hud.show(`You scored ${score.toLocaleString('en-US')}`, !!visit.onLeaveEarly);
+      },
+    });
+  }
+
   /** Call every frame, active or not. */
   update(dt: number, secondsLeft: number): void {
     this.time += dt;
@@ -147,11 +181,18 @@ export class HubWorld {
       this.link.update(dt, null);
       return;
     }
+    if (this.ride.active) {
+      // Out of sight for the others
+      this.link.update(dt, null);
+      this.ride.update(dt, secondsLeft);
+      return;
+    }
     const world = this.build();
     world.update(this.time);
     this.turnCamera(dt);
     if (this.driving >= 0) this.drive(dt);
     else this.run(dt);
+    if (this.ride.active) return;
     // Cars that were left rolling come to a stop
     this.cars.forEach((car, i) => {
       if (i !== this.driving && (car.speed || !car.grounded)) car.update(dt, 0, 0);
@@ -212,7 +253,7 @@ export class HubWorld {
       z /= long;
     }
     this.runner.update(dt, { x, z }, this.input.consumeJumpTap());
-    if (this.runner.at.y < LOST_Y) this.dropIn();
+    this.checkSea(this.runner.at);
   }
 
   private drive(dt: number): void {
@@ -221,8 +262,9 @@ export class HubWorld {
     this.input.consumeJumpTap();
     car.update(dt, -axis.z, axis.x);
     if (car.at.y < LOST_Y) {
+      const { x, y, z } = car.at;
       car.place(CARS[this.driving]!);
-      this.dropIn();
+      this.checkSea({ x, y, z });
       return;
     }
     if (this.time - this.looked > LOOK_HOLD && Math.abs(car.speed) > 3) {
@@ -230,6 +272,12 @@ export class HubWorld {
       this.look.yaw += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, 3.5 * dt);
       this.seenYaw = this.look.yaw;
     }
+  }
+
+  private checkSea({ x, y, z }: Spot): void {
+    if (y >= LOST_Y) return;
+    if (isInWhirlpool(x, z)) this.swallow();
+    else this.dropIn();
   }
 
   private isTaken(car: number): boolean {
@@ -252,8 +300,8 @@ export class HubWorld {
     return best;
   }
 
-  private ride(): void {
-    if (!this.visit) return;
+  private useCar(): void {
+    if (!this.visit || this.ride.active) return;
     if (this.driving < 0) {
       this.driving = this.carInReach();
       return;
@@ -340,14 +388,14 @@ export class HubWorld {
 
   private placeCamera(dt: number): void {
     const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
-    if (aspect !== this.camera.aspect) {
-      this.camera.aspect = aspect;
-      this.camera.updateProjectionMatrix();
+    if (aspect !== this.eye.aspect) {
+      this.eye.aspect = aspect;
+      this.eye.updateProjectionMatrix();
     }
     const { x, y, z } = this.position;
     this.look.update(this.focus.set(x, y, z), dt);
     // Come closer instead of looking through a wall
-    const eye = this.camera.position;
+    const eye = this.eye.position;
     const from = { x, y: y + this.look.height, z };
     const share = clearShare(from, eye);
     if (share < 1) eye.lerpVectors(this.focus.set(from.x, from.y, from.z), eye, Math.max(0.12, share));

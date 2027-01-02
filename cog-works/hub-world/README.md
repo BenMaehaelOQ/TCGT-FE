@@ -50,6 +50,24 @@ draws the hub's `scene` and `camera` while `active`. Nothing in the hub can chan
 `BroadcastChannel`. For play over the internet, pass `HubLink` a `Wire` that goes through the game server. Cars are not
 shared fairly yet: two players who press E at the same moment can both get the same car.
 
+## The End of the World and its whirlpool
+
+![Above the whirlpool](docs/end-of-the-world.webp)
+
+A red path leads from the big parking lot along Aliʻi Drive to a lava cliff. Whoever falls into the whirlpool below is
+swallowed, and [the bodyboarding game](../bodyboard/README.md) starts. It is drawn in place of the hub until the respawn timer
+ends. Q or *Back to the hub* ends it early, on top of the cliff again.
+
+**This cliff is invented, and so is its place.** The real one is 2.6 km south of the center, more than 3 km by road, which
+is minutes away at the speeds here. It also lies beside the [graves of the battle of Kuamoʻo](https://en.wikipedia.org/wiki/Kuamoo_Burials)
+of 1819, where more than 300 people died. OpenStreetMap marks the burial ground right next to the viewpoint, and
+[a visitor guide](https://hawaiiguidehub.com/end-of-the-world-hawaii/) says graves lie along the walk and near the cliff edge.
+So the game shows neither that land nor anything that looks like a grave. Please keep it that way when you extend the map.
+Only the height is taken from the real cliff: 11 m, for the 30 to 40 feet that the guide gives.
+
+**Time:** about 25 s on foot from the parking lot, 9 to 12 s by car, and 1 s more for the drop in. A MOBA visit lasts 10 s at
+first and an arena visit 12 s, so short visits end before the whirlpool.
+
 ## The map: what is real
 
 540 by 540 m around the center, at real size. North is -z, and y is meters above the sea.
@@ -61,7 +79,7 @@ shared fairly yet: two players who press E at the same moment can both get the s
 | Slope of the land, 13 to 78 m above the sea | Level ground under each building, and one level for the small shops |
 | Areas: parking, golf course, lawns, pool | Nearly all palms; the cars, ramps, pads and signs |
 
-The cliffs around the edge are only where the map ends. The real coast is further west. Shop names and logos are left out,
+The other cliffs around the edge are only where the map ends. The real coast is further west. Shop names and logos are left out,
 because they belong to the shops.
 
 **Sources.** Google Maps was the first idea, but [its terms](https://www.google.com/intl/en-gb/help/terms_maps/) forbid
