@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" href="/game/favicon.svg" type="image/svg+xml" />
+    <title>Bodyboarding</title>
+    <link rel="stylesheet" href="/bodyboard/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <main id="menu">
+      <h1>Bodyboarding</h1>
+      <p id="result" role="status" tabindex="-1">One minute on an endless wave at Keauhou.</p>
+      <div id="fighters" role="group" aria-label="Rider"></div>
+      <button id="go" type="button">Paddle out</button>
+      <dl id="moves">
+        <dt>Snap</dt><dd>Ride up and turn off the lip</dd>
+        <dt>Jump</dt><dd>Hold Space as you reach the lip</dd>
+        <dt>In the air</dt><dd>A D spin, W S flip, Space roll, E invert</dd>
+        <dt>Barrel</dt><dd>Hold A to slow down under the lip</dd>
+        <dt>Combo</dt><dd>Every trick within 3 seconds multiplies it. A fall loses it</dd>
+      </dl>
+    </main>
+    <script type="module" src="/bodyboard/src/main.ts"></script>
+  </body>
+</html>
