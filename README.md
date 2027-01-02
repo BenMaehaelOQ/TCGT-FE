@@ -112,4 +112,4 @@ Made by Ben, with thanks to **BᛉNᛉ**, the Grok bot whose help and guidance s
 
 Built on [OpenZeppelin](https://openzeppelin.com/contracts/), [Foundry](https://getfoundry.sh/), [viem](https://viem.sh/),
 [wagmi](https://wagmi.sh/), [three.js](https://threejs.org/) and [Rapier](https://rapier.rs/). Mumu Frens mint through
-[Scatter](https://www.scatter.art/). Licensed under [MIT](LICENSE).
+[Scatter](https://www.scatter.art/). Licensed under the [GNU General Public License, version 3](LICENSE).

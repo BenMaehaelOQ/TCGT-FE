@@ -302,7 +302,7 @@ export function renderWavesCard(
     fontFamily: FONTS,
     opacity: '0.8',
   });
-  artist.textContent = card.artist || '◆Waves TCG◆';
+  artist.textContent = card.artist || '';
   const rarity = el('div', {
     padding: `${4 * s}px ${10 * s}px`,
     borderRadius: `${8 * s}px`,
