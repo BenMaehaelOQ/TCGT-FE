@@ -100,7 +100,8 @@ const GITHUB_URL = 'https://github.com/BenMaehaelOQ/TCGT-FE'
 const GITBOOK_URL = `${GITHUB_URL}/tree/main/docs/gitbook`
 /** The MOBA's own code folder; it shares the repo with the arena game. */
 const MOBA_GITHUB_URL = `${GITHUB_URL}/tree/main/cog-works/moba`
-const MOBA_GITBOOK_URL: string | undefined = undefined // PENDING
+/** The MOBA guide's source pages. Swap in the published GitBook address once the site is live. */
+const MOBA_GITBOOK_URL = `${GITHUB_URL}/tree/main/docs/gitbook-moba`
 
 // ─── Nav Items ──────────────────────────────────────────────────
 const heroItems: GearNavItem[] = [
