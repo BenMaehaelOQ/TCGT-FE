@@ -36,6 +36,11 @@ body {
   gap: 8px;
 }
 
+/* In the hub world, which has its own display */
+.away :is(#panel, #help, #minimap) {
+  display: none;
+}
+
 h1 {
   font: 700 17px Cinzel, Georgia, serif;
   color: #c4a35a;
@@ -71,6 +76,10 @@ button[aria-pressed='true'] {
   background: #c4a35a;
   border-color: #c4a35a;
   color: #071018;
+}
+
+#die {
+  grid-column: 1 / -1;
 }
 
 #status:empty {

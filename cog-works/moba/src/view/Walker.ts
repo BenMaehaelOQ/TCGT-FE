@@ -5,6 +5,7 @@ import { CharacterRig } from '../../../game/src/model/CharacterRig';
 import { getFighterDef } from '../../../game/src/model/fighterRegistry';
 import {
   advance,
+  overVoid,
   standing,
   type Point,
   type WalkMap,
@@ -14,6 +15,9 @@ import { TEAM_COLOR } from './structures';
 /** GUESS: body radius used for walking. */
 const RADIUS = 0.6;
 const TURN_RATE = 14;
+const GRAVITY = 30;
+/** The fall is over this far down, out of sight below the ground. */
+const LOST_Y = -16;
 /** The running clip looks right at about this speed. */
 const RUN_CLIP_SPEED = 10.9;
 
@@ -22,6 +26,10 @@ export class Walker {
   at: Point;
   private path: readonly Point[] = [];
   private facing = Math.PI * 0.75;
+  /** Height and speed of a fall into a pit; null on solid ground. */
+  private fall: { y: number; speed: number } | null = null;
+  /** Called once when a fall is over. */
+  onLost: () => void = () => undefined;
   private rig: CharacterRig | null = null;
   private wanted = '';
   private readonly walk: WalkMap;
@@ -58,8 +66,19 @@ export class Walker {
     return true;
   }
 
-  /** Returns where it will stop, or null if there is no way. */
+  /** Stand here again after a fall or a defeat. */
+  place(at: Point): void {
+    this.at = at;
+    this.path = [];
+    this.fall = null;
+  }
+
+  /**
+   * Returns where it will stop, or null if there is no way. Told to go into a
+   * pit, it walks to the edge and steps in.
+   */
   goTo(target: Point): Point | null {
+    if (this.fall) return null;
     const path = this.walk.findPath(
       this.at,
       target,
@@ -67,8 +86,8 @@ export class Walker {
       standing(this.walk.map)
     );
     if (!path.length) return null;
-    this.path = path;
-    return path[path.length - 1]!;
+    this.path = overVoid(this.walk.map, target) ? [...path, target] : path;
+    return this.path[this.path.length - 1]!;
   }
 
   get moving(): boolean {
@@ -77,7 +96,9 @@ export class Walker {
 
   update(dt: number): void {
     const before = this.at;
-    const moved = advance(this.at, this.path, FEEL.moveSpeed * dt);
+    // Falling, it drifts on a little
+    const pace = FEEL.moveSpeed * (this.fall ? 0.3 : 1);
+    const moved = advance(this.at, this.path, pace * dt);
     this.at = moved.at;
     this.path = moved.path;
     const dx = this.at.x - before.x;
@@ -87,12 +108,28 @@ export class Walker {
       const short = Math.atan2(Math.sin(turn), Math.cos(turn));
       this.facing += short * Math.min(1, TURN_RATE * dt);
     }
-    this.root.position.set(this.at.x, 0, this.at.z);
+    if (!this.fall && overVoid(this.walk.map, this.at)) this.fall = { y: 0, speed: 0 };
+    if (this.fall) {
+      this.fall.speed += GRAVITY * dt;
+      this.fall.y -= this.fall.speed * dt;
+    }
+    this.root.position.set(this.at.x, this.fall?.y ?? 0, this.at.z);
     this.root.rotation.y = this.facing;
+    this.animate(dt);
+    if (this.fall && this.fall.y < LOST_Y) {
+      this.path = [];
+      this.fall = null;
+      this.onLost();
+    }
+  }
+
+  private animate(dt: number): void {
     if (!this.rig) return;
     const run = this.rig.hasClip('RunFast') ? 'RunFast' : 'Walking';
     this.rig.applyClip(
-      this.moving
+      this.fall && this.rig.hasClip('Fall')
+        ? { key: 'Fall', loop: true, timeScale: 1 }
+        : this.moving
         ? { key: run, loop: true, timeScale: FEEL.moveSpeed / RUN_CLIP_SPEED }
         : { key: 'Idle', loop: true, timeScale: 1 }
     );

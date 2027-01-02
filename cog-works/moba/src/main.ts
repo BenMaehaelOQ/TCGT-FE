@@ -6,7 +6,10 @@ import {
   fighterLabel,
   loadFighterCatalog,
 } from '../../game/src/model/fighterRegistry';
+import { InputMap } from '../../game/src/input/InputMap';
+import { HubWorld } from '../../hub-world/src';
 import { THREE_LANE_MAP, WalkMap, type Point } from './map';
+import { respawnSeconds } from './respawn';
 import { Minimap } from './view/Minimap';
 import { OverheadCamera } from './view/OverheadCamera';
 import { Walker } from './view/Walker';
@@ -55,7 +58,34 @@ const controls = createControls(canvas, view, {
     following = true;
     setWhole(false);
   },
+  isOn: () => !hub.active,
 });
+
+const input = new InputMap();
+input.attach(window);
+const hub = new HubWorld({ canvas, input, home: 'moba' });
+let matchSeconds = 0;
+let respawnIn = 0;
+
+/** Dead: off to the hub world until the respawn timer ends. */
+function die(reason: string): void {
+  if (hub.active) return;
+  respawnIn = respawnSeconds(matchSeconds);
+  hub.enter({ fighter, reason });
+  document.body.classList.add('away');
+}
+
+function respawn(): void {
+  hub.leave();
+  if (document.pointerLockElement) document.exitPointerLock();
+  document.body.classList.remove('away');
+  walker.place(map.spawns.blue[0]!);
+  following = true;
+  setWhole(false);
+}
+
+walker.onLost = () => die('You fell into the void');
+element('die').addEventListener('click', () => die('You were defeated'));
 
 const wholeButton = element('whole');
 function setWhole(on: boolean): void {
@@ -106,7 +136,10 @@ function createLanePaths(): THREE.Group {
   return group;
 }
 
+let fighter: string = FIGHTER_ORDER[0]!;
+
 async function chooseFighter(slug: string): Promise<void> {
+  fighter = slug;
   status.textContent = `Loading ${fighterLabel(slug)}…`;
   for (const b of element('fighters').children) {
     b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.slug === slug));
@@ -143,6 +176,16 @@ const CORNERS = [[-1, 1], [1, 1], [1, -1], [-1, -1]] as const;
 renderer.setAnimationLoop((time) => {
   app.timer.update(time);
   const dt = Math.min(app.timer.getDelta(), 0.1);
+  matchSeconds += dt;
+  hub.update(dt, respawnIn);
+  if (hub.active) {
+    respawnIn -= dt;
+    if (respawnIn > 0) {
+      renderer.render(hub.scene, hub.camera);
+      return;
+    }
+    respawn();
+  }
   controls.update(dt);
   walker.update(dt);
   if (!walker.moving) marker.visible = false;
@@ -154,5 +197,7 @@ renderer.setAnimationLoop((time) => {
   minimap.draw(walker.at, seen);
   renderer.render(scene, app.camera);
 });
+
+if (import.meta.env.DEV) Object.assign(window, { __moba: { hub, walker } });
 
 void start();

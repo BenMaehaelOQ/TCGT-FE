@@ -40,6 +40,23 @@ export function groundClearance(map: MobaMap, x: number, z: number): number {
   return Math.min(best, map.halfSize - Math.abs(x), map.halfSize - Math.abs(z));
 }
 
+/** How far over a pit a place is, in meters; negative on solid terrain. */
+export function voidDepth(map: MobaMap, x: number, z: number): number {
+  let best = -Infinity;
+  for (const v of map.voids) {
+    best = Math.max(best, v.r - distanceToLine(x, z, v.points));
+  }
+  return best;
+}
+
+/** Nothing holds up a unit whose center is here. */
+export const overVoid = (map: MobaMap, at: Point): boolean =>
+  voidDepth(map, at.x, at.z) > 0;
+
+/** Clearance for someone who minds the pits. */
+const safeClearance = (map: MobaMap, x: number, z: number): number =>
+  Math.min(groundClearance(map, x, z), -voidDepth(map, x, z));
+
 /** Waypoints along a lane in the direction `team` attacks. */
 export function lanePath(map: MobaMap, lane: LaneId, team: Team): readonly Point[] {
   const path = map.lanes[lane];
@@ -64,7 +81,7 @@ const SLIDE_STEP = 0.25;
 export class WalkMap {
   readonly map: MobaMap;
   private readonly size: number;
-  /** Ground clearance at the center of each cell. */
+  /** Clearance from walls and pits at the center of each cell. */
   private readonly cells: Float64Array;
 
   constructor(map: MobaMap) {
@@ -73,7 +90,7 @@ export class WalkMap {
     this.cells = new Float64Array(this.size * this.size);
     for (let i = 0; i < this.cells.length; i++) {
       const c = this.center(i);
-      this.cells[i] = groundClearance(map, c.x, c.z);
+      this.cells[i] = safeClearance(map, c.x, c.z);
     }
   }
 
@@ -85,7 +102,14 @@ export class WalkMap {
   }
 
   private clearance(x: number, z: number, blockers: readonly Blocker[]): number {
-    let c = groundClearance(this.map, x, z);
+    let c = safeClearance(this.map, x, z);
+    for (const b of blockers) c = Math.min(c, length(x - b.x, z - b.z) - b.r);
+    return c;
+  }
+
+  /** Room before a wall or tower. Pits do not stop anyone. */
+  private openClearance(x: number, z: number, blockers: readonly Blocker[]): number {
+    let c = Math.max(groundClearance(this.map, x, z), voidDepth(this.map, x, z));
     for (const b of blockers) c = Math.min(c, length(x - b.x, z - b.z) - b.r);
     return c;
   }
@@ -179,7 +203,8 @@ export class WalkMap {
   /**
    * Where a body ends up when it tries to go straight to `to`: walls and
    * towers stop it or make it slide along them. This is the check a server runs
-   * on every step, whoever chose the direction.
+   * on every step, whoever chose the direction. Pits do not stop it: check
+   * `overVoid` on the result.
    */
   slide(from: Point, to: Point, r: number, blockers: readonly Blocker[] = []): Point {
     if (this.canWalkStraight(from, to, r, blockers)) return to;
@@ -190,21 +215,21 @@ export class WalkMap {
     for (let i = 0; i < steps; i++) {
       let next: Point = { x: at.x + dx, z: at.z + dz };
       for (let push = 0; push < 3; push++) {
-        const room = this.clearance(next.x, next.z, blockers) - r;
+        const room = this.openClearance(next.x, next.z, blockers) - r;
         if (room >= 0) break;
         // Uphill in clearance is away from the wall
         const h = 0.01;
         const gx =
-          this.clearance(next.x + h, next.z, blockers) -
-          this.clearance(next.x - h, next.z, blockers);
+          this.openClearance(next.x + h, next.z, blockers) -
+          this.openClearance(next.x - h, next.z, blockers);
         const gz =
-          this.clearance(next.x, next.z + h, blockers) -
-          this.clearance(next.x, next.z - h, blockers);
+          this.openClearance(next.x, next.z + h, blockers) -
+          this.openClearance(next.x, next.z - h, blockers);
         const g = length(gx, gz);
         if (g === 0) break;
         next = { x: next.x - (gx / g) * room, z: next.z - (gz / g) * room };
       }
-      if (!this.canWalkStraight(at, next, r, blockers)) break;
+      if (this.openClearance(next.x, next.z, blockers) < r - TOLERANCE) break;
       at = next;
     }
     return at;

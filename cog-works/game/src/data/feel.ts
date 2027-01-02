@@ -127,6 +127,8 @@ export const FEEL = {
   roundsToWin: 3,
   roundEndPause: 0.6,
   respawnDuration: 3,
+  /** GUESS: time in the hub world after the player is defeated (s). */
+  hubDuration: 12,
   playerMaxHp: 100,
   enemyMaxHp: 100,
   /** HP scale: summon collectAttackDamage × this. */
