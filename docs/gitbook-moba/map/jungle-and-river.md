@@ -6,7 +6,7 @@ description: "The ground between the lanes."
 
 ## River
 
-The river runs from the top left corner to the bottom right, and crosses all three lanes. It is as wide as a lane. It has
+The river runs from the top left corner to the bottom right, and meets all three lanes. It is as wide as a lane. It has
 two wider spots, one on each side of mid, meant for big neutral creatures.
 
 ## Jungle
