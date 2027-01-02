@@ -17,6 +17,7 @@ import type {
   Point,
   Structure,
   TowerTier,
+  VoidPit,
 } from './types';
 
 const p = (x: number, z: number): Point => ({ x, z });
@@ -113,6 +114,24 @@ const GROUND: readonly Ground[] = [
   ].flatMap((g) => mirrored(g, acrossRiver, acrossMid, turn)),
 ];
 
+/**
+ * GUESS: a pit on each side lane's outer edge, beside mid between its outer and
+ * inner towers, and beside each end of the river, in every quarter. Each takes
+ * 1.5 m of the path and the rest from the wall, so no route gets closed.
+ */
+const PIT_R = 3.5;
+const PITS: ReadonlyArray<readonly Point[]> = [
+  [p(-95, -26), p(-95, -4)],
+  [p(-39.4, 26.6), p(-30.4, 17.6)],
+  [p(-72.4, -59.6), p(-66.4, -53.6)],
+];
+const VOIDS: readonly VoidPit[] = PITS.flatMap((points) =>
+  [(a: Point) => a, acrossRiver, acrossMid, turn].map((w) => ({
+    r: PIT_R,
+    points: points.map(w),
+  }))
+);
+
 function tower(lane: LaneId | null, tier: TowerTier, at: Point, n = ''): Structure {
   return {
     id: `blue-${lane ?? 'core'}-${lane ? tier : `tower${n}`}`,
@@ -188,9 +207,10 @@ const BLUE_SPAWNS: readonly Point[] = [
 
 export const THREE_LANE_MAP: MobaMap = {
   id: 'three-lane',
-  version: 1,
+  version: 2,
   halfSize: HALF_SIZE,
   ground: GROUND,
+  voids: VOIDS,
   structures: [...BLUE_STRUCTURES, ...BLUE_STRUCTURES.map(turnStructure)],
   camps: CAMP_LIST,
   lanes: { top: TOP, mid: MID, bot: BOT },

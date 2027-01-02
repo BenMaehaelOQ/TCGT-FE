@@ -71,6 +71,9 @@ async function boot(): Promise<void> {
       get enemyPool() {
         return session.pools.enemy;
       },
+      get hub() {
+        return session.hubPosition;
+      },
       softReset: () => session.softReset(),
       rebuildDungeon: (s?: number) => session.rebuildDungeon(s),
       tryMelee: () => session.tryMelee(),
@@ -88,10 +91,11 @@ async function boot(): Promise<void> {
     perf?.begin();
     session.frame(dt);
     perf?.afterSim();
-    app.renderer.render(app.scene, app.camera);
+    const view = session.view;
+    app.renderer.render(view.scene, view.camera);
     // Single-line silhouette on top of smoke FOW (depth-cleared player pass)
     const pl = session.player;
-    if (pl?.smokeOutlineActive) {
+    if (pl?.smokeOutlineActive && view.scene === app.scene) {
       pl.paintSmokeOutlineOverlay(app.renderer, app.scene, app.camera);
     }
     perf?.end();

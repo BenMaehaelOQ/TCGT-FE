@@ -8,8 +8,10 @@ import {
   advance,
   groundClearance,
   lanePath,
+  overVoid,
   pathLength,
   standing,
+  voidDepth,
   type LaneId,
   type Point,
   type Structure,
@@ -149,7 +151,8 @@ describe('walking', () => {
         let at: Point = start;
         for (let i = 0; i < 200; i++) {
           at = walk.slide(at, { x: at.x + dx * 0.4, z: at.z + dz * 0.4 }, R, solid);
-          expect(walk.canStand(at, R, solid)).toBe(true);
+          // Free ground, or at a pit, which does not stop a push
+          expect(walk.canStand(at, R, solid) || voidDepth(MAP, at.x, at.z) > -R).toBe(true);
         }
       }
     }
@@ -164,6 +167,48 @@ describe('walking', () => {
     const half = advance({ x: 0, z: 0 }, path, 5);
     expect(half).toEqual({ at: { x: 3, z: 2 }, path: [{ x: 3, z: 4 }] });
     expect(advance(half.at, half.path, 99)).toEqual({ at: { x: 3, z: 4 }, path: [] });
+  });
+});
+
+describe('pits', () => {
+  const pit = MAP.voids[0]!.points[0]!;
+  const edge = { x: pit.x + 6, z: pit.z };
+
+  it('are the same for both teams and on both sides of mid', () => {
+    const shapes = (way: (a: Point) => Point) =>
+      MAP.voids.map((v) => keys(v.points.map(way)).join(' ')).sort();
+    const same = shapes((a) => a);
+    for (const way of [turn, acrossRiver, acrossMid]) expect(shapes(way)).toEqual(same);
+  });
+
+  it('touch walkable ground, and no lane path, camp, spawn or structure', () => {
+    for (const v of MAP.voids) {
+      let touches = false;
+      for (let x = -99.5; x < 100; x++) {
+        for (let z = -99.5; z < 100; z++) {
+          const d = voidDepth({ ...MAP, voids: [v] }, x, z);
+          if (d > 0 && groundClearance(MAP, x, z) > 0) touches = true;
+        }
+      }
+      expect(touches).toBe(true);
+    }
+    for (const s of [...MAP.structures, ...MAP.camps]) {
+      expect(voidDepth(MAP, s.x, s.z)).toBeLessThan(-s.r);
+    }
+    for (const at of [...MAP.spawns.blue, ...MAP.spawns.red]) {
+      expect(overVoid(MAP, at)).toBe(false);
+    }
+  });
+
+  it('are walked around, and a click in one stops at the edge', () => {
+    expect(walk.canWalkStraight(edge, pit, R)).toBe(false);
+    const end = walk.findPath(edge, pit, R).at(-1)!;
+    expect(walk.canStand(end, R)).toBe(true);
+  });
+
+  it('catch a unit that is pushed in', () => {
+    expect(overVoid(MAP, edge)).toBe(false);
+    expect(overVoid(MAP, walk.slide(edge, pit, R, solid))).toBe(true);
   });
 });
 

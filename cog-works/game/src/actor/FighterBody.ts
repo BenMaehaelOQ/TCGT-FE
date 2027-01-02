@@ -1077,8 +1077,15 @@ export class FighterBody {
     }
   }
 
+  /**
+   * Called when the body has fallen out of the map. Return true to handle it;
+   * otherwise the body goes back to its spawn.
+   */
+  onVoidFall: (() => boolean) | null = null;
+
   private voidRespawnNow(): void {
     if (!this.dungeon) return;
+    if (this.onVoidFall?.()) return;
     if (this.voidRespawn === 'player') {
       this.respawnAt(this.dungeon.playerSpawn, this.dungeon.playerFacing);
     } else if (this.voidRespawn === 'opponent') {

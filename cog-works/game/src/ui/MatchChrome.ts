@@ -2,7 +2,8 @@
  * Single owner for in-match HUD chrome visibility.
  * Prevents each widget inventing its own show/hide + z-index corner.
  */
-export type MatchChromePhase = 'select' | 'playing';
+/** `hub`: the match goes on, but the player is away in the hub world. */
+export type MatchChromePhase = 'select' | 'playing' | 'hub';
 
 export interface MatchChromeWidgets {
   setMatchHudVisible: (v: boolean) => void;

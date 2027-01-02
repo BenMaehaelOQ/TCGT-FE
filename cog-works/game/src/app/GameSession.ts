@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import type { PlayerController } from '../actor/PlayerController';
 import {
   frameBudgetEnabled,
@@ -42,6 +43,8 @@ import { MatchLifecycle } from './MatchLifecycle';
 import { softResetMatch, type SoftResetDeps } from './MatchReset';
 import { MatchRival } from './MatchRival';
 import { MatchUiBundle } from './MatchUiBundle';
+import { HubWorld } from '../../../hub-world/src';
+import { FEEL } from '../data/feel';
 import { LoadingScreen } from '../ui/LoadingScreen';
 import {
   onCharSelectChange,
@@ -87,6 +90,11 @@ export class GameSession {
   private readonly rival: MatchRival;
   private readonly cameraOcclusion = new CameraOcclusionSystem();
   private readonly tableBootReady: () => boolean;
+  private readonly hub: HubWorld;
+  /** The last defeat was a fall into the void. */
+  private playerFell = false;
+  /** The arena camera's tilt before the hub. Its heading is set by each round. */
+  private arenaPitch = 0;
 
   constructor(opts: GameSessionOpts) {
     this.app = opts.app;
@@ -94,6 +102,11 @@ export class GameSession {
     this.input = opts.input;
     this.chase = opts.chase;
     loadBindingsFromCookie();
+    this.hub = new HubWorld({
+      canvas: opts.canvas,
+      input: opts.input,
+      home: 'arena',
+    });
 
     this.dungeon = new DungeonSession(
       opts.app.scene,
@@ -114,7 +127,13 @@ export class GameSession {
     this.playerPool = createPlayerCombatant();
     this.enemyPool = createEnemyCombatant();
     this.match = new MatchState({
-      onRoundStart: () => this.softReset(),
+      playerRespawnDuration: FEEL.hubDuration,
+      onRoundStart: () => {
+        this.playerFell = false;
+        this.softReset();
+        this.wireVoidFalls();
+        this.hub.prepare(this.currentSlug);
+      },
       onMatchEnd: () => this.input.clearStuck(),
     });
     this.damage = new DamageService({
@@ -323,6 +342,62 @@ export class GameSession {
     return this.rival.getEnemy();
   }
 
+  /** What to draw: the arena, or the hub world while the player is there. */
+  get view(): { scene: THREE.Scene; camera: THREE.PerspectiveCamera } {
+    return this.hub.active ? this.hub : this.app;
+  }
+
+  /** Where the player is in the hub world, or null during play. */
+  get hubPosition(): { x: number; y: number; z: number } | null {
+    return this.hub.active ? { ...this.hub.position } : null;
+  }
+
+  /**
+   * The hub follows the match, never the other way round: whatever ends the
+   * respawn wait (timer, reset, back to select) also ends the visit.
+   */
+  private tickHub(dt: number): void {
+    const away = this.life.entered && this.match.isPlayerAway;
+    if (away && !this.hub.active) {
+      this.hub.enter({
+        fighter: this.currentSlug,
+        reason: this.playerFell ? 'You fell into the void' : 'You were defeated',
+        onLeaveEarly: () => {
+          if (!this.life.paused) this.match.skipRespawn();
+        },
+      });
+      this.arenaPitch = this.chase.pitch;
+      this.ui.matchChrome.setPhase('hub');
+    } else if (!away && this.hub.active) {
+      this.hub.leave();
+      // The mouse turned both cameras
+      this.chase.pitch = this.arenaPitch;
+      if (this.life.entered) this.ui.matchChrome.setPhase('playing');
+    }
+    if (!this.life.paused) this.hub.update(dt, this.match.respawnCountdown);
+  }
+
+  /** A fall out of the map costs the round, for either side. */
+  private wireVoidFalls(): void {
+    const { player } = this;
+    if (player) {
+      player.fighterBody.onVoidFall = () => {
+        if (!this.match.isLive()) return false;
+        this.playerFell = true;
+        this.match.onPlayerHpZero();
+        return true;
+      };
+    }
+    const enemy = this.rival.getEnemy();
+    if (enemy) {
+      enemy.fighterBody.onVoidFall = () => {
+        if (!this.match.isLive()) return false;
+        this.match.onEnemyHpZero();
+        return true;
+      };
+    }
+  }
+
   frame(dt: number): void {
     const budget = frameBudgetEnabled();
     let tMark = 0;
@@ -351,6 +426,9 @@ export class GameSession {
     // CombatLoop records pre/bodies/field/combat/pools/present when ?perf=1
     const { hasPlayer } = this.combat.update(dt);
     if (budget) tMark = performance.now();
+
+    this.tickHub(dt);
+    if (this.hub.active) return;
 
     this.ui.combatPopouts.setAnchors(
       this.app.camera,
