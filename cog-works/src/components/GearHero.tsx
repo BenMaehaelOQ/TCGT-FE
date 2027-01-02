@@ -427,12 +427,12 @@ export default function GearHero({
                       } : {}),
                       ...(sub.highlighted ? { filter: 'drop-shadow(0 0 8px #e8c56a)' } : {}),
                     }}
-                    role={item.label === 'Effects' ? 'button' : item.label === 'Game' ? 'link' : undefined}
-                    tabIndex={item.label === 'Effects' || item.label === 'Game' ? 0 : undefined}
+                    role={item.label === 'Effects' ? 'button' : sub.href ? 'link' : undefined}
+                    tabIndex={item.label === 'Effects' || sub.href ? 0 : undefined}
                     aria-pressed={item.label === 'Effects' ? !sub.label.endsWith(' off') : undefined}
-                    aria-label={item.label === 'Game' ? 'Launch game' : item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
+                    aria-label={sub.href || item.label === 'Effects' || item.label === 'Connect Wallet' ? sub.label : undefined}
                     data-wallet-sub={item.label === 'Connect Wallet' ? sub.id : undefined}
-                    onKeyDown={item.label === 'Effects' || item.label === 'Game' ? (e) => {
+                    onKeyDown={item.label === 'Effects' || sub.href ? (e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault()
                         handleSubClick(sub, si)

@@ -1,7 +1,7 @@
 # The arena game
 
 Two summoners, one generated arena, first to three rounds. Play it at [`/game/`](https://tcgt-fe.vercel.app/game/), or
-from the hub: **Game → ᛉ**. You fight a computer rival.
+from the hub: **ᛉ → controller**. You fight a computer rival.
 
 ## A match
 
