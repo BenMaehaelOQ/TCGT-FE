@@ -159,7 +159,7 @@ export default function CardPreview({ card }: CardPreviewProps) {
           style={{ background: theme.bottomSection?.background }}
         >
           <div className="preview-artist" style={{ color: theme.flavorText?.color }}>
-            {card.artist || '◆Waves TCG◆'}
+            {card.artist}
           </div>
           <div
             className="preview-rarity"

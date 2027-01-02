@@ -99,7 +99,7 @@ export const CARD_PARTS: Record<string, PartSchema> = {
     fields: {
       moveName: { label: 'Move Name', type: 'string', placeholder: 'e.g. Tidal Crash', optional: true },
       flavorText: { label: 'Flavor Text', type: 'textarea', placeholder: 'Card lore or description...', rows: 4 },
-      artist: { label: 'Artist', type: 'string', placeholder: '◆Waves TCG◆', optional: true },
+      artist: { label: 'Artist', type: 'string', placeholder: 'Your name', optional: true },
       rarity: {
         label: 'Rarity',
         type: 'select',
@@ -118,7 +118,7 @@ export function createDefaultCard(): CardEditorData {
     imageData: '',
     moveName: '',
     flavorText: '',
-    artist: '◆Waves TCG◆',
+    artist: '',
     rarity: '★1/1★',
     stats: { hp: 10, attack: 5, defense: 5, mana: 3, crit: 5 },
     manaCost: [],
